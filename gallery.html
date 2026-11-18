@@ -1,0 +1,831 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Gallery – S.B. Public School, Sindri, Khunti, Jharkhand</title>
+  <meta name="description" content="Browse the photo and video gallery of S.B. Public School – Annual Day, Sports, Independence Day, Science Exhibition, Cultural Events and more." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Hind:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="css/style.css?v=3.2" />
+  <style>
+    /* =====================================================
+       FLOATING BUTTONS
+    ===================================================== */
+    .wa-float {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      background: #25D366;
+      color: #fff;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 6px 24px rgba(37,211,102,.4);
+      z-index: 999;
+      transition: all var(--transition);
+      animation: bounce 2.2s infinite;
+    }
+    .wa-float:hover { transform: scale(1.12); background: #20c05a; }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+    .scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all var(--transition);
+      pointer-events: none;
+    }
+    .scroll-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .scroll-top:hover { background: var(--accent); }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+    @media (max-width: 1024px) {
+      .gallery-grid { columns: 2; }
+      .lb-prev { left: -50px; }
+      .lb-next { right: -50px; }
+    }
+    @media (max-width: 768px) {
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      .header-contact { align-items: flex-start; }
+      .hamburger { display: flex; }
+      .nav-links {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: var(--primary-dark);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li a { padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,.07); }
+      .gallery-grid { columns: 2; column-gap: 12px; }
+      .gallery-item { margin-bottom: 12px; }
+      
+      .lb-prev { left: 8px; }
+      .lb-next { right: 8px; }
+      .lb-nav { background: rgba(0,0,0,.55); }
+    }
+    @media (max-width: 480px) {
+      .gallery-grid { columns: 1; }
+      .video-grid { grid-template-columns: 1fr; }
+      .filter-btn { font-size: .76rem; padding: 7px 15px; }
+      .page-hero { padding: 50px 16px 44px; }
+    }
+  
+    /* ============================================================
+       Universal Footer Styles — Exact Match to index.html
+       ============================================================ */
+    footer.footer, footer { background: #0d1f3c !important; color: rgba(255,255,255,0.78) !important; width: 100% !important; display: block !important; clear: both !important; }
+    .footer-top { padding: 60px 0 40px !important; }
+    .footer-grid { display: grid !important; grid-template-columns: 2fr 1fr 1fr 1.5fr !important; gap: 40px !important; width: 100% !important; }
+    .footer-brand .footer-logo { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: 16px !important; }
+    .footer-brand img { width: 56px !important; height: 56px !important; object-fit: contain !important; border-radius: 0 !important; background: transparent !important; padding: 0 !important; }
+    .footer-brand .footer-school-name { font-family: 'Poppins', sans-serif !important; font-weight: 800 !important; color: #FFFFFF !important; font-size: 1.1rem !important; line-height: 1.3 !important; }
+    .footer-brand p { font-size: 0.85rem !important; line-height: 1.8 !important; margin-bottom: 16px !important; color: rgba(255,255,255,0.78) !important; }
+    .footer-social { display: flex !important; gap: 10px !important; }
+    .footer-social a { width: 36px !important; height: 36px !important; border-radius: 50% !important; background: rgba(255,255,255,0.1) !important; display: flex !important; align-items: center !important; justify-content: center !important; color: rgba(255,255,255,0.7) !important; font-size: 0.9rem !important; transition: all 0.3s ease !important; text-decoration: none !important; }
+    .footer-social a:hover { background: #F97316 !important; color: #FFFFFF !important; }
+    .footer-col h4 { color: #FFFFFF !important; font-size: 1rem !important; font-weight: 700 !important; margin-bottom: 20px !important; padding-bottom: 10px !important; border-bottom: 2px solid rgba(249,115,22,0.4) !important; font-family: 'Poppins', sans-serif !important; position: static !important; }
+    .footer-col h4::after { display: none !important; }
+    .footer-col ul { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+    .footer-col ul li { margin-bottom: 10px !important; }
+    .footer-col ul li a { font-size: 0.85rem !important; color: rgba(255,255,255,0.65) !important; display: flex !important; align-items: center !important; gap: 8px !important; text-decoration: none !important; transition: all 0.3s ease !important; }
+    .footer-col ul li a:hover { color: #F97316 !important; padding-left: 4px !important; }
+    .footer-col ul li a i { font-size: 0.6rem !important; color: #F97316 !important; }
+    .footer-contact-item { display: flex !important; gap: 12px !important; margin-bottom: 14px !important; align-items: flex-start !important; }
+    .footer-contact-item i { color: #F97316 !important; margin-top: 3px !important; flex-shrink: 0 !important; font-size: 0.9rem !important; }
+    .footer-contact-item p { font-size: 0.84rem !important; line-height: 1.6 !important; color: rgba(255,255,255,0.78) !important; margin: 0 !important; }
+    .footer-bottom { background: rgba(0,0,0,0.3) !important; padding: 16px 0 !important; text-align: center !important; border-top: 1px solid rgba(255,255,255,0.08) !important; }
+    .footer-bottom p { font-size: 0.8rem !important; color: rgba(255,255,255,0.5) !important; margin: 0 !important; text-align: center !important; }
+    .footer-bottom a { color: #F97316 !important; text-decoration: none !important; }
+    .footer-bottom a:hover { text-decoration: underline !important; }
+
+    @media (max-width: 992px) {
+      .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 30px !important; }
+    }
+    @media (max-width: 576px) {
+      .footer-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Flash News Ticker -->
+  <div class="ticker-wrap">
+    <div class="container ticker-inner">
+      <span class="ticker-label"><i class="fas fa-bullhorn"></i> LATEST</span>
+      <div class="ticker-content">
+        <div class="ticker-track">
+          <span class="ticker-item">Admission Open for Session 2025–26 (Nursery to Class VIII) — Apply Now!</span>
+          <span class="ticker-item">Annual Sports Day — 20th December 2024 at School Ground</span>
+          <span class="ticker-item">Holiday Notice: School closed on 25th December (Christmas)</span>
+          <span class="ticker-item">Annual Examination: 100% Promotion Rate (Nursery to Class VIII) — Congratulations!</span>
+          <span class="ticker-item">Parent-Teacher Meeting (PTM) scheduled on 30th November</span>
+          <span class="ticker-item">Science Exhibition — 15th December 2024</span>
+          <!-- Seamless continuous duplicate -->
+          <span class="ticker-item">Admission Open for Session 2025–26 (Nursery to Class VIII) — Apply Now!</span>
+          <span class="ticker-item">Annual Sports Day — 20th December 2024 at School Ground</span>
+          <span class="ticker-item">Holiday Notice: School closed on 25th December (Christmas)</span>
+          <span class="ticker-item">Annual Examination: 100% Promotion Rate (Nursery to Class VIII) — Congratulations!</span>
+          <span class="ticker-item">Parent-Teacher Meeting (PTM) scheduled on 30th November</span>
+          <span class="ticker-item">Science Exhibition — 15th December 2024</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <div class="header-contact-links">
+          <a href="tel:+916200000000"><i class="fas fa-phone"></i> +91 62000 00000</a>
+          <a href="mailto:info@sbpublicschool.in"><i class="fas fa-envelope"></i> info@sbpublicschool.in</a>
+          <a href="#"><i class="fas fa-clock"></i> Mon–Sat: 8:00 AM – 3:00 PM</a>
+        </div>
+        <div class="header-social">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="header-main">
+      <div class="container header-main-inner">
+        <div class="school-brand">
+          <img src="logo.png" alt="S.B. Public School Logo" class="school-logo" />
+          <div class="school-info">
+            <div class="school-name">S.B. PUBLIC SCHOOL</div>
+            <div class="school-name-hindi">एस.बी. पब्लिक स्कूल</div>
+            <div class="school-tagline"><i class="fas fa-map-marker-alt" style="color:#F97316;font-size:0.7rem"></i> Sindri, Arki, Khunti, Jharkhand | Est. 2014</div>
+          </div>
+        </div>
+        <div class="header-cta">
+          <div class="affiliation-badge">
+            <span>Affiliated to</span>
+            <strong>CBSE, New Delhi</strong>
+          </div>
+          <a href="admissions.html" class="btn btn-primary"><i class="fas fa-user-plus"></i> Apply Now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <ul class="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="academics.html">Academics</a></li>
+        <li><a href="admissions.html">Admissions</a></li>
+        <li><a href="gallery.html" class="active">Gallery</a></li>
+        <li><a href="achievements.html">Achievements</a></li>
+        <li><a href="news.html">News &amp; Events</a></li>
+        <li><a href="mandatory-disclosure.html">Disclosure</a></li>
+        <li><a href="contact.html" class="nav-admission-btn">Contact Us</a></li>
+      </ul>
+      <div class="hamburger" aria-label="Toggle Menu">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero" aria-label="Page Banner">
+  <div class="hero-content">
+    <h1>Photo <span>Gallery</span></h1>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html"><i class="fas fa-home"></i> Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <span>Gallery</span>
+    </nav>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     GALLERY STATS BAR
+══════════════════════════════════════ -->
+<div class="gallery-stats-bar" aria-label="Gallery Statistics">
+  <div class="stats-row">
+    <div class="stat-item">
+      <span class="num">200+</span>
+      <span class="lbl">Photos</span>
+    </div>
+    <div class="stat-item">
+      <span class="num">15+</span>
+      <span class="lbl">Events Covered</span>
+    </div>
+    <div class="stat-item">
+      <span class="num">12</span>
+      <span class="lbl">Video Highlights</span>
+    </div>
+    <div class="stat-item">
+      <span class="num">5+</span>
+      <span class="lbl">Years of Memories</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PHOTO GALLERY SECTION
+══════════════════════════════════════ -->
+<section class="gallery-section" id="gallery" aria-label="Photo Gallery">
+  <div class="container">
+    <div class="section-heading">
+      <span class="label"><i class="fas fa-images"></i> Our Moments</span>
+      <h2>Photo Gallery</h2>
+      <p>Relive the wonderful moments from our school events, celebrations, sports meets, and academic milestones.</p>
+      <div class="divider"></div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar" role="group" aria-label="Gallery Filters" id="filterBar">
+      <button class="filter-btn active" data-filter="all"><i class="fas fa-th"></i> All</button>
+      <button class="filter-btn" data-filter="annual"><i class="fas fa-star"></i> Annual Day</button>
+      <button class="filter-btn" data-filter="sports"><i class="fas fa-running"></i> Sports Day</button>
+      <button class="filter-btn" data-filter="independence"><i class="fas fa-flag"></i> Independence Day</button>
+      <button class="filter-btn" data-filter="science"><i class="fas fa-flask"></i> Science Exhibition</button>
+      <button class="filter-btn" data-filter="cultural"><i class="fas fa-music"></i> Cultural Events</button>
+      <button class="filter-btn" data-filter="classroom"><i class="fas fa-chalkboard-teacher"></i> Classroom</button>
+    </div>
+
+    <!-- Masonry Grid – 18 items -->
+    <div class="gallery-grid" id="galleryGrid" role="list">
+
+      <!-- 1 Annual Day -->
+      <div class="gallery-item" data-category="annual" data-title="Annual Prize Distribution" data-date="December 2024" role="listitem">
+        <div class="photo-placeholder grad-annual h-md">
+          <i class="fas fa-award photo-icon"></i>
+          <span class="photo-label">Annual Prize Distribution<br/><small style="opacity:.7">December 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Annual Prize Distribution</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> December 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 2 Sports Day -->
+      <div class="gallery-item" data-category="sports" data-title="100m Sprint Finals" data-date="November 2024" role="listitem">
+        <div class="photo-placeholder grad-sports h-lg">
+          <i class="fas fa-running photo-icon"></i>
+          <span class="photo-label">100m Sprint Finals<br/><small style="opacity:.7">November 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">100m Sprint Finals</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> November 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 3 Independence Day -->
+      <div class="gallery-item" data-category="independence" data-title="Flag Hoisting Ceremony" data-date="August 2024" role="listitem">
+        <div class="photo-placeholder grad-independence h-sm">
+          <i class="fas fa-flag photo-icon"></i>
+          <span class="photo-label">Flag Hoisting Ceremony<br/><small style="opacity:.7">15 August 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Flag Hoisting Ceremony</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> 15 August 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 4 Science Exhibition -->
+      <div class="gallery-item" data-category="science" data-title="Science Model Showcase" data-date="January 2025" role="listitem">
+        <div class="photo-placeholder grad-science h-lg">
+          <i class="fas fa-flask photo-icon"></i>
+          <span class="photo-label">Science Model Showcase<br/><small style="opacity:.7">January 2025</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Science Model Showcase</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> January 2025</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 5 Cultural -->
+      <div class="gallery-item" data-category="cultural" data-title="Classical Dance Performance" data-date="October 2024" role="listitem">
+        <div class="photo-placeholder grad-cultural h-md">
+          <i class="fas fa-music photo-icon"></i>
+          <span class="photo-label">Classical Dance Performance<br/><small style="opacity:.7">October 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Classical Dance Performance</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> October 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 6 Classroom -->
+      <div class="gallery-item" data-category="classroom" data-title="Smart Classroom Session" data-date="September 2024" role="listitem">
+        <div class="photo-placeholder grad-classroom h-xs">
+          <i class="fas fa-chalkboard-teacher photo-icon"></i>
+          <span class="photo-label">Smart Classroom Session<br/><small style="opacity:.7">September 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Smart Classroom Session</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> September 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 7 Annual Day -->
+      <div class="gallery-item" data-category="annual" data-title="Chief Guest Address" data-date="December 2024" role="listitem">
+        <div class="photo-placeholder grad-annual h-sm">
+          <i class="fas fa-microphone photo-icon"></i>
+          <span class="photo-label">Chief Guest Address<br/><small style="opacity:.7">December 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Chief Guest Address</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> December 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 8 Sports Day -->
+      <div class="gallery-item" data-category="sports" data-title="Kabaddi Championship" data-date="November 2024" role="listitem">
+        <div class="photo-placeholder grad-sports h-md">
+          <i class="fas fa-trophy photo-icon"></i>
+          <span class="photo-label">Kabaddi Championship<br/><small style="opacity:.7">November 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Kabaddi Championship</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> November 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 9 Science Exhibition -->
+      <div class="gallery-item" data-category="science" data-title="Robotics Demo by Students" data-date="January 2025" role="listitem">
+        <div class="photo-placeholder grad-science h-sm">
+          <i class="fas fa-robot photo-icon"></i>
+          <span class="photo-label">Robotics Demo by Students<br/><small style="opacity:.7">January 2025</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Robotics Demo by Students</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> January 2025</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 10 Cultural -->
+      <div class="gallery-item" data-category="cultural" data-title="Drama – Janamashtami Play" data-date="August 2024" role="listitem">
+        <div class="photo-placeholder grad-cultural h-lg">
+          <i class="fas fa-theater-masks photo-icon"></i>
+          <span class="photo-label">Drama – Janamashtami Play<br/><small style="opacity:.7">August 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Drama – Janamashtami Play</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> August 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 11 Independence Day -->
+      <div class="gallery-item" data-category="independence" data-title="Republic Day Parade" data-date="January 2025" role="listitem">
+        <div class="photo-placeholder grad-independence h-md">
+          <i class="fas fa-flag-usa photo-icon"></i>
+          <span class="photo-label">Republic Day Parade<br/><small style="opacity:.7">26 January 2025</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Republic Day Parade</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> 26 January 2025</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 12 Classroom -->
+      <div class="gallery-item" data-category="classroom" data-title="Computer Lab Activity" data-date="July 2024" role="listitem">
+        <div class="photo-placeholder grad-classroom h-md">
+          <i class="fas fa-laptop-code photo-icon"></i>
+          <span class="photo-label">Computer Lab Activity<br/><small style="opacity:.7">July 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Computer Lab Activity</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> July 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 13 Annual Day -->
+      <div class="gallery-item" data-category="annual" data-title="Students Receiving Medals" data-date="December 2023" role="listitem">
+        <div class="photo-placeholder grad-annual h-lg">
+          <i class="fas fa-medal photo-icon"></i>
+          <span class="photo-label">Students Receiving Medals<br/><small style="opacity:.7">December 2023</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Students Receiving Medals</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> December 2023</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 14 Sports Day -->
+      <div class="gallery-item" data-category="sports" data-title="Relay Race – Girls Team" data-date="November 2023" role="listitem">
+        <div class="photo-placeholder grad-sports h-xs">
+          <i class="fas fa-female photo-icon"></i>
+          <span class="photo-label">Relay Race – Girls Team<br/><small style="opacity:.7">November 2023</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Relay Race – Girls Team</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> November 2023</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 15 Cultural -->
+      <div class="gallery-item" data-category="cultural" data-title="Vocal Music Competition" data-date="September 2024" role="listitem">
+        <div class="photo-placeholder grad-cultural h-sm">
+          <i class="fas fa-microphone-alt photo-icon"></i>
+          <span class="photo-label">Vocal Music Competition<br/><small style="opacity:.7">September 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Vocal Music Competition</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> September 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 16 Classroom -->
+      <div class="gallery-item" data-category="classroom" data-title="Library Reading Hour" data-date="June 2024" role="listitem">
+        <div class="photo-placeholder grad-classroom h-md">
+          <i class="fas fa-book-open photo-icon"></i>
+          <span class="photo-label">Library Reading Hour<br/><small style="opacity:.7">June 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Library Reading Hour</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> June 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 17 Independence Day -->
+      <div class="gallery-item" data-category="independence" data-title="Patriotic Song Performance" data-date="August 2024" role="listitem">
+        <div class="photo-placeholder grad-independence h-sm">
+          <i class="fas fa-music photo-icon"></i>
+          <span class="photo-label">Patriotic Song Performance<br/><small style="opacity:.7">15 August 2024</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Patriotic Song Performance</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> 15 August 2024</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+      <!-- 18 Science Exhibition -->
+      <div class="gallery-item" data-category="science" data-title="Solar Energy Working Model" data-date="January 2025" role="listitem">
+        <div class="photo-placeholder grad-science h-lg">
+          <i class="fas fa-solar-panel photo-icon"></i>
+          <span class="photo-label">Solar Energy Working Model<br/><small style="opacity:.7">January 2025</small></span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="overlay-title">Solar Energy Working Model</div>
+          <div class="overlay-date"><i class="fas fa-calendar-alt"></i> January 2025</div>
+        </div>
+        <div class="zoom-icon"><i class="fas fa-search-plus"></i></div>
+      </div>
+
+    </div><!-- /gallery-grid -->
+
+    <!-- Load More -->
+    <div style="text-align:center;margin-top:38px;">
+      <button id="loadMoreBtn" style="
+        background:linear-gradient(135deg,var(--primary),#2563EB);
+        color:#fff;
+        border:none;
+        padding:13px 36px;
+        border-radius:30px;
+        font-family:var(--font-primary);
+        font-size:.9rem;
+        font-weight:600;
+        cursor:pointer;
+        display:inline-flex;
+        align-items:center;
+        gap:9px;
+        box-shadow:0 6px 20px rgba(26,58,107,.3);
+        transition:all .3s;
+      " onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 10px 28px rgba(26,58,107,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 20px rgba(26,58,107,.3)'">
+        <i class="fas fa-th-large"></i> Load More Photos
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     VIDEO GALLERY SECTION
+══════════════════════════════════════ -->
+<section class="video-section" id="videos" aria-label="Video Gallery">
+  <div class="container">
+    <div class="section-heading">
+      <span class="label"><i class="fab fa-youtube"></i> Video Gallery</span>
+      <h2>Video Highlights</h2>
+      <p>Watch highlights from our annual events, sports meets, cultural performances, and special occasions.</p>
+      <div class="divider"></div>
+    </div>
+
+    <div class="video-grid">
+
+      <!-- Video 1 -->
+      <div class="video-card" aria-label="Annual Day 2024 Highlights Video">
+        <div class="video-embed" title="Annual Day 2024 Highlights">
+          <span class="yt-label"><i class="fab fa-youtube"></i> YouTube</span>
+          <div class="play-btn"><i class="fas fa-play"></i></div>
+          <!-- Real embed: replace "VIDEO_ID" with actual YouTube ID -->
+          <!-- <iframe width="100%" height="100%" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe> -->
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;">
+            <span style="color:rgba(255,255,255,.65);font-size:.75rem;font-family:var(--font-primary);">Annual Day 2024 – Full Ceremony</span>
+          </div>
+        </div>
+        <div class="video-info">
+          <h3>Annual Day 2024 – Prize Distribution &amp; Cultural Show</h3>
+          <p>A memorable evening with prize distribution, dance performances, drama, and the principal's address at our Annual Day 2024.</p>
+          <div class="video-meta">
+            <span><i class="fas fa-calendar-alt"></i> December 2024</span>
+            <span><i class="fas fa-clock"></i> 42 min</span>
+            <span><i class="fas fa-eye"></i> 1.2K views</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 2 -->
+      <div class="video-card" aria-label="Sports Day 2024 Highlights Video">
+        <div class="video-embed" title="Sports Day 2024 Highlights">
+          <span class="yt-label"><i class="fab fa-youtube"></i> YouTube</span>
+          <div class="play-btn"><i class="fas fa-play"></i></div>
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;">
+            <span style="color:rgba(255,255,255,.65);font-size:.75rem;font-family:var(--font-primary);">Sports Day 2024 – Action Reel</span>
+          </div>
+        </div>
+        <div class="video-info">
+          <h3>Annual Sports Day 2024 – Race, Kabaddi &amp; March Past</h3>
+          <p>Exciting moments from the Annual Sports Day featuring sprint races, kabaddi finals, long jump, and the colourful march past.</p>
+          <div class="video-meta">
+            <span><i class="fas fa-calendar-alt"></i> November 2024</span>
+            <span><i class="fas fa-clock"></i> 28 min</span>
+            <span><i class="fas fa-eye"></i> 890 views</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video 3 -->
+      <div class="video-card" aria-label="Independence Day 2024 Video">
+        <div class="video-embed" title="Independence Day 2024 Celebration">
+          <span class="yt-label"><i class="fab fa-youtube"></i> YouTube</span>
+          <div class="play-btn"><i class="fas fa-play"></i></div>
+          <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;">
+            <span style="color:rgba(255,255,255,.65);font-size:.75rem;font-family:var(--font-primary);">Independence Day 2024 Celebration</span>
+          </div>
+        </div>
+        <div class="video-info">
+          <h3>Independence Day 2024 – Flag Hoisting &amp; Patriotic Programme</h3>
+          <p>Celebrating the 78th Independence Day with flag hoisting, patriotic songs, NCC parade, and inspiring speeches by students.</p>
+          <div class="video-meta">
+            <span><i class="fas fa-calendar-alt"></i> August 2024</span>
+            <span><i class="fas fa-clock"></i> 35 min</span>
+            <span><i class="fas fa-eye"></i> 1.5K views</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /video-grid -->
+
+    <!-- YouTube Channel CTA -->
+    <div style="text-align:center;margin-top:40px;">
+      <a href="https://www.youtube.com/@sbpublicschoolsindri" target="_blank" rel="noopener" style="
+        display:inline-flex;
+        align-items:center;
+        gap:10px;
+        background:#FF0000;
+        color:#fff;
+        padding:13px 32px;
+        border-radius:30px;
+        font-family:var(--font-primary);
+        font-size:.9rem;
+        font-weight:600;
+        box-shadow:0 6px 20px rgba(255,0,0,.3);
+        transition:all .3s;
+        text-decoration:none;
+      " onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 10px 28px rgba(255,0,0,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 20px rgba(255,0,0,.3)'">
+        <i class="fab fa-youtube" style="font-size:1.1rem;"></i> Subscribe to Our YouTube Channel
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════
+     LIGHTBOX MODAL
+══════════════════════════════════════ -->
+<div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo Lightbox">
+  <div class="lightbox-box" id="lightboxBox">
+    <button class="lb-close" id="lbClose" aria-label="Close Lightbox"><i class="fas fa-times"></i></button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous Photo"><i class="fas fa-chevron-left"></i></button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next Photo"><i class="fas fa-chevron-right"></i></button>
+    <div class="lightbox-img-wrap" id="lbImgWrap">
+      <div class="lb-placeholder">
+        <i class="fas fa-image"></i>
+        <span id="lbPlaceholderTitle">Photo Preview</span>
+      </div>
+    </div>
+    <div class="lightbox-caption">
+      <div class="cap-info">
+        <h4 id="lbTitle">Photo Title</h4>
+        <span id="lbDate"><i class="fas fa-calendar-alt"></i> Event Date</span>
+      </div>
+      <span class="lb-counter" id="lbCounter">1 / 18</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+  <!-- Footer -->
+<footer>
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <div class="footer-logo">
+              <img src="logo.png" alt="S.B. Public School" />
+              <div class="footer-school-name">S.B. PUBLIC SCHOOL<br/><small style="font-weight:400;font-size:0.75rem;opacity:0.7">Sindri, Arki, Khunti, Jharkhand | Est. 2014</small></div>
+            </div>
+            <p>Established in 2014. Dedicated to providing quality education and character building for children from Nursery to Class VIII in Jharkhand.</p>
+            <div class="footer-social">
+              <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+              <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+              <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+              <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+              <li><a href="about.html"><i class="fas fa-chevron-right"></i> About Us</a></li>
+              <li><a href="academics.html"><i class="fas fa-chevron-right"></i> Academics</a></li>
+              <li><a href="admissions.html"><i class="fas fa-chevron-right"></i> Admissions</a></li>
+              <li><a href="gallery.html"><i class="fas fa-chevron-right"></i> Gallery</a></li>
+              <li><a href="achievements.html"><i class="fas fa-chevron-right"></i> Achievements</a></li>
+              <li><a href="mandatory-disclosure.html"><i class="fas fa-chevron-right"></i> CBSE Disclosure</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Important Links</h4>
+            <ul>
+              <li><a href="https://cbse.gov.in" target="_blank"><i class="fas fa-chevron-right"></i> CBSE Official</a></li>
+              <li><a href="https://cbseacademic.nic.in" target="_blank"><i class="fas fa-chevron-right"></i> CBSE Academics</a></li>
+              <li><a href="news.html"><i class="fas fa-chevron-right"></i> School Calendar</a></li>
+              <li><a href="news.html"><i class="fas fa-chevron-right"></i> Circulars</a></li>
+              <li><a href="contact.html"><i class="fas fa-chevron-right"></i> Contact Us</a></li>
+              <li><a href="mandatory-disclosure.html"><i class="fas fa-chevron-right"></i> Fee Structure</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Contact Us</h4>
+            <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><p>S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210</p></div>
+            <div class="footer-contact-item"><i class="fas fa-phone"></i><p>+91 62000 00000<br/>+91 62000 00001</p></div>
+            <div class="footer-contact-item"><i class="fas fa-envelope"></i><p>info@sbpublicschool.in<br/>principal@sbpublicschool.in</p></div>
+            <div class="footer-contact-item"><i class="fas fa-clock"></i><p>Monday – Saturday<br/>8:00 AM – 3:00 PM</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span class="current-year">2026</span> S.B. Public School, Sindri, Arki, Khunti, Jharkhand. Est. 2014. All Rights Reserved. | <a href="mandatory-disclosure.html">CBSE Mandatory Disclosure</a> | <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox">
+    <div class="lightbox-content">
+      <button class="lightbox-close"><i class="fas fa-times"></i></button>
+      <div class="lightbox-img-wrap"><i class="fas fa-image" style="font-size:4rem;opacity:0.4;color:white"></i></div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <div class="whatsapp-float">
+    <a href="https://wa.me/916200000000" target="_blank" aria-label="Chat on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+  </div>
+
+  <!-- Scroll to Top -->
+  <button class="scroll-top" aria-label="Scroll to top"><i class="fas fa-chevron-up"></i></button>
+
+  <script src="js/main.js"></script>
+<script>
+  /* ── Gallery Filter ── */
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const galleryItems = document.querySelectorAll('.gallery-item');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      galleryItems.forEach(item => {
+        if (filter === 'all' || item.dataset.category === filter) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  /* ── Gallery Page Lightbox ── */
+  const customLightbox = document.getElementById('lightbox');
+  const lbTitle   = document.getElementById('lbTitle');
+  const lbDate    = document.getElementById('lbDate');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbClose   = document.getElementById('lbClose');
+  const lbPrev    = document.getElementById('lbPrev');
+  const lbNext    = document.getElementById('lbNext');
+  const lbPlaceholderTitle = document.getElementById('lbPlaceholderTitle');
+  const lbImgWrap = document.getElementById('lbImgWrap');
+
+  let currentIndex = 0;
+  let visibleItems = [];
+
+  function getVisibleItems() {
+    return [...galleryItems].filter(el => !el.classList.contains('hidden'));
+  }
+
+  function openLightbox(index) {
+    if (!customLightbox) return;
+    visibleItems = getVisibleItems();
+    currentIndex = index;
+    updateLightbox();
+    customLightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    if (lbClose) lbClose.focus();
+  }
+
+  function updateLightbox() {
+    const item = visibleItems[currentIndex];
+    if (!item) return;
+    const title = item.dataset.title;
+    const date  = item.dataset.date;
+    const category = item.dataset.category;
+    const gradMap = {
+      annual: 'linear-gradient(135deg,#1A3A6B 0%,#2563EB 100%)',
+      sports: 'linear-gradient(135deg,#064e3b 0%,#10b981 100%)',
+      independence: 'linear-gradient(135deg,#7c2d12 0%,#F97316 100%)',
+      science: 'linear-gradient(135deg,#312e81 0%,#818cf8 100%)',
+      cultural: 'linear-gradient(135deg,#831843 0%,#ec4899 100%)',
+      classroom: 'linear-gradient(135deg,#1e3a5f 0%,#38bdf8 100%)',
+    };
+    if (lbImgWrap) lbImgWrap.style.background = gradMap[category] || 'var(--primary)';
+    if (lbPlaceholderTitle) lbPlaceholderTitle.textContent = title;
+    if (lbTitle) lbTitle.textContent = title;
+    if (lbDate) lbDate.innerHTML = `<i class="fas fa-calendar-alt"></i> ${date}`;
+    if (lbCounter) lbCounter.textContent = `${currentIndex + 1} / ${visibleItems.length}`;
+  }
+
+  function closeCustomLightbox() {
+    if (customLightbox) {
+      customLightbox.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+
+  galleryItems.forEach((item, i) => {
+    item.addEventListener('click', () => {
+      visibleItems = getVisibleItems();
+      const idx = visibleItems.indexOf(item);
+      openLightbox(idx >= 0 ? idx : 0);
+    });
+  });
+
+  if (lbClose) lbClose.addEventListener('click', closeCustomLightbox);
+  if (customLightbox) customLightbox.addEventListener('click', e => { if (e.target === customLightbox) closeCustomLightbox(); });
+  if (lbPrev) lbPrev.addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+    updateLightbox();
+  });
+  if (lbNext) lbNext.addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % visibleItems.length;
+    updateLightbox();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!customLightbox || !customLightbox.classList.contains('active')) return;
+    if (e.key === 'Escape')      closeCustomLightbox();
+    if (e.key === 'ArrowLeft')   { currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length; updateLightbox(); }
+    if (e.key === 'ArrowRight')  { currentIndex = (currentIndex + 1) % visibleItems.length; updateLightbox(); }
+  });
+</script>
+</body>
+</html>
