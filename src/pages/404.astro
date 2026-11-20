@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page Not Found (404) — S.B. Public School"
+  description="The page you are looking for might have been moved, renamed, or is temporarily unavailable."
+>
+  <section class="error-section section">
+    <div class="container text-center max-w-700 mx-auto">
+      <div class="error-badge">404</div>
+      <h1 class="error-title">Page Not Found</h1>
+      <p class="error-text">
+        The page you are looking for might have been relocated, renamed, or is temporarily unavailable. Please verify the URL or explore our primary sections below:
+      </p>
+
+      <div class="error-links-grid mt-4">
+        <a href="/" class="btn btn-primary">Return to Homepage</a>
+        <a href="/admissions" class="btn btn-crimson">Admissions 2025–26</a>
+        <a href="/academics" class="btn btn-outline-primary">Academic Curriculum</a>
+        <a href="/facilities" class="btn btn-outline-primary">Campus Facilities</a>
+        <a href="/contact" class="btn btn-outline-primary">Contact School Office</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .error-section {
+    min-height: 65vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-16) var(--space-4);
+  }
+
+  .error-badge {
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 10vw, 7rem);
+    font-weight: 800;
+    color: var(--color-crimson);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+  }
+
+  .error-title {
+    font-size: 2rem;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .error-text {
+    font-size: 1.05rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .error-links-grid {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+</style>

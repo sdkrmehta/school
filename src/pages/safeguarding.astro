@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+---
+
+<BaseLayout
+  title="Child Safeguarding & Protection Policy — S.B. Public School"
+  description="Commitment to child safety, POCSO compliance, anti-bullying, and welfare protocols across classroom and residential hostel environments at S.B. Public School."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Child Welfare &amp; Safety</span>
+      <h1 class="page-banner-title">Child Safeguarding Policy</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Ensuring an emotionally supportive, physically secure, and zero-tolerance environment across campus and hostel dormitories.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-white">
+    <div class="container max-w-800 mx-auto legal-content">
+      <p class="lead text-secondary">
+        At S.B. Public School, the emotional safety, bodily integrity, and physical well-being of every student from Nursery to Class VIII is our paramount institutional duty.
+      </p>
+
+      <h2>1. Zero-Tolerance for Bullying &amp; Harassment</h2>
+      <p>
+        The school maintains an uncompromising zero-tolerance policy against any form of bullying, ragging, teasing, discrimination, or verbal abuse in classrooms, playgrounds, school buses, or hostel dormitories.
+      </p>
+
+      <h2>2. Statutory Compliance (POCSO &amp; RTE Acts)</h2>
+      <p>
+        In accordance with the Protection of Children from Sexual Offences (POCSO) Act and the Right to Education (RTE) Act:
+      </p>
+      <ul>
+        <li>Staff members undergo background verification and child safety sensitization before appointment.</li>
+        <li>A designated Internal Complaints &amp; Child Protection Committee is active to address any grievances.</li>
+        <li>Complaint suggestion boxes are accessible to students on campus.</li>
+      </ul>
+
+      <h2>3. Residential Hostel Safeguarding</h2>
+      <p>
+        In our residential hostel:
+      </p>
+      <ul>
+        <li>Male and female residential sections are strictly segregated under responsible warden supervision.</li>
+        <li>Night attendance roll-calls are logged daily.</li>
+        <li>Unauthorized adult visitors are prohibited from entering student dormitories.</li>
+      </ul>
+
+      <h2>4. Reporting a Concern</h2>
+      <p>
+        If any parent, student, or community member has a safety concern or grievance, they may contact the Child Welfare Committee directly:
+      </p>
+      <div class="card p-3 bg-light mt-3">
+        <strong>Child Welfare &amp; Grievance Redressal Officer</strong><br />
+        S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210<br />
+        Direct Email: <a href={`mailto:${SCHOOL_CONFIG.contact.emailPrincipal}`}>{SCHOOL_CONFIG.contact.emailPrincipal}</a><br />
+        Administrative Phone: {SCHOOL_CONFIG.contact.phonePrimary}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .legal-content h2 {
+    font-size: 1.35rem;
+    color: var(--color-primary);
+    margin: 2rem 0 0.75rem;
+  }
+
+  .legal-content p,
+  .legal-content li {
+    font-size: 0.95rem;
+    color: var(--color-text-main);
+    line-height: 1.65;
+  }
+
+  .legal-content ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+  }
+</style>

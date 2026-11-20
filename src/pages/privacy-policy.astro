@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+---
+
+<BaseLayout
+  title="Privacy & Data Protection Policy — S.B. Public School"
+  description="Privacy and data protection policy for S.B. Public School, Sindri, Arki, Khunti, explaining how student and parent enquiry data is securely handled."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Legal &amp; Privacy</span>
+      <h1 class="page-banner-title">Privacy &amp; Data Policy</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Committed to safeguarding the personal information of our students, parents, and community members.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-white">
+    <div class="container max-w-800 mx-auto legal-content">
+      <p class="lead text-secondary">
+        Last updated: January 2025. S.B. Public School (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;the school&rdquo;) operates the website <a href="https://sbpublicschool.in">https://sbpublicschool.in</a> to provide educational information and facilitate online admissions and inquiries.
+      </p>
+
+      <h2>1. Information We Collect</h2>
+      <p>
+        When you submit an online admission form, contact inquiry, hostel boarding application, or bus route request, we collect personal details including:
+      </p>
+      <ul>
+        <li>Parent / Guardian name and contact details (phone number, email address, postal address).</li>
+        <li>Student full name, date of birth, previous schooling history, and target grade (Nursery to Class VIII).</li>
+        <li>Location indicators such as village and nearest junction for bus routing.</li>
+      </ul>
+
+      <h2>2. How We Use Your Information</h2>
+      <p>
+        We use the collected information solely for legitimate institutional purposes, including:
+      </p>
+      <ul>
+        <li>Processing admissions and verifying student grade eligibility.</li>
+        <li>Communicating with parents regarding admission rounds, hostel availability, and transport logistics.</li>
+        <li>Responding to parent inquiries and feedback.</li>
+        <li>Complying with statutory CBSE and State Department of Education reporting standards.</li>
+      </ul>
+
+      <h2>3. Data Protection and Confidentiality</h2>
+      <p>
+        We never sell, lease, or rent student or parent data to commercial third parties. All digital submissions are stored in secure databases accessible only by authorized administrative staff bound by confidentiality obligations.
+      </p>
+
+      <h2>4. Contact Regarding Privacy</h2>
+      <p>
+        If you have questions regarding our privacy practices or wish to update information previously submitted, please contact:
+      </p>
+      <div class="card p-3 bg-light mt-3">
+        <strong>Data Protection &amp; Administration Desk</strong><br />
+        S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210<br />
+        Email: <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a><br />
+        Phone: {SCHOOL_CONFIG.contact.phonePrimary}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .legal-content h2 {
+    font-size: 1.35rem;
+    color: var(--color-primary);
+    margin: 2rem 0 0.75rem;
+  }
+
+  .legal-content p,
+  .legal-content li {
+    font-size: 0.95rem;
+    color: var(--color-text-main);
+    line-height: 1.65;
+  }
+
+  .legal-content ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+  }
+</style>

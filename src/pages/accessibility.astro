@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+---
+
+<BaseLayout
+  title="Accessibility Statement — S.B. Public School"
+  description="Commitment to digital accessibility, inclusive design, and WCAG 2.1 standards for the S.B. Public School website."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Universal Access</span>
+      <h1 class="page-banner-title">Accessibility Statement</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Committed to ensuring digital educational information is accessible to parents, students, and citizens of all abilities.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-white">
+    <div class="container max-w-800 mx-auto legal-content">
+      <p class="lead text-secondary">
+        S.B. Public School is dedicated to providing a website that is accessible to the widest possible audience, regardless of technology or physical ability.
+      </p>
+
+      <h2>1. Conformance Standards</h2>
+      <p>
+        We actively work to conform our digital portal to the World Wide Web Consortium (W3C) Web Content Accessibility Guidelines (WCAG) 2.1 at the AA level.
+      </p>
+
+      <h2>2. Key Accessibility Features Implemented</h2>
+      <ul>
+        <li><strong>High Contrast Typography:</strong> Text colors meet or exceed WCAG AA contrast ratios (4.5:1 for body copy).</li>
+        <li><strong>Keyboard Navigation:</strong> All navigation menus, dropdowns, forms, and photo gallery lightboxes can be navigated using Tab, Enter, Space, and Arrow keys without a mouse.</li>
+        <li><strong>Screen Reader Semantic Tags:</strong> Proper HTML5 landmark regions (header, main, nav, footer, article), ARIA labels, and meaningful image alt texts.</li>
+        <li><strong>Responsive &amp; Resizable:</strong> Layouts adapt gracefully across smartphones, tablets, and high-resolution monitors without horizontal scrolling.</li>
+        <li><strong>Reduced Motion:</strong> Animations respect the user's OS preference (`prefers-reduced-motion: reduce`).</li>
+      </ul>
+
+      <h2>3. Feedback and Assistance</h2>
+      <p>
+        If you experience any difficulty accessing content or have suggestions for further accessibility improvements, please contact us:
+      </p>
+      <div class="card p-3 bg-light mt-3">
+        <strong>Digital Accessibility Coordinator</strong><br />
+        S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210<br />
+        Email: <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .legal-content h2 {
+    font-size: 1.35rem;
+    color: var(--color-primary);
+    margin: 2rem 0 0.75rem;
+  }
+
+  .legal-content p,
+  .legal-content li {
+    font-size: 0.95rem;
+    color: var(--color-text-main);
+    line-height: 1.65;
+  }
+
+  .legal-content ul {
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+  }
+</style>

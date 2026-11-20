@@ -1,0 +1,202 @@
+---
+import '../styles/global.css';
+import { SCHOOL_CONFIG } from '../config/school';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+}
+
+const {
+  title = `${SCHOOL_CONFIG.name} — Sindri, Arki, Khunti, Jharkhand`,
+  description = `${SCHOOL_CONFIG.name}, established in ${SCHOOL_CONFIG.establishedYear} in Sindri, Arki, Khunti (Jharkhand), provides quality education from ${SCHOOL_CONFIG.gradeSpan} following CBSE guidelines.`,
+  keywords = `S.B. Public School, Sindri, Arki, Khunti, Jharkhand school, CBSE school Khunti, primary school, middle school, admissions 2025-26`,
+  ogImage = '/images/placeholders/campus/hero-campus-placeholder.webp',
+  canonicalUrl = Astro.url.href,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+// Structured Data (Schema.org / EducationalOrganization)
+const schoolSchema = {
+  "@context": "https://schema.org",
+  "@type": "School",
+  "name": SCHOOL_CONFIG.name,
+  "alternateName": SCHOOL_CONFIG.hindiName,
+  "url": Astro.site ? Astro.site.toString() : "https://sbpublicschool.in",
+  "logo": "https://sbpublicschool.in/images/branding/logo.png",
+  "description": description,
+  "foundingDate": "2014",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": `${SCHOOL_CONFIG.address.village}, Block ${SCHOOL_CONFIG.address.block}`,
+    "addressLocality": SCHOOL_CONFIG.address.district,
+    "addressRegion": SCHOOL_CONFIG.address.state,
+    "postalCode": SCHOOL_CONFIG.address.pincode,
+    "addressCountry": "IN"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": SCHOOL_CONFIG.contact.phonePrimary,
+    "contactType": "Admissions & General Enquiries",
+    "email": SCHOOL_CONFIG.contact.emailGeneral,
+    "availableLanguage": ["English", "Hindi"]
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href={SCHOOL_CONFIG.images.favicon} />
+    <link rel="apple-touch-icon" href={SCHOOL_CONFIG.images.favicon} />
+
+    <!-- Fonts: Poppins & Hind -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(schoolSchema)} />
+  </head>
+  <body>
+    <Header currentPath={currentPath} />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- Floating WhatsApp Action -->
+    <a
+      href={SCHOOL_CONFIG.socials.whatsapp}
+      class="wa-float"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with School Admissions on WhatsApp"
+      title="Direct Admissions WhatsApp"
+    >
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+    </a>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top" aria-label="Scroll to top of page" title="Back to top">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m18 15-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <style>
+      /* Floating WhatsApp */
+      .wa-float {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 58px;
+        height: 58px;
+        border-radius: var(--radius-full);
+        background-color: #25D366;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 20px rgba(37, 211, 102, 0.45);
+        z-index: 999;
+        transition: transform var(--transition-base), box-shadow var(--transition-base);
+      }
+
+      .wa-float:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(37, 211, 102, 0.6);
+        color: #FFFFFF;
+      }
+
+      /* Scroll To Top */
+      .scroll-top {
+        position: fixed;
+        bottom: 92px;
+        right: 28px;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius-full);
+        background-color: var(--color-primary);
+        color: #FFFFFF;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-md);
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transition: all var(--transition-base);
+        z-index: 998;
+      }
+
+      .scroll-top.visible {
+        opacity: 0.9;
+        visibility: visible;
+      }
+
+      .scroll-top:hover {
+        opacity: 1;
+        background-color: var(--color-crimson);
+        transform: translateY(-2px);
+      }
+
+      @media (max-width: 640px) {
+        .wa-float {
+          bottom: 18px;
+          right: 18px;
+          width: 52px;
+          height: 52px;
+        }
+        .scroll-top {
+          bottom: 78px;
+          right: 22px;
+        }
+      }
+    </style>
+
+    <script>
+      const scrollBtn = document.getElementById('scrollTopBtn');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 350) {
+          scrollBtn?.classList.add('visible');
+        } else {
+          scrollBtn?.classList.remove('visible');
+        }
+      }, { passive: true });
+
+      scrollBtn?.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>

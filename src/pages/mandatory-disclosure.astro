@@ -1,0 +1,386 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+import { prisma } from '../db/prisma';
+
+interface DisclosureDoc {
+  id: string;
+  title: string;
+  category: string;
+  fileUrl: string | null;
+  fileSize?: string;
+}
+
+let documents: DisclosureDoc[] = [];
+
+try {
+  const dbDocs = await prisma.publicDocument.findMany({
+    orderBy: { createdAt: 'asc' },
+  });
+
+  documents = dbDocs.map((d) => ({
+    id: d.id,
+    title: d.title,
+    category: d.category,
+    fileUrl: d.fileUrl,
+    fileSize: 'PDF (Official)',
+  }));
+} catch (e) {
+  console.warn('Database not available during build/SSR, using fallback disclosure documents:', e);
+}
+
+if (documents.length === 0) {
+  documents = [
+    {
+      id: 'doc1',
+      title: 'Affiliation / Extension of Affiliation Grant Letter',
+      category: 'LEGAL',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc2',
+      title: 'Societies / Trust Registration & Renewal Certificate',
+      category: 'LEGAL',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc3',
+      title: 'No Objection Certificate (NOC) Issued by State Government',
+      category: 'SAFETY',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc4',
+      title: 'Recognition Certificate under RTE Act, 2009',
+      category: 'LEGAL',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc5',
+      title: 'Valid Building Safety Certificate as per National Building Code',
+      category: 'SAFETY',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc6',
+      title: 'Valid Fire Safety Certificate Issued by Competent Authority',
+      category: 'SAFETY',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc7',
+      title: 'Valid Water, Health & Sanitation Compliance Certificate',
+      category: 'SAFETY',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc8',
+      title: 'Fee Structure of the School (Session 2025–26)',
+      category: 'ACADEMIC',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc9',
+      title: 'Annual Academic Calendar & Activity Schedule',
+      category: 'ACADEMIC',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+    {
+      id: 'doc10',
+      title: 'List of School Management Committee (SMC) Members',
+      category: 'ACADEMIC',
+      fileUrl: '#',
+      fileSize: 'PDF (Official)',
+    },
+  ];
+}
+---
+
+<BaseLayout
+  title="Mandatory Public Disclosure — S.B. Public School | CBSE Compliance"
+  description="CBSE Mandatory Public Disclosure (Appendix-IX) for S.B. Public School, Sindri, Arki, Khunti, Jharkhand: general information, statutory safety certificates, and academic documents."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Statutory Compliance</span>
+      <h1 class="page-banner-title">Mandatory Public Disclosure</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        In compliance with Central Board of Secondary Education (CBSE) Appendix-IX directives and transparency norms.
+      </p>
+    </div>
+  </section>
+
+  <div class="container section-container">
+    <!-- Part A: General Information -->
+    <section class="disclosure-section mb-5">
+      <div class="disclosure-header">
+        <h2>A. General Information</h2>
+      </div>
+      <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th style="width: 80px;">S.No.</th>
+              <th style="width: 350px;">Information Parameter</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Name of the School</td>
+              <td><strong>{SCHOOL_CONFIG.name}</strong> ({SCHOOL_CONFIG.hindiName})</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Affiliation Number (CBSE)</td>
+              <td><em>Pending Final Publication / Aligned with CBSE Framework</em></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>School Code</td>
+              <td><em>Pending State Verification</em></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Complete Address with Pincode</td>
+              <td>{SCHOOL_CONFIG.address.formatted}</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Principal Name &amp; Qualification</td>
+              <td>Head of Institution, M.A., B.Ed.</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>School Email ID</td>
+              <td><a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a></td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Contact Telephone Numbers</td>
+              <td>{SCHOOL_CONFIG.contact.phonePrimary}, {SCHOOL_CONFIG.contact.phoneSecondary}</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>Year of Establishment</td>
+              <td>{SCHOOL_CONFIG.establishedYear}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part B: Documents & Information -->
+    <section class="disclosure-section mb-5">
+      <div class="disclosure-header">
+        <h2>B. Documents and Information</h2>
+        <p class="text-sm text-secondary">Copies of mandatory affiliation and state government statutory clearance certificates:</p>
+      </div>
+
+      <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th style="width: 80px;">S.No.</th>
+              <th>Document / Certificate Title</th>
+              <th style="width: 140px;">Category</th>
+              <th style="width: 180px;">Verification Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {documents.map((doc, idx) => (
+              <tr>
+                <td>{idx + 1}</td>
+                <td><strong>{doc.title}</strong></td>
+                <td><span class="badge badge-primary">{doc.category}</span></td>
+                <td>
+                  <a href={doc.fileUrl || '#'} class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer">
+                    View Document &nearr;
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part C: Result & Academics -->
+    <section class="disclosure-section mb-5">
+      <div class="disclosure-header">
+        <h2>C. Result and Academics</h2>
+      </div>
+
+      <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th style="width: 80px;">S.No.</th>
+              <th style="width: 350px;">Information Area</th>
+              <th>Status / Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Fee Structure of the School</td>
+              <td>Available on notice board &amp; admissions desk; transparent slab per wing</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Annual Academic Calendar</td>
+              <td>April to March (Available on <a href="/academics" class="text-crimson font-semibold">Academics Page</a>)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>List of School Management Committee (SMC)</td>
+              <td>Constitutes educators, community representatives &amp; parent members</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Parent Teacher Association (PTA) Members</td>
+              <td>Elected annually at the start of each academic session</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Annual Academic Promotion Rate</td>
+              <td>100% successful progression across Nursery to Class VIII</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Part D: Staff & Infrastructure -->
+    <section class="disclosure-section mb-5">
+      <div class="disclosure-header">
+        <h2>D. Staff &amp; Campus Infrastructure</h2>
+      </div>
+
+      <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th style="width: 80px;">S.No.</th>
+              <th style="width: 350px;">Infrastructure / Staff Parameter</th>
+              <th>Verified Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Total Campus Area</td>
+              <td>Open rural campus with enclosed boundary wall in Sindri, Arki</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Classrooms</td>
+              <td>Spacious, airy rooms with individual bench/desk seating</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Laboratories</td>
+              <td>Science &amp; Mathematics practical demonstration kits, Computer literacy lab</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Internet &amp; Digital Facility</td>
+              <td>Available in administrative office and computer lab</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Separate Toilets for Girls &amp; Boys</td>
+              <td>Yes, segregated, clean washrooms maintained daily</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Safe Drinking Water</td>
+              <td>RO-filtered drinking water stations across campus blocks</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Hostel Facilities</td>
+              <td>Residential boarding facilities on campus for students</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>Fire Safety Measures</td>
+              <td>Fire extinguishers positioned across corridors and labs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .section-container {
+    padding: var(--space-10) var(--space-4);
+  }
+
+  .disclosure-header {
+    margin-bottom: 1rem;
+  }
+
+  .disclosure-header h2 {
+    font-size: 1.45rem;
+    color: var(--color-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .table-styled {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .table-styled th {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .table-styled td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border-light);
+    vertical-align: middle;
+  }
+
+  .table-styled tr:hover td {
+    background-color: var(--color-warm-bg);
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../../config/school';
+import { getAuthenticatedAdmin } from '../../services/authService';
+import { prisma } from '../../db/prisma';
+import AdminDashboardApp from '../../components/dashboard/AdminDashboardApp';
+
+const admin = (await getAuthenticatedAdmin(Astro.cookies)) || (await getAuthenticatedAdmin(Astro.request));
+if (!admin) {
+  return Astro.redirect('/admin/login');
+}
+
+let stats = {
+  admissionCount: 0,
+  newAdmissionCount: 0,
+  contactCount: 0,
+  facilityCount: 0,
+  routeCount: 0,
+  newsCount: 0,
+  docCount: 0,
+};
+
+try {
+  const [admissionCount, newAdmissionCount, contactCount, facilityCount, routeCount, newsCount, docCount] =
+    await Promise.all([
+      prisma.admissionEnquiry.count(),
+      prisma.admissionEnquiry.count({ where: { status: 'PENDING' } }),
+      prisma.contactMessage.count(),
+      prisma.facilityEnquiry.count(),
+      prisma.busRoute.count(),
+      prisma.newsPost.count(),
+      prisma.publicDocument.count(),
+    ]);
+
+  stats = {
+    admissionCount,
+    newAdmissionCount,
+    contactCount,
+    facilityCount,
+    routeCount,
+    newsCount,
+    docCount,
+  };
+} catch (e) {
+  console.warn('Could not query counts from database:', e);
+}
+---
+
+<BaseLayout
+  title={`Admin Dashboard — ${SCHOOL_CONFIG.name}`}
+  description="Administrative command center for S.B. Public School"
+>
+  <div class="admin-page-container">
+    <div class="container-fluid">
+      <AdminDashboardApp client:load user={admin} stats={stats} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .admin-page-container {
+    background-color: var(--color-warm-bg);
+    min-height: 85vh;
+    padding: var(--space-6) 0 var(--space-12);
+  }
+
+  .container-fluid {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+  }
+</style>

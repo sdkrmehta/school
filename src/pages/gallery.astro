@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { prisma } from '../db/prisma';
+import GalleryGrid, { type GalleryItem } from '../components/gallery/GalleryGrid';
+
+let galleryItems: GalleryItem[] = [];
+
+try {
+  const dbImages = await prisma.galleryImage.findMany({
+    orderBy: { displayOrder: 'asc' },
+  });
+
+  galleryItems = dbImages.map((img) => ({
+    id: img.id,
+    title: img.title,
+    caption: img.caption,
+    category: img.category,
+    imageUrl: img.imageUrl,
+    thumbnail: img.thumbnail,
+    altText: img.altText,
+  }));
+} catch (e) {
+  console.warn('Database not available during build/SSR, using fallback gallery images:', e);
+}
+
+// Fallback images if database has not been populated yet
+if (galleryItems.length === 0) {
+  galleryItems = [
+    {
+      id: 'g1',
+      title: 'Annual Sports Day Sprint',
+      caption: 'Students competing in track events on the school sports ground.',
+      category: 'SPORTS',
+      imageUrl: '/images/placeholders/gallery/sports-day-placeholder.webp',
+      altText: 'Sports Day Sprint Event',
+    },
+    {
+      id: 'g2',
+      title: 'Jharkhand Folk & Cultural Dance',
+      caption: 'Traditional folk performance during the Annual Cultural Showcase.',
+      category: 'ACTIVITIES',
+      imageUrl: '/images/placeholders/gallery/cultural-meet-placeholder.webp',
+      altText: 'Cultural Dance Performance',
+    },
+    {
+      id: 'g3',
+      title: 'Science Fair Working Model',
+      caption: 'Students explaining renewable solar energy model to teachers.',
+      category: 'ACADEMICS',
+      imageUrl: '/images/placeholders/gallery/science-exhibition-placeholder.webp',
+      altText: 'Science Fair Model Display',
+    },
+    {
+      id: 'g4',
+      title: 'Independence Day Flag Ceremony',
+      caption: 'Flag salutation and patriotic songs by student choir.',
+      category: 'ACTIVITIES',
+      imageUrl: '/images/placeholders/gallery/independence-day-placeholder.webp',
+      altText: 'Independence Day Celebration',
+    },
+    {
+      id: 'g5',
+      title: 'Interactive Classroom Learning',
+      caption: 'Mathematics geometry and algebra discussion in middle wing.',
+      category: 'ACADEMICS',
+      imageUrl: '/images/placeholders/gallery/classroom-learning-placeholder.webp',
+      altText: 'Interactive Classroom Instruction',
+    },
+    {
+      id: 'g6',
+      title: 'Campus Front Academic Block',
+      caption: 'Main administrative and classroom building in Sindri, Arki.',
+      category: 'CAMPUS',
+      imageUrl: '/images/placeholders/campus/school-building-placeholder.webp',
+      altText: 'Main Academic Building',
+    },
+    {
+      id: 'g7',
+      title: 'School Playground & Green Campus',
+      caption: 'Expansive outdoor playground with natural rural greenery.',
+      category: 'CAMPUS',
+      imageUrl: '/images/placeholders/campus/ground-placeholder.webp',
+      altText: 'School Outdoor Play Area',
+    },
+    {
+      id: 'g8',
+      title: 'Principal & Administrative Office',
+      caption: 'Administrative reception and consultation office.',
+      category: 'CAMPUS',
+      imageUrl: '/images/placeholders/campus/admin-office-placeholder.webp',
+      altText: 'School Administrative Office',
+    },
+    {
+      id: 'g9',
+      title: 'Science Experiment Laboratory',
+      caption: 'Students observing physical specimens and laboratory charts.',
+      category: 'ACADEMICS',
+      imageUrl: '/images/placeholders/academics/science-lab-placeholder.webp',
+      altText: 'Science Laboratory Demonstration',
+    },
+    {
+      id: 'g10',
+      title: 'Computer Literacy Laboratory',
+      caption: 'Practical digital literacy and typing sessions for young scholars.',
+      category: 'ACADEMICS',
+      imageUrl: '/images/placeholders/academics/computer-lab-placeholder.webp',
+      altText: 'Computer Lab Workstations',
+    },
+    {
+      id: 'g11',
+      title: 'School Library & Reading Corner',
+      caption: 'Wide selection of bilingual storybooks and reference texts.',
+      category: 'ACADEMICS',
+      imageUrl: '/images/placeholders/academics/library-placeholder.webp',
+      altText: 'School Library and Reading Room',
+    },
+    {
+      id: 'g12',
+      title: 'Morning Drill & Physical Assembly',
+      caption: 'All students assembling for morning exercises and national anthem.',
+      category: 'SPORTS',
+      imageUrl: '/images/placeholders/activities/morning-assembly-placeholder.webp',
+      altText: 'Morning Physical Assembly',
+    },
+  ];
+}
+---
+
+<BaseLayout
+  title="Photo Gallery — S.B. Public School | Sindri, Arki, Khunti"
+  description="Explore photos of campus infrastructure, classroom learning, sports meets, and cultural celebrations at S.B. Public School."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Visual Chronicle</span>
+      <h1 class="page-banner-title">School Photo Gallery</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Memories of daily school life, celebrations, scientific discovery, and sporting achievements in Sindri, Arki, Khunti.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Filterable Gallery -->
+  <section class="section bg-light">
+    <div class="container">
+      <GalleryGrid client:load initialImages={galleryItems} />
+    </div>
+  </section>
+
+  <!-- Image Replacement Note for School Staff -->
+  <section class="section bg-white border-top">
+    <div class="container max-w-800 mx-auto text-center">
+      <h3 class="text-primary mb-2">Are you a school administrator or teacher?</h3>
+      <p class="text-secondary text-sm">
+        New event photographs and campus updates can be published directly through the secure <a href="/admin/login" class="text-crimson font-semibold">Admin Portal</a>. For bulk image updates, refer to our project's image replacement guide.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .border-top {
+    border-top: 1px solid var(--color-border);
+  }
+</style>

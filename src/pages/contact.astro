@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+import ContactForm from '../components/forms/ContactForm';
+---
+
+<BaseLayout
+  title="Contact Us — S.B. Public School | Sindri, Arki, Khunti"
+  description="Contact S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210. Phone: +91 62000 00000. Email: info@sbpublicschool.in. Admissions helpdesk and campus visit directions."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Connect With Us</span>
+      <h1 class="page-banner-title">Contact School Office</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Have questions about admissions, hostel facilities, or bus routes? Our team is here to assist you.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-light">
+    <div class="container">
+      <div class="grid grid-2 contact-layout-grid">
+        <!-- Contact Information Column -->
+        <div class="contact-details-box">
+          <span class="eyebrow text-crimson">Campus Helpdesk</span>
+          <h2 class="section-title">Get in Touch</h2>
+          <p class="text-secondary mb-4">
+            We welcome inquiries from parents, guardians, and prospective students. You can reach us by telephone, email, WhatsApp, or by visiting our campus during school office hours.
+          </p>
+
+          <div class="contact-cards-list">
+            <!-- Address Card -->
+            <div class="card p-3 contact-info-card">
+              <div class="contact-icon bg-navy-light">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <div>
+                <strong>School Campus Address</strong>
+                <p>{SCHOOL_CONFIG.address.formatted}</p>
+              </div>
+            </div>
+
+            <!-- Phone Card -->
+            <div class="card p-3 contact-info-card">
+              <div class="contact-icon bg-saffron-light">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Admissions &amp; General Helpline</strong>
+                <p>
+                  <a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phonePrimary}</a><br />
+                  <a href={`tel:${SCHOOL_CONFIG.contact.phoneSecondary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phoneSecondary}</a>
+                </p>
+              </div>
+            </div>
+
+            <!-- Email Card -->
+            <div class="card p-3 contact-info-card">
+              <div class="contact-icon bg-crimson-light">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Official Email Communications</strong>
+                <p>
+                  <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a><br />
+                  <a href={`mailto:${SCHOOL_CONFIG.contact.emailAdmissions}`}>{SCHOOL_CONFIG.contact.emailAdmissions}</a>
+                </p>
+              </div>
+            </div>
+
+            <!-- Hours Card -->
+            <div class="card p-3 contact-info-card">
+              <div class="contact-icon bg-navy-light">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+              <div>
+                <strong>Administrative Working Hours</strong>
+                <p>{SCHOOL_CONFIG.contact.officeHours}</p>
+                <span class="text-xs text-muted">Closed on Sundays and declared gazetted holidays</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Contact Form Column -->
+        <div>
+          <div class="card p-4 shadow-md bg-white">
+            <h3 class="text-primary mb-2">Send an Enquiry Message</h3>
+            <p class="text-secondary text-sm mb-4">
+              Submit your inquiry and our administrative staff will respond promptly.
+            </p>
+            <ContactForm client:load />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Location Map / Navigation Guide -->
+  <section class="section bg-white">
+    <div class="container">
+      <div class="section-header text-center max-w-700 mx-auto">
+        <span class="eyebrow text-saffron">How to Reach</span>
+        <h2 class="section-title">Campus Location &amp; Directions</h2>
+        <p class="section-subtitle">
+          Located in Sindri village in Arki Block, approximately 35 km from Khunti District Headquarters.
+        </p>
+      </div>
+
+      <div class="map-placeholder-box rounded shadow-sm text-center p-5 bg-warm">
+        <div class="map-icon mb-3">
+          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" class="text-crimson">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <h3 class="text-primary">S.B. Public School, Sindri Campus</h3>
+        <p class="text-secondary max-w-600 mx-auto">
+          Sindri, Arki, Khunti District, Jharkhand — PIN 835210. Easily accessible by road from Arki Chowk and the Khunti-Tamar highway corridor. School bus transit connects key village centers daily.
+        </p>
+        <div class="mt-4">
+          <a
+            href="https://maps.google.com/?q=Sindri,+Arki,+Khunti,+Jharkhand"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            Open Location on Google Maps &nearr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .contact-layout-grid {
+    gap: var(--space-8);
+  }
+
+  .contact-cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-radius: var(--radius-md);
+  }
+
+  .contact-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .contact-info-card strong {
+    display: block;
+    color: var(--color-primary);
+    font-size: 0.9375rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .contact-info-card p {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .contact-info-card a {
+    color: var(--color-crimson);
+    font-weight: 500;
+  }
+
+  .map-placeholder-box {
+    border: 1px dashed var(--color-border);
+  }
+
+  @media (max-width: 768px) {
+    .contact-layout-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,42 @@
+{
+  "name": "sb-public-school",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "description": "S.B. Public School, Sindri, Arki, Khunti, Jharkhand — Official Full-Stack Website",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "db:push": "prisma db push",
+    "db:generate": "prisma generate",
+    "db:seed": "node --loader ts-node/esm prisma/seed.ts || node scripts/seed.mjs",
+    "db:studio": "prisma studio",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/node": "^9.0.0",
+    "@astrojs/react": "^4.2.0",
+    "@prisma/client": "^6.4.0",
+    "astro": "^5.4.0",
+    "bcryptjs": "^3.0.2",
+    "cookie": "^1.0.2",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "prisma": "^6.4.0",
+    "vitest": "^3.0.5"
+  }
+}

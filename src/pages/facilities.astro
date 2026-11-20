@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Campus Facilities — S.B. Public School | Sindri, Arki, Khunti"
+  description="Discover the campus infrastructure of S.B. Public School: classrooms, computer & science laboratories, library, sports grounds, and clean sanitation facilities."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Campus Infrastructure</span>
+      <h1 class="page-banner-title">School Facilities</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Designed to support concentrated study, healthy physical play, and holistic education in a peaceful rural setting.
+      </p>
+    </div>
+  </section>
+
+  <!-- Facilities Overview Grid -->
+  <section class="section bg-white">
+    <div class="container">
+      <div class="section-header text-center max-w-700 mx-auto">
+        <span class="eyebrow text-crimson">Comprehensive Environment</span>
+        <h2 class="section-title">Built for Learning &amp; Well-Being</h2>
+        <p class="section-subtitle">
+          Every facility on our campus is maintained with high standards of cleanliness, safety, and operational reliability.
+        </p>
+      </div>
+
+      <div class="grid grid-3 facilities-full-grid">
+        <!-- 1. Classrooms -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/campus/classroom-general-placeholder.webp"
+              alt="Classroom at S.B. Public School"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Well-Ventilated Classrooms</h3>
+            <p>
+              Bright, spacious rooms with comfortable dual-desks, standard blackboards/whiteboards, and optimal student-to-teacher ratio ensuring individualized attention.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2. Science & Math Lab -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/academics/science-lab-placeholder.webp"
+              alt="Science demonstration lab"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Science &amp; Mathematics Lab</h3>
+            <p>
+              Equipped with elementary apparatus, specimen models, charts, and geometry kits to bring textbook concepts to life through real physical demonstration.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Computer Lab -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/academics/computer-lab-placeholder.webp"
+              alt="Computer literacy lab"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Computer Literacy Lab</h3>
+            <p>
+              Dedicated desktop workstations allowing students to learn keyboard typing, basic operating system navigation, educational software, and foundational coding logic.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4. Library -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/academics/library-placeholder.webp"
+              alt="School library and reading room"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Library &amp; Reading Room</h3>
+            <p>
+              A quiet sanctuary housing bilingual storybooks, encyclopedias, children's magazines, and reference textbooks to foster a lifelong reading habit.
+            </p>
+          </div>
+        </div>
+
+        <!-- 5. Playground & Sports -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/campus/ground-placeholder.webp"
+              alt="School outdoor sports ground"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Spacious Sports Grounds</h3>
+            <p>
+              Open grass sports fields supporting cricket, football, volleyball, badminton, kho-kho, kabaddi, and morning physical training assemblies.
+            </p>
+          </div>
+        </div>
+
+        <!-- 6. Safe Drinking Water & Sanitation -->
+        <div class="card facility-full-card">
+          <div class="facility-img-wrap">
+            <img
+              src="/images/placeholders/campus/school-building-placeholder.webp"
+              alt="Campus sanitation and clean water facilities"
+              loading="lazy"
+            />
+          </div>
+          <div class="card-body">
+            <h3>Clean Drinking Water &amp; Sanitation</h3>
+            <p>
+              RO-filtered safe drinking water points across academic blocks, with segregated, hygienic washrooms for boys and girls maintained daily.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-banner">
+    <div class="container text-center">
+      <h2 class="cta-title">Schedule a Personal Campus Tour</h2>
+      <p class="cta-desc max-w-700 mx-auto">
+        Walk through our classrooms, visit the laboratories and sports grounds, and speak directly with our teachers and administrative team.
+      </p>
+      <div class="cta-actions">
+        <a href="/contact" class="btn btn-saffron btn-lg">Plan Your Visit</a>
+        <a href="/admissions" class="btn btn-outline-white btn-lg">Admission Information</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .facilities-full-grid {
+    gap: 1.75rem;
+  }
+
+  .facility-full-card {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .facility-img-wrap {
+    height: 220px;
+    overflow: hidden;
+  }
+
+  .facility-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-base);
+  }
+
+  .facility-full-card:hover .facility-img-wrap img {
+    transform: scale(1.05);
+  }
+
+  .facility-full-card .card-body {
+    padding: 1.5rem;
+    flex: 1;
+  }
+
+  .facility-full-card h3 {
+    font-size: 1.25rem;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .facility-full-card p {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Major Services (Hostel & Transport) */
+  .major-services-grid {
+    gap: 2rem;
+  }
+
+  .major-service-box {
+    background: var(--color-white);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .service-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-crimson);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .major-service-box h2 {
+    font-size: 1.6rem;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .major-service-box p {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    margin-bottom: 1.25rem;
+  }
+
+  .clean-check-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--color-text-main);
+  }
+
+  .major-service-box .btn {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  .cta-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-10) 0;
+  }
+
+  .cta-title {
+    font-size: 2rem;
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .cta-desc {
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: var(--space-6);
+  }
+
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    .major-services-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

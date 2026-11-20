@@ -1,0 +1,266 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../config/school';
+import AdmissionForm from '../components/forms/AdmissionForm';
+---
+
+<BaseLayout
+  title="Admissions 2025–26 — S.B. Public School | Nursery to Class VIII"
+  description="Apply for admission at S.B. Public School, Sindri, Arki, Khunti for Academic Session 2025–26. Information on eligibility, documentation, procedures, and online admission enquiry."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <span class="eyebrow text-saffron">Enrollment 2025–26</span>
+      <h1 class="page-banner-title">Admissions Open</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Now accepting applications for Nursery to Class VIII for the upcoming academic session.
+      </p>
+    </div>
+  </section>
+
+  <!-- Admission Highlights Bar -->
+  <section class="admission-status-bar">
+    <div class="container text-center">
+      <div class="status-inner">
+        <span class="status-badge">Session 2025–26</span>
+        <span>Admissions in progress &bull; Limited seats per class to maintain optimal student-teacher ratio &bull; Nursery to Class VIII</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Eligibility & Age Criteria -->
+  <section class="section bg-white">
+    <div class="container">
+      <div class="section-header text-center max-w-700 mx-auto">
+        <span class="eyebrow text-crimson">Criteria</span>
+        <h2 class="section-title">Age Eligibility Criteria</h2>
+        <p class="section-subtitle">
+          Recommended minimum age criteria as on 31st March of the admission year:
+        </p>
+      </div>
+
+      <div class="table-responsive bg-light p-4 rounded shadow-sm max-w-800 mx-auto">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th>Class / Grade</th>
+              <th>Minimum Age (as on 31st March)</th>
+              <th>Prerequisites</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Nursery</strong></td>
+              <td>3+ Years</td>
+              <td>Readiness for social interaction</td>
+            </tr>
+            <tr>
+              <td><strong>L.K.G.</strong></td>
+              <td>4+ Years</td>
+              <td>Basic oral recognition</td>
+            </tr>
+            <tr>
+              <td><strong>U.K.G.</strong></td>
+              <td>5+ Years</td>
+              <td>Alphabet &amp; number awareness</td>
+            </tr>
+            <tr>
+              <td><strong>Class I</strong></td>
+              <td>6+ Years</td>
+              <td>Completion of foundational UKG</td>
+            </tr>
+            <tr>
+              <td><strong>Classes II to V</strong></td>
+              <td>7 to 10+ Years</td>
+              <td>Previous grade clearance &amp; TC</td>
+            </tr>
+            <tr>
+              <td><strong>Classes VI to VIII</strong></td>
+              <td>11 to 13+ Years</td>
+              <td>Previous grade mark sheet &amp; TC</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Required Documents Checklist -->
+  <section class="section bg-light">
+    <div class="container">
+      <div class="grid grid-2 about-hero-grid">
+        <div>
+          <span class="eyebrow text-saffron">Checklist</span>
+          <h2 class="section-title">Documents Required for Admission</h2>
+          <p class="text-secondary mb-4">
+            Please ensure you have self-attested photocopies along with original certificates for physical verification at the campus administrative office:
+          </p>
+
+          <div class="doc-checklist">
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Birth Certificate:</strong> Official birth certificate issued by Municipal Corporation or Gram Panchayat.</div>
+            </div>
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Aadhaar Card Copy:</strong> Photocopies of the child's Aadhaar card and parents' Aadhaar cards.</div>
+            </div>
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Passport Photographs:</strong> 4 recent passport-size photographs of the student and 2 of each parent/guardian.</div>
+            </div>
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Previous School Report Card:</strong> Copy of the latest marks sheet or progress report (for Class II onwards).</div>
+            </div>
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Transfer Certificate (TC):</strong> Original Transfer Certificate from previous recognized school (Class II onwards).</div>
+            </div>
+            <div class="doc-item">
+              <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <div><strong>Residence Proof:</strong> Electricity bill, voter ID, or ration card confirming local residence.</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card p-4 shadow-sm bg-white">
+            <h3 class="text-primary mb-3">Admission Office Helpdesk</h3>
+            <p class="text-secondary">
+              Parents are warmly welcome to visit the school administration office for registration forms, campus tours, and personal consultations:
+            </p>
+            <div class="contact-mini-info">
+              <p><strong>Campus Address:</strong><br />{SCHOOL_CONFIG.address.formatted}</p>
+              <p><strong>Helpline Phone:</strong><br /><a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phonePrimary}</a></p>
+              <p><strong>Alternate Phone:</strong><br /><a href={`tel:${SCHOOL_CONFIG.contact.phoneSecondary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phoneSecondary}</a></p>
+              <p><strong>Email:</strong><br /><a href={`mailto:${SCHOOL_CONFIG.contact.emailAdmissions}`}>{SCHOOL_CONFIG.contact.emailAdmissions}</a></p>
+              <p><strong>Office Hours:</strong><br />{SCHOOL_CONFIG.contact.officeHours}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive Online Admission Form -->
+  <section class="section bg-white" id="apply">
+    <div class="container max-w-800 mx-auto">
+      <div class="section-header text-center">
+        <span class="eyebrow text-crimson">Online Registration</span>
+        <h2 class="section-title">Admission Enquiry &amp; Registration Form</h2>
+        <p class="section-subtitle">
+          Submit the preliminary admission form below. Our admissions desk will review your submission and contact you within 24–48 hours.
+        </p>
+      </div>
+
+      <div class="card p-4 shadow-md bg-warm">
+        <AdmissionForm client:load />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #FFFFFF;
+    padding: var(--space-12) 0;
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 1.05rem;
+  }
+
+  .admission-status-bar {
+    background: #E8590C;
+    color: #FFFFFF;
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .status-badge {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    margin-right: 0.5rem;
+    display: inline-block;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .table-styled {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .table-styled th {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .table-styled td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .doc-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .doc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-main);
+  }
+
+  .check-icon {
+    width: 20px;
+    height: 20px;
+    color: #16A34A;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .contact-mini-info p {
+    font-size: 0.9375rem;
+    margin-bottom: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .contact-mini-info strong {
+    color: var(--color-primary);
+  }
+
+  .contact-mini-info a {
+    color: var(--color-crimson);
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .about-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

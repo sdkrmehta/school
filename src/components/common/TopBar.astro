@@ -1,0 +1,226 @@
+---
+import { SCHOOL_CONFIG } from '../../config/school';
+---
+
+<!-- Saffron Latest Announcements Marquee (Strict Single-Line) -->
+<div class="ticker-bar" role="region" aria-label="Latest Announcements">
+  <div class="container ticker-inner">
+    <div class="ticker-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 11 18-5v12L3 14v-3z"/>
+        <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+      </svg>
+      <span>LATEST</span>
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track">
+        <span class="ticker-item">Admission Open for Academic Session 2025–26 (Nursery to Class VIII) &bull; Apply Online or Visit School Campus</span>
+        <span class="ticker-separator">&bull;</span>
+        <span class="ticker-item">Holistic Education with Modern Science &amp; Computer Literacy Laboratories</span>
+        <span class="ticker-separator">&bull;</span>
+        <span class="ticker-item">Mandatory Public Disclosure &amp; Affiliation Compliance Documents Available Online</span>
+        <span class="ticker-separator">&bull;</span>
+        <span class="ticker-item">Dedicated Faculty &amp; Value-Based Learning in Sindri, Arki, Khunti</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Primary Blue Top Info Bar -->
+<div class="top-bar">
+  <div class="container top-bar-inner">
+    <div class="top-bar-left">
+      <span class="top-bar-item">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Sindri, Arki, Khunti, Jharkhand — 835210</span>
+      </span>
+      <span class="top-bar-divider">|</span>
+      <span class="top-bar-item hide-mobile">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>{SCHOOL_CONFIG.contact.officeHours}</span>
+      </span>
+    </div>
+
+    <div class="top-bar-right">
+      <a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`} class="top-bar-link">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+        <span>{SCHOOL_CONFIG.contact.phonePrimary}</span>
+      </a>
+      <span class="top-bar-divider">|</span>
+      <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`} class="top-bar-link hide-mobile">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="20" height="16" x="2" y="4" rx="2"/>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+        </svg>
+        <span>{SCHOOL_CONFIG.contact.emailGeneral}</span>
+      </a>
+      <span class="top-bar-divider hide-mobile">|</span>
+      <a href="/admin/login" class="top-bar-admin hide-mobile" title="Staff & Administration Portal">
+        <span>Admin Portal</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── Saffron Marquee Ticker ──────────────────────────────── */
+  .ticker-bar {
+    background: #E8590C;
+    color: #FFFFFF;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    height: 36px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    position: relative;
+    z-index: 52;
+    overflow: hidden;
+  }
+
+  .ticker-inner {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 1rem;
+  }
+
+  .ticker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: #0E3A6E;
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+
+  .ticker-viewport {
+    overflow: hidden;
+    white-space: nowrap;
+    flex: 1;
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    mask-image: linear-gradient(to right, transparent, black 15px, black calc(100% - 15px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 15px, black calc(100% - 15px), transparent);
+  }
+
+  .ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    animation: tickerScroll 38s linear infinite;
+    line-height: 36px;
+  }
+
+  .ticker-track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes tickerScroll {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+
+  .ticker-item {
+    display: inline;
+    padding-right: 0.5rem;
+  }
+
+  .ticker-separator {
+    display: inline-block;
+    margin: 0 1rem;
+    opacity: 0.75;
+  }
+
+  /* ── Blue Top Bar ────────────────────────────────────────── */
+  .top-bar {
+    background-color: var(--color-primary-dark);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: var(--text-xs);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    z-index: 50;
+  }
+
+  .top-bar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--topbar-height);
+  }
+
+  .top-bar-left,
+  .top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .top-bar-item,
+  .top-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: rgba(255, 255, 255, 0.85);
+    transition: color var(--transition-fast);
+  }
+
+  .top-bar-link:hover {
+    color: var(--color-white);
+  }
+
+  .top-bar-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--color-saffron);
+    flex-shrink: 0;
+  }
+
+  .top-bar-divider {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 0.7rem;
+  }
+
+  .top-bar-admin {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    transition: all var(--transition-fast);
+  }
+
+  .top-bar-admin:hover {
+    background: var(--color-crimson);
+    color: var(--color-white);
+  }
+
+  @media (max-width: 768px) {
+    .hide-mobile {
+      display: none !important;
+    }
+    .top-bar-inner {
+      justify-content: space-around;
+    }
+  }
+</style>

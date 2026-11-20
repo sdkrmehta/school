@@ -1,0 +1,100 @@
+/**
+ * S.B. PUBLIC SCHOOL — Central Design Tokens
+ * Colors, Typography, Spacing, Shadows, Transitions
+ */
+
+:root {
+  /* ── 1. Color Palette ────────────────────────────────────── */
+  /* Brand Primary & Crimson */
+  --color-primary: #16213E;        /* Deep Institution Navy */
+  --color-primary-dark: #0F172A;   /* Midnight Navy */
+  --color-primary-light: #1E2D56;  /* Slate Navy */
+  --color-crimson: #B5122B;        /* Heritage Crimson */
+  --color-crimson-dark: #8F0E22;
+  --color-crimson-light: #D42844;
+  --color-saffron: #F97316;        /* Energetic Saffron / Warning CTA */
+  --color-saffron-dark: #EA580C;
+
+  /* Neutrals & Surfaces */
+  --color-warm-bg: #F7F5F0;        /* Elegant Institutional Warm Off-White */
+  --color-warm-surface: #FFFFFF;
+  --color-surface-muted: #F1EFEA;
+  --color-white: #FFFFFF;
+  --color-border: #E2DFD7;
+  --color-border-light: #ECEAE4;
+  --color-border-dark: #CBD5E1;
+
+  /* Typography Colors */
+  --color-text-primary: #202938;   /* Charcoal for maximum legibility */
+  --color-text-secondary: #5A6679; /* Muted Slate */
+  --color-text-muted: #8896AB;
+  --color-text-inverse: #FFFFFF;
+  --color-text-inverse-muted: rgba(255, 255, 255, 0.75);
+
+  /* Status Colors */
+  --color-success: #059669;
+  --color-success-bg: #ECFDF5;
+  --color-warning: #D97706;
+  --color-warning-bg: #FFFBEB;
+  --color-error: #DC2626;
+  --color-error-bg: #FEF2F2;
+  --color-info: #2563EB;
+  --color-info-bg: #EFF6FF;
+
+  /* ── 2. Typography ───────────────────────────────────────── */
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Hind', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cinzel', 'Playfair Display', Georgia, serif; /* For occasional prestige crest headings */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Font Sizes */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  --text-5xl: 3rem;      /* 48px */
+  --text-6xl: 3.75rem;   /* 60px */
+
+  /* ── 3. Spacing & Container ──────────────────────────────── */
+  --container-max-w: 1240px;
+  --container-pad: 1.5rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ── 4. Borders & Radius ─────────────────────────────────── */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ── 5. Shadows ──────────────────────────────────────────── */
+  --shadow-sm: 0 1px 2px 0 rgba(22, 33, 62, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(22, 33, 62, 0.08), 0 2px 6px -1px rgba(22, 33, 62, 0.04);
+  --shadow-lg: 0 12px 28px -4px rgba(22, 33, 62, 0.12), 0 4px 12px -2px rgba(22, 33, 62, 0.06);
+  --shadow-xl: 0 20px 40px -8px rgba(22, 33, 62, 0.16);
+
+  /* ── 6. Transitions ──────────────────────────────────────── */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── 7. Header Heights ───────────────────────────────────── */
+  --topbar-height: 38px;
+  --header-height: 80px;
+}
