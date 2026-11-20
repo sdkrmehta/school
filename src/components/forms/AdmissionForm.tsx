@@ -241,6 +241,39 @@ export default function AdmissionForm() {
             </div>
           </div>
 
+          <div className="form-group mb-3">
+            <label className="form-label mb-2">Campus Facilities Required (Optional)</label>
+            <div className="facility-checkbox-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+              <label className="checkbox-card" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.85rem 1rem', background: '#FFFFFF', border: '1px solid var(--color-border, #E2E8F0)', borderRadius: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  name="isHostelRequired"
+                  checked={formData.isHostelRequired}
+                  onChange={handleChange}
+                  style={{ marginTop: '3px' }}
+                />
+                <div>
+                  <strong style={{ display: 'block', fontSize: '0.9rem', color: 'var(--color-primary, #16213E)' }}>Hostel Boarding Required</strong>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted, #64748B)' }}>Residential care and supervised study for outstation students.</span>
+                </div>
+              </label>
+
+              <label className="checkbox-card" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.85rem 1rem', background: '#FFFFFF', border: '1px solid var(--color-border, #E2E8F0)', borderRadius: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  name="isTransportRequired"
+                  checked={formData.isTransportRequired}
+                  onChange={handleChange}
+                  style={{ marginTop: '3px' }}
+                />
+                <div>
+                  <strong style={{ display: 'block', fontSize: '0.9rem', color: 'var(--color-primary, #16213E)' }}>School Bus Transport Required</strong>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted, #64748B)' }}>Daily bus pickup & drop across Arki & Khunti routes.</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
           <div className="form-group">
             <label htmlFor="comments" className="form-label">
               Additional Questions / Requirements (Optional)

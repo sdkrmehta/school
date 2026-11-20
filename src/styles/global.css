@@ -18,6 +18,11 @@ html {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Ensure in-page anchor targets (#transport, #hostel, etc.) land below the sticky header */
+[id] {
+  scroll-margin-top: 150px;
+}
+
 body {
   min-height: 100vh;
   display: flex;

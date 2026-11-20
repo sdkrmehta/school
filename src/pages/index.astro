@@ -74,14 +74,14 @@ import { SCHOOL_CONFIG } from '../config/school';
           <span class="stat-desc">Foundational to Middle school</span>
         </div>
         <div class="stat-card">
-          <span class="stat-num">Holistic</span>
-          <span class="stat-label">Campus Facilities</span>
-          <span class="stat-desc">Library, labs &amp; sports grounds</span>
+          <span class="stat-num">Boarding</span>
+          <span class="stat-label">Hostel Facilities</span>
+          <span class="stat-desc">Residential care for boys &amp; girls</span>
         </div>
         <div class="stat-card">
-          <span class="stat-num">Values</span>
-          <span class="stat-label">Character First</span>
-          <span class="stat-desc">Discipline, ethics &amp; leadership</span>
+          <span class="stat-num">Safe Fleet</span>
+          <span class="stat-label">School Transportation</span>
+          <span class="stat-desc">Arki &amp; Khunti route coverage</span>
         </div>
       </div>
     </div>
@@ -235,72 +235,76 @@ import { SCHOOL_CONFIG } from '../config/school';
     </div>
   </section>
 
-  <!-- ── 5. Campus Facilities Overview ──────────────────────── -->
-  <section class="section bg-light">
+  <!-- ── 5. Campus Facilities (Hostel & Transport) ───────────── -->
+  <section class="section bg-light" id="facilities">
     <div class="container">
       <div class="section-header text-center max-w-700 mx-auto">
         <span class="eyebrow text-crimson">Campus Infrastructure</span>
-        <h2 class="section-title">Facilities for Holistic Growth</h2>
+        <h2 class="section-title">Hostel &amp; Transportation Facilities</h2>
         <p class="section-subtitle">
-          Safe, supportive spaces designed to encourage academic concentration, physical fitness, and collaborative learning.
+          Dedicated residential boarding for outstation boys and girls, and dependable school bus transit connecting rural learners across Arki and Khunti.
         </p>
       </div>
 
-      <div class="grid grid-4 facilities-grid">
-        <div class="card facility-mini-card">
-          <div class="card-icon-box bg-navy-light">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-              <path d="M6 6h10"/>
-              <path d="M6 10h10"/>
-            </svg>
+      <div class="grid grid-2 facility-highlights">
+        <!-- 1. Hostel Spotlight -->
+        <div class="feature-spotlight hostel-spotlight">
+          <div class="spotlight-image">
+            <img
+              src="/images/placeholders/hostel/hostel-exterior-placeholder.webp"
+              alt="S.B. Public School Hostel Facility"
+              loading="lazy"
+            />
           </div>
-          <h4>Spacious Classrooms</h4>
-          <p>Well-ventilated learning rooms with proper student-teacher ratio and individual seating desks.</p>
+          <div class="spotlight-content">
+            <span class="eyebrow text-crimson">Residential Life</span>
+            <h3>Hostel &amp; Boarding Facilities</h3>
+            <p>
+              A disciplined, distraction-free environment for outstation students featuring clean dormitories, personal study desks, 4 wholesome vegetarian meals daily, mandatory evening study halls with teacher guidance, and 24/7 warden supervision.
+            </p>
+            <div class="spotlight-meta">
+              <span>&bull; Dedicated Study Hours</span>
+              <span>&bull; Hygienic Dining Hall</span>
+              <span>&bull; Residential Warden Supervision</span>
+            </div>
+            <a href="/facilities#hostel" class="btn btn-crimson">
+              <span>View Hostel Details &amp; Enquiry</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
         </div>
 
-        <div class="card facility-mini-card">
-          <div class="card-icon-box bg-saffron-light">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-              <rect width="18" height="12" x="3" y="4" rx="2"/>
-              <line x1="2" x2="22" y1="20" y2="20"/>
-            </svg>
+        <!-- 2. Transport Spotlight -->
+        <div class="feature-spotlight transport-spotlight">
+          <div class="spotlight-image">
+            <img
+              src="/images/placeholders/transport/school-bus-exterior-placeholder.webp"
+              alt="S.B. Public School Bus Transportation"
+              loading="lazy"
+            />
           </div>
-          <h4>Computer Literacy</h4>
-          <p>Foundational computer lab introducing students to typing, coding basics, and digital literacy.</p>
-        </div>
-
-        <div class="card facility-mini-card">
-          <div class="card-icon-box bg-crimson-light">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M10 2v7.31"/>
-              <path d="M14 9.3V1.99"/>
-              <path d="M8.5 2h7"/>
-              <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>
-            </svg>
+          <div class="spotlight-content">
+            <span class="eyebrow text-navy">Campus Connectivity</span>
+            <h3>School Bus Transportation</h3>
+            <p>
+              Ensuring safe and punctual access for day-scholars living across rural areas of Khunti and Arki. Our fleet of school buses operates across planned routes with background-verified drivers, staff attendants onboard, and fixed village pickup points.
+            </p>
+            <div class="spotlight-meta">
+              <span>&bull; Verified Village Stops</span>
+              <span>&bull; Punctual Schedules</span>
+              <span>&bull; Staff Supervision Onboard</span>
+            </div>
+            <a href="/facilities#transport" class="btn btn-primary">
+              <span>View Routes &amp; Transport Enquiry</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
           </div>
-          <h4>Science &amp; Maths Lab</h4>
-          <p>Hands-on experimental equipment to demonstrate scientific concepts and mathematical geometries.</p>
-        </div>
-
-        <div class="card facility-mini-card">
-          <div class="card-icon-box bg-navy-light">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="m4.93 4.93 4.24 4.24"/>
-              <path d="m14.83 9.17 4.24-4.24"/>
-              <path d="m14.83 14.83 4.24 4.24"/>
-              <path d="m9.17 14.83-4.24 4.24"/>
-            </svg>
-          </div>
-          <h4>Playground &amp; Sports</h4>
-          <p>Spacious outdoor ground supporting cricket, football, athletics, and morning physical drills.</p>
         </div>
       </div>
 
       <div class="text-center mt-5">
-        <a href="/facilities" class="btn btn-outline-primary">
-          <span>Explore All Campus Facilities</span>
+        <a href="/facilities" class="btn btn-outline-primary btn-lg">
+          <span>Explore Both Facilities &amp; Enrollment Forms</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </div>

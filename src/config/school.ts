@@ -21,7 +21,7 @@ export const SCHOOL_CONFIG = {
   gradeSpan: "Nursery to Class VIII",
   curriculum: "CBSE Curriculum",
   affiliationStatus: "Following Central Board of Secondary Education (CBSE) Guidelines",
-  schoolType: "Co-Educational Middle School (Nursery to Class VIII)",
+  schoolType: "Co-Educational Day & Residential Middle School (Nursery to Class VIII)",
 
   // ── 2. Official Campus Location ─────────────────────────────
   address: {
@@ -68,28 +68,16 @@ export const SCHOOL_CONFIG = {
   // ── 6. Verified Facilities ──────────────────────────────────
   facilitiesSummary: [
     {
-      title: "Modern Classrooms",
-      href: "/facilities#classrooms",
-      icon: "BookOpen",
-      summary: "Spacious, well-ventilated classrooms with child-friendly furniture and standard blackboards/whiteboards.",
+      title: "Hostel Facilities",
+      href: "/facilities#hostel",
+      icon: "Home",
+      summary: "Disciplined residential boarding for boys and girls with clean dormitories, hygienic dining, and supervised evening study.",
     },
     {
-      title: "Science & Computer Labs",
-      href: "/facilities#labs",
-      icon: "Cpu",
-      summary: "Practical hands-on laboratories introducing foundational science experiments and computer literacy.",
-    },
-    {
-      title: "Library & Reading Corner",
-      href: "/facilities#library",
-      icon: "Library",
-      summary: "Curated collection of age-appropriate storybooks, encyclopaedias, reference materials, and vernacular literature.",
-    },
-    {
-      title: "Sports & Playground",
-      href: "/facilities#sports",
-      icon: "Trophy",
-      summary: "Dedicated open sports ground for football, cricket, volleyball, track events, and indigenous sports.",
+      title: "School Bus Transportation",
+      href: "/facilities#transport",
+      icon: "Bus",
+      summary: "Extensive rural bus fleet connecting Sindri, Arki, Khunti, and surrounding routes with trained staff and verified stops.",
     },
   ],
 
@@ -121,10 +109,8 @@ export const SCHOOL_CONFIG = {
       label: "Facilities",
       href: "/facilities",
       children: [
-        { label: "Classrooms & Campus", href: "/facilities#classrooms", description: "Spacious learning spaces" },
-        { label: "Science & Computer Labs", href: "/facilities#labs", description: "Experimental and digital literacy labs" },
-        { label: "Library & Reading Room", href: "/facilities#library", description: "Reading room and book resources" },
-        { label: "Sports & Playgrounds", href: "/facilities#sports", description: "Open outdoor sports ground" },
+        { label: "Hostel Facilities", href: "/facilities#hostel", description: "Residential boarding for boys and girls" },
+        { label: "School Transportation", href: "/facilities#transport", description: "Safe bus service across Arki & Khunti routes" },
       ]
     },
     { label: "Admissions", href: "/admissions" },

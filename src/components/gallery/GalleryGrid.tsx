@@ -16,6 +16,8 @@ interface GalleryGridProps {
 
 const CATEGORIES = [
   { id: 'ALL', label: 'All Photos' },
+  { id: 'HOSTEL', label: 'Hostel Facilities' },
+  { id: 'TRANSPORT', label: 'Transportation' },
   { id: 'CAMPUS', label: 'Campus & Grounds' },
   { id: 'ACADEMICS', label: 'Academics & Labs' },
   { id: 'SPORTS', label: 'Sports & Games' },

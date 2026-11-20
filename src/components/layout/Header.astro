@@ -14,11 +14,13 @@ const isActive = (href: string) => {
 };
 ---
 
-<header class="site-header">
-  <TopBar />
+<!-- Top Information & Announcements Bar (Scrolls naturally with page) -->
+<TopBar />
 
-  <!-- Main Branding Bar -->
-  <div class="brand-bar">
+<!-- Sticky Main Header: header-main & navbar (Freezes when scrolling down) -->
+<header class="site-header sticky-header" id="siteHeader">
+  <!-- Main Branding Bar (header-main) -->
+  <div class="brand-bar header-main">
     <div class="container brand-bar-inner">
       <a href="/" class="brand-link" aria-label="S.B. Public School Home">
         <img
@@ -55,8 +57,8 @@ const isActive = (href: string) => {
     </div>
   </div>
 
-  <!-- Primary Desktop & Mobile Navigation Bar -->
-  <nav class="main-nav" aria-label="Primary Navigation">
+  <!-- Primary Desktop & Mobile Navigation Bar (navbar) -->
+  <nav class="main-nav navbar" aria-label="Primary Navigation">
     <div class="container nav-inner">
       <ul class="nav-list" id="navMenuList">
         {SCHOOL_CONFIG.navigation.map((item) => (
@@ -149,10 +151,11 @@ const isActive = (href: string) => {
 <style>
   .site-header {
     background-color: var(--color-white);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 4px 18px rgba(15, 35, 71, 0.1);
     position: sticky;
     top: 0;
     z-index: 1000;
+    transition: box-shadow var(--transition-base);
   }
 
   /* ── Brand Bar ───────────────────────────────────────────── */
