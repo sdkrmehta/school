@@ -497,11 +497,17 @@ import { SCHOOL_CONFIG } from '../config/school';
     z-index: 2;
     max-width: 960px;
     margin: 0 auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
   }
 
   .hero-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     background: rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
@@ -513,7 +519,8 @@ import { SCHOOL_CONFIG } from '../config/school';
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #FFFFFF;
-    margin-bottom: var(--space-4);
+    margin: 0 auto var(--space-4);
+    text-align: center;
   }
 
   .pill-dot {
@@ -529,7 +536,9 @@ import { SCHOOL_CONFIG } from '../config/school';
     color: #FFFFFF;
     line-height: 1.12;
     letter-spacing: -0.02em;
-    margin-bottom: var(--space-4);
+    margin: 0 auto var(--space-4);
+    text-align: center;
+    width: 100%;
   }
 
   .text-accent {
@@ -542,6 +551,8 @@ import { SCHOOL_CONFIG } from '../config/school';
     line-height: 1.6;
     max-width: 780px;
     margin: 0 auto var(--space-6);
+    text-align: center;
+    width: 100%;
   }
 
   .hero-actions {
@@ -550,7 +561,8 @@ import { SCHOOL_CONFIG } from '../config/school';
     align-items: center;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: var(--space-10);
+    margin: 0 auto var(--space-10);
+    width: 100%;
   }
 
   .hero-stats-grid {
@@ -559,6 +571,7 @@ import { SCHOOL_CONFIG } from '../config/school';
     gap: 1.25rem;
     padding-top: var(--space-6);
     border-top: 1px solid rgba(255, 255, 255, 0.15);
+    width: 100%;
   }
 
   .stat-card {
