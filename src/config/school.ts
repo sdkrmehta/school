@@ -60,8 +60,8 @@ export const SCHOOL_CONFIG = {
     admissionStatus: "Admissions Open for Session 2025–26",
     classesOffered: [
       { name: "Pre-Primary", grades: "Nursery, LKG, UKG", ageGroup: "3 to 5 Years" },
-      { name: "Primary Wing", grades: "Class I to Class V", ageGroup: "6 to 10 Years" },
-      { name: "Middle School Wing", grades: "Class VI to Class VIII", ageGroup: "11 to 14 Years" },
+      { name: "Primary Stage", grades: "Class I to Class V", ageGroup: "6 to 10 Years" },
+      { name: "Middle School Stage", grades: "Class VI to Class VIII", ageGroup: "11 to 14 Years" },
     ],
   },
 
@@ -123,12 +123,17 @@ export const SCHOOL_CONFIG = {
   images: {
     logo: "/images/branding/logo.png",
     favicon: "/favicon.png",
+    school: {
+      overview: "/images/school/school-campus-overview.webp",
+      facade: "/images/school/school-building-facade.webp",
+      courtyard: "/images/school/school-courtyard-veranda.webp",
+    },
     placeholders: {
       campus: {
-        hero: "/images/placeholders/campus/hero-campus-placeholder.webp",
-        building: "/images/placeholders/campus/school-building-placeholder.webp",
-        entrance: "/images/placeholders/campus/school-entrance-placeholder.webp",
-        ground: "/images/placeholders/campus/ground-placeholder.webp",
+        hero: "/images/school/school-campus-overview.webp",
+        building: "/images/school/school-building-facade.webp",
+        entrance: "/images/school/school-courtyard-veranda.webp",
+        ground: "/images/school/school-campus-overview.webp",
         classroom: "/images/placeholders/campus/classroom-general-placeholder.webp",
         adminOffice: "/images/placeholders/campus/admin-office-placeholder.webp",
       },

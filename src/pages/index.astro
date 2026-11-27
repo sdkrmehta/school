@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SCHOOL_CONFIG } from '../config/school';
+import { HOME_GALLERY_PREVIEWS } from '../data/eventGallery';
 ---
 
 <BaseLayout
@@ -11,8 +12,8 @@ import { SCHOOL_CONFIG } from '../config/school';
   <section class="hero-section">
     <div class="hero-backdrop">
       <img
-        src="/images/placeholders/campus/hero-campus-placeholder.webp"
-        alt="S.B. Public School Campus in Sindri, Arki, Khunti"
+        src="/images/school/school-campus-overview.webp"
+        alt="S.B. Public School building and enclosed campus courtyard in Sindri, Arki, Khunti"
         class="hero-image"
         loading="eager"
       />
@@ -94,8 +95,8 @@ import { SCHOOL_CONFIG } from '../config/school';
         <div class="intro-visual">
           <div class="image-frame">
             <img
-              src="/images/placeholders/campus/school-building-placeholder.webp"
-              alt="S.B. Public School Main Academic Block"
+              src="/images/school/school-building-facade.webp"
+              alt="S.B. Public School building and enclosed campus courtyard in Sindri, Arki"
               class="rounded shadow-md"
               loading="lazy"
             />
@@ -153,7 +154,7 @@ import { SCHOOL_CONFIG } from '../config/school';
     <div class="container">
       <div class="section-header text-center max-w-700 mx-auto">
         <span class="eyebrow text-saffron">Learning Framework</span>
-        <h2 class="section-title">Academic Wings &amp; Curricular Stages</h2>
+        <h2 class="section-title">Educational Stages &amp; Curriculum</h2>
         <p class="section-subtitle">
           Our curriculum is thoughtfully structured into distinct developmental stages aligned with national educational standards.
         </p>
@@ -180,7 +181,7 @@ import { SCHOOL_CONFIG } from '../config/school';
               <li>&bull; Number sense &amp; pattern recognition</li>
               <li>&bull; Creative arts, rhymes &amp; storytelling</li>
             </ul>
-            <a href="/academics#pre-primary" class="card-link">Explore Wing &rarr;</a>
+            <a href="/academics#pre-primary" class="card-link">Explore Stage &rarr;</a>
           </div>
         </div>
 
@@ -204,7 +205,7 @@ import { SCHOOL_CONFIG } from '../config/school';
               <li>&bull; Foundational mathematics &amp; problem solving</li>
               <li>&bull; Environmental awareness &amp; general knowledge</li>
             </ul>
-            <a href="/academics#primary" class="card-link">Explore Wing &rarr;</a>
+            <a href="/academics#primary" class="card-link">Explore Stage &rarr;</a>
           </div>
         </div>
 
@@ -213,7 +214,7 @@ import { SCHOOL_CONFIG } from '../config/school';
           <div class="card-img-wrap">
             <img
               src="/images/placeholders/academics/middle-school-placeholder.webp"
-              alt="Middle School Wing at S.B. Public School"
+              alt="Middle School Stage at S.B. Public School"
               loading="lazy"
             />
             <span class="card-tag">Classes VI to VIII</span>
@@ -228,7 +229,7 @@ import { SCHOOL_CONFIG } from '../config/school';
               <li>&bull; Algebra, Geometry &amp; Data handling</li>
               <li>&bull; History, Civics, Geography &amp; Sanskrit</li>
             </ul>
-            <a href="/academics#middle" class="card-link">Explore Wing &rarr;</a>
+            <a href="/academics#middle" class="card-link">Explore Stage &rarr;</a>
           </div>
         </div>
       </div>
@@ -352,30 +353,12 @@ import { SCHOOL_CONFIG } from '../config/school';
 
       <div class="centered-gallery-preview">
         <div class="grid grid-3">
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/gallery/sports-day-placeholder.webp" alt="Annual Sports Meet" loading="lazy" />
-            <div class="gallery-card-label">Annual Sports Day</div>
-          </div>
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/gallery/cultural-meet-placeholder.webp" alt="Cultural Dance & Music" loading="lazy" />
-            <div class="gallery-card-label">Cultural Celebrations</div>
-          </div>
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/gallery/science-exhibition-placeholder.webp" alt="Science Exhibition" loading="lazy" />
-            <div class="gallery-card-label">Science &amp; Art Exhibition</div>
-          </div>
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/gallery/independence-day-placeholder.webp" alt="Independence Day Celebration" loading="lazy" />
-            <div class="gallery-card-label">National Festivals</div>
-          </div>
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/gallery/classroom-learning-placeholder.webp" alt="Classroom Interactive Learning" loading="lazy" />
-            <div class="gallery-card-label">Classroom Learning</div>
-          </div>
-          <div class="gallery-preview-card">
-            <img src="/images/placeholders/campus/school-building-placeholder.webp" alt="Campus & Assembly Ground" loading="lazy" />
-            <div class="gallery-card-label">Campus &amp; Assembly</div>
-          </div>
+          {HOME_GALLERY_PREVIEWS.map((item) => (
+            <a href={item.href} class="gallery-preview-card">
+              <img src={item.imageUrl} alt={item.altText} loading="lazy" />
+              <div class="gallery-card-label">{item.label}</div>
+            </a>
+          ))}
         </div>
 
         <div class="text-center mt-5">
@@ -917,6 +900,9 @@ import { SCHOOL_CONFIG } from '../config/school';
   }
 
   .gallery-preview-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
     position: relative;
     border-radius: var(--radius-md);
     overflow: hidden;
@@ -934,6 +920,7 @@ import { SCHOOL_CONFIG } from '../config/school';
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 22%;
   }
 
   .gallery-card-label {

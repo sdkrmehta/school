@@ -119,26 +119,41 @@ import ContactForm from '../components/forms/ContactForm';
         </p>
       </div>
 
-      <div class="map-placeholder-box rounded shadow-sm text-center p-5 bg-warm">
-        <div class="map-icon mb-3">
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" class="text-crimson">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-            <circle cx="12" cy="10" r="3"/>
-          </svg>
+      <div class="grid grid-2 campus-location-grid">
+        <div class="campus-photo-card rounded shadow-sm bg-white">
+          <img
+            src="/images/school/school-courtyard-veranda.webp"
+            alt="Classroom veranda and main entrance courtyard of the S.B. Public School building in Sindri, Arki"
+            class="campus-location-img"
+            loading="lazy"
+          />
+          <div class="campus-photo-caption">
+            <strong>S.B. Public School Building, Sindri</strong>
+            <span>Single campus building with enclosed boundary wall and courtyard</span>
+          </div>
         </div>
-        <h3 class="text-primary">S.B. Public School, Sindri Campus</h3>
-        <p class="text-secondary max-w-600 mx-auto">
-          Sindri, Arki, Khunti District, Jharkhand — PIN 835210. Easily accessible by road from Arki Chowk and the Khunti-Tamar highway corridor. School bus transit connects key village centers daily.
-        </p>
-        <div class="mt-4">
-          <a
-            href="https://maps.google.com/?q=Sindri,+Arki,+Khunti,+Jharkhand"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-primary"
-          >
-            Open Location on Google Maps &nearr;
-          </a>
+
+        <div class="map-placeholder-box rounded shadow-sm text-center p-5 bg-warm">
+          <div class="map-icon mb-3">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" class="text-crimson">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+          </div>
+          <h3 class="text-primary">S.B. Public School, Sindri Campus</h3>
+          <p class="text-secondary max-w-600 mx-auto">
+            Sindri, Arki, Khunti District, Jharkhand — PIN 835210. Easily accessible by road from Arki Chowk and the Khunti-Tamar highway corridor. School bus transit connects key village centers daily.
+          </p>
+          <div class="mt-4">
+            <a
+              href="https://maps.google.com/?q=Sindri,+Arki,+Khunti,+Jharkhand"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Open Location on Google Maps &nearr;
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -211,10 +226,49 @@ import ContactForm from '../components/forms/ContactForm';
 
   .map-placeholder-box {
     border: 1px dashed var(--color-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .campus-location-grid {
+    align-items: stretch;
+  }
+
+  .campus-photo-card {
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .campus-location-img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .campus-photo-caption {
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .campus-photo-caption strong {
+    color: var(--color-primary);
+    font-size: 0.95rem;
+  }
+
+  .campus-photo-caption span {
+    color: var(--color-text-secondary);
+    font-size: 0.85rem;
   }
 
   @media (max-width: 768px) {
-    .contact-layout-grid {
+    .contact-layout-grid,
+    .campus-location-grid {
       grid-template-columns: 1fr;
     }
   }

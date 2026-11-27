@@ -15,19 +15,26 @@
   <rect width="1200" height="800" fill="url(#bgGrad_transport)"/>
   <rect width="1200" height="800" fill="url(#glow_transport)"/>
 
-  <circle cx="600" cy="360" r="180" fill="none" stroke="#F97316" stroke-width="2" stroke-opacity="0.25" stroke-dasharray="8 8"/>
-  <circle cx="600" cy="360" r="140" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <!-- Viewfinder Corner Guides -->
+  <path d="M56 96 V56 H96 M1104 56 H1144 V96 M56 704 V744 H96 M1104 744 H1144 V704" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round"/>
 
-  <text x="600" y="370" font-size="32" font-weight="bold" fill="#F97316" text-anchor="middle" font-family="sans-serif">TRANSPORT</text>
+  <!-- Center Photo Slot Emblem -->
+  <circle cx="600" cy="315" r="160" fill="none" stroke="#F97316" stroke-width="2" stroke-opacity="0.3" stroke-dasharray="8 8"/>
+  <circle cx="600" cy="315" r="122" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  <rect x="556" y="255" width="88" height="62" rx="10" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+  <circle cx="582" cy="276" r="7" fill="rgba(255,255,255,0.45)"/>
+  <path d="M566 308 L592 284 L610 300 L622 289 L634 308" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="600" y="362" font-size="26" font-weight="bold" fill="#F97316" text-anchor="middle" font-family="sans-serif" letter-spacing="3">TRANSPORT</text>
 
-  <text x="600" y="110" font-family="sans-serif" font-size="14" font-weight="bold" fill="#F97316" text-anchor="middle" letter-spacing="4">S.B. PUBLIC SCHOOL • SINDRI, ARKI</text>
-  <line x1="450" y1="130" x2="750" y2="130" stroke="#F97316" stroke-width="1" stroke-opacity="0.4"/>
+  <text x="600" y="102" font-family="sans-serif" font-size="14" font-weight="bold" fill="#F97316" text-anchor="middle" letter-spacing="4">S.B. PUBLIC SCHOOL • SINDRI, ARKI</text>
+  <line x1="450" y1="122" x2="750" y2="122" stroke="#F97316" stroke-width="1" stroke-opacity="0.4"/>
 
-  <rect x="150" y="580" width="900" height="150" rx="16" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  <rect x="110" y="535" width="980" height="205" rx="16" fill="rgba(15, 23, 42, 0.88)" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
 
-  <text x="600" y="635" font-family="sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Clean and Safe Bus Seating</text>
-  <text x="600" y="675" font-family="sans-serif" font-size="18" fill="rgba(255,255,255,0.75)" text-anchor="middle">Assigned seating, seatbelts, and attendant on duty</text>
+  <text x="600" y="586" font-family="sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Clean and Safe Bus Seating</text>
+  <text x="600" y="624" font-family="sans-serif" font-size="18" fill="rgba(255,255,255,0.78)" text-anchor="middle">Assigned seats, safety rails, and attendant onboard</text>
+  <text x="600" y="666" font-family="monospace" font-size="14" fill="#FBBF24" text-anchor="middle">Replace: public/images/placeholders/transport/school-bus-interior-placeholder.webp (1200x800 WebP)</text>
 
-  <rect x="420" y="700" width="360" height="24" rx="12" fill="rgba(181, 18, 43, 0.5)" stroke="#B5122B" stroke-width="1"/>
-  <text x="600" y="716" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">REPRESENTATIVE PLACEHOLDER IMAGE</text>
+  <rect x="410" y="690" width="380" height="26" rx="13" fill="rgba(181, 18, 43, 0.55)" stroke="#B5122B" stroke-width="1"/>
+  <text x="600" y="707" font-family="sans-serif" font-size="11" font-weight="bold" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">PHOTO PLACEHOLDER — DROP REAL PHOTO HERE</text>
 </svg>
