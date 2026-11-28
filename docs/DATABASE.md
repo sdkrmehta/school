@@ -200,10 +200,7 @@ erDiagram
 
 To seed the development database with baseline records:
 ```bash
-node scripts/seed.mjs
+npm run db:seed
 ```
 
-Default Administrative Credentials:
-- **Email:** `admin@sbpublicschool.in`
-- **Password:** `AdminPass2025!`
-*(Must be rotated upon initial production deployment).*
+Initial administrator provisioning reads `INITIAL_ADMIN_EMAIL` (default `admin@sbpublicschool.in`) and `INITIAL_ADMIN_PASSWORD` (minimum 12 characters required in `NODE_ENV=production`). If the admin user already exists, `seed.mjs` leaves its password and active status untouched. In local development when `INITIAL_ADMIN_PASSWORD` is unset, a one-time random password is generated and printed once in stdout.

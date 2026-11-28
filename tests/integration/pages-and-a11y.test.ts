@@ -1,0 +1,254 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { PassThrough, Writable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { PrismaClient } from '@prisma/client';
+
+function relativeLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function contrastRatio(hex1: string, hex2: string): number {
+  const l1 = relativeLuminance(hex1);
+  const l2 = relativeLuminance(hex2);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
+  let tempDir = '';
+  let prisma: PrismaClient;
+  let handler: (req: IncomingMessage, res: ServerResponse, next?: (err?: unknown) => void) => void;
+
+  async function renderGet(urlPath: string): Promise<{ status: number; headers: Record<string, string | string[]>; body: string }> {
+    const reqStream = new PassThrough();
+    const req = reqStream as unknown as IncomingMessage;
+    (req as any).url = urlPath;
+    (req as any).method = 'GET';
+    (req as any).headers = { host: 'localhost:4321' };
+    (req as any).socket = { encrypted: false, remoteAddress: '127.0.0.1' };
+    (req as any).connection = (req as any).socket;
+    reqStream.end();
+
+    return new Promise((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      const resHeaders: Record<string, string | string[]> = {};
+      let statusCode = 200;
+
+      const res = new Writable({
+        write(chunk, _encoding, callback) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          callback();
+        },
+      }) as unknown as ServerResponse;
+
+      (res as any).statusCode = 200;
+      (res as any).headersSent = false;
+      (res as any).setHeader = (name: string, val: string | number | readonly string[]) => {
+        resHeaders[name.toLowerCase()] = Array.isArray(val) ? [...val] : String(val);
+        return res;
+      };
+      (res as any).getHeader = (name: string) => resHeaders[name.toLowerCase()];
+      (res as any).getHeaders = () => ({ ...resHeaders });
+      (res as any).removeHeader = (name: string) => {
+        delete resHeaders[name.toLowerCase()];
+      };
+      (res as any).hasHeader = (name: string) => name.toLowerCase() in resHeaders;
+      (res as any).writeHead = (
+        status: number,
+        statusMsgOrHeaders?: string | Record<string, string | string[]>,
+        maybeHeaders?: Record<string, string | string[]>
+      ) => {
+        statusCode = status;
+        (res as any).statusCode = status;
+        const hdrs = typeof statusMsgOrHeaders === 'object' ? statusMsgOrHeaders : maybeHeaders;
+        if (hdrs) {
+          for (const [k, v] of Object.entries(hdrs)) {
+            resHeaders[k.toLowerCase()] = Array.isArray(v) ? [...v] : String(v);
+          }
+        }
+        (res as any).headersSent = true;
+        return res;
+      };
+
+      res.on('finish', () => {
+        resolve({
+          status: (res as any).statusCode || statusCode,
+          headers: resHeaders,
+          body: Buffer.concat(chunks).toString('utf8'),
+        });
+      });
+      res.on('error', reject);
+      handler(req, res, (err) => {
+        if (err) reject(err);
+      });
+    });
+  }
+
+  beforeAll(async () => {
+    const entryPath = path.resolve(process.cwd(), 'dist/server/entry.mjs');
+    if (!fs.existsSync(entryPath)) {
+      throw new Error('dist/server/entry.mjs missing; run `npm run build` first.');
+    }
+
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-school-a11y-'));
+    const dbPath = path.join(tempDir, 'pages.db').replace(/\\/g, '/');
+    const databaseUrl = `file:${dbPath}`;
+
+    delete (globalThis as any).__prismaClient;
+    process.env.DATABASE_URL = databaseUrl;
+    process.env.SESSION_SECRET = 'integration-pages-test-secret-0123456789abcdef0123456789abcdef';
+    process.env.ALLOW_INSECURE_LOCAL_HTTP = 'true';
+    process.env.ASTRO_NODE_AUTOSTART = 'disabled';
+    process.env.PUBLIC_SITE_URL = 'https://sbpublicschool.in';
+
+    execFileSync(
+      process.execPath,
+      [path.resolve(process.cwd(), 'node_modules/prisma/build/index.js'), 'db', 'push', '--skip-generate'],
+      { env: { ...process.env, DATABASE_URL: databaseUrl }, stdio: 'pipe' }
+    );
+
+    prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+    await prisma.$connect();
+
+    const entryMod = await import('../../dist/server/entry.mjs');
+    handler = entryMod.handler;
+  }, 45000);
+
+  afterAll(async () => {
+    await prisma?.$disconnect();
+    delete (globalThis as any).__prismaClient;
+    if (tempDir && fs.existsSync(tempDir)) {
+      try {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      } catch {
+        // Ignore Windows SQLite lock until process exit
+      }
+    }
+  });
+
+  const PUBLIC_PAGES = [
+    '/',
+    '/about',
+    '/about/principal-message',
+    '/about/our-faculty',
+    '/academics',
+    '/academics/class-toppers',
+    '/academics/results-achievements',
+    '/facilities',
+    '/admissions',
+    '/gallery',
+    '/news',
+    '/mandatory-disclosure',
+    '/contact',
+    '/privacy-policy',
+    '/safeguarding',
+    '/accessibility',
+  ];
+
+  it('serves every public page with valid landmarks, SEO tags, safe links, and accessible controls', async () => {
+    for (const route of PUBLIC_PAGES) {
+      const res = await renderGet(route);
+      expect(res.status, `Route ${route} should return 200`).toBe(200);
+      const html = res.body;
+
+      // Single main landmark, skip link, and single H1
+      expect(html).toContain('href="#main-content"');
+      expect(html).toContain('<main id="main-content"');
+      const h1Matches = html.match(/<h1\b/gi) || [];
+      expect(h1Matches.length, `Expected single <h1> on ${route}`).toBe(1);
+
+      // Required head SEO & absolute og:image / canonical URLs
+      expect(html).toMatch(/<title>[^<]{5,}<\/title>/i);
+      expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{20,}"/i);
+      expect(html).toMatch(/<link\s+rel="canonical"\s+href="https?:\/\//i);
+      expect(html).toMatch(/<meta\s+property="og:image"\s+content="https?:\/\//i);
+
+      // Accessible ticker controls & inert closed mobile drawer
+      expect(html).toContain('id="tickerToggleBtn"');
+      expect(html).toContain('id="mobileDrawer"');
+      expect(html).toMatch(/id="mobileDrawer"[^>]*inert/i);
+
+      // No empty href="#" or javascript: links
+      expect(html).not.toMatch(/\bhref=(["'])#\1/i);
+      expect(html).not.toMatch(/\bhref=(["'])\s*javascript:/i);
+
+      // Every external target="_blank" anchor enforces noopener noreferrer
+      const blankAnchors = html.match(/<a\b[^>]*target=(["'])_blank\1[^>]*>/gi) || [];
+      for (const anchor of blankAnchors) {
+        expect(anchor, `Missing rel="noopener noreferrer" on ${route}: ${anchor}`).toMatch(
+          /rel=(["'])[^"']*noopener[^"']*noreferrer[^"']*\1/i
+        );
+      }
+
+      // Every image has non-empty alt, width, height
+      const imgs = html.match(/<img\b[^>]*>/gi) || [];
+      for (const img of imgs) {
+        expect(img, `Missing alt on ${route}: ${img}`).toMatch(/\balt=/i);
+        expect(img, `Missing width on ${route}: ${img}`).toMatch(/\bwidth=/i);
+        expect(img, `Missing height on ${route}: ${img}`).toMatch(/\bheight=/i);
+      }
+    }
+  });
+
+  it('preserves hash anchors across pages and sets noindex on 404 & redirects cleanly', async () => {
+    const academics = await renderGet('/academics');
+    expect(academics.body).toContain('id="calendar"');
+
+    const facilities = await renderGet('/facilities');
+    expect(facilities.body).toContain('id="hostel"');
+    expect(facilities.body).toContain('id="transport"');
+    expect(facilities.body).toContain('Classes I to VIII');
+
+    const admissions = await renderGet('/admissions');
+    expect(admissions.body).toContain('id="apply"');
+
+    const notFound = await renderGet('/this-page-does-not-exist-404');
+    expect(notFound.status).toBe(404);
+    expect(notFound.body).toContain('content="noindex, nofollow"');
+
+    const hostelRedirect = await renderGet('/hostel');
+    expect(hostelRedirect.status).toBe(301);
+    expect(hostelRedirect.headers['location']).toBe('/facilities#hostel');
+
+    const transportRedirect = await renderGet('/transport');
+    expect(transportRedirect.status).toBe(301);
+    expect(transportRedirect.headers['location']).toBe('/facilities#transport');
+
+    const studentLifeRedirect = await renderGet('/student-life');
+    expect(studentLifeRedirect.status).toBe(301);
+    expect(studentLifeRedirect.headers['location']).toBe('/about');
+  });
+
+  it('defines all referenced CSS tokens and meets WCAG 2.2 AA contrast thresholds (>= 4.5:1)', () => {
+    const tokensCss = fs.readFileSync(path.resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
+    expect(tokensCss).toContain('--color-text-main');
+    expect(tokensCss).toContain('--color-saffron-dark: #C2410C');
+    expect(tokensCss).toContain('--color-text-muted: #566376');
+
+    expect(contrastRatio('#FFFFFF', '#C2410C')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#9A3412', '#FFF7ED')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#566376', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#566376', '#F7F5F0')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#202938', '#F7F5F0')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#FFFFFF', '#B5122B')).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio('#FFFFFF', '#16213E')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps legacy/ backup intact while eliminating duplicate root static HTML copies', () => {
+    expect(fs.existsSync(path.resolve(process.cwd(), 'legacy/index.html'))).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'legacy/css/style.css'))).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'legacy/js/main.js'))).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'index.html'))).toBe(false);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'logo.png'))).toBe(false);
+  });
+});

@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSchoolSettings } from '../services/settingsService';
+
+const settings = await getSchoolSettings();
 ---
 
 <BaseLayout
-  title="Page Not Found (404) — S.B. Public School"
+  title={`Page Not Found (404) — ${settings.schoolName}`}
   description="The page you are looking for might have been moved, renamed, or is temporarily unavailable."
+  noindex={true}
 >
   <section class="error-section section">
     <div class="container text-center max-w-700 mx-auto">
@@ -16,7 +20,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <div class="error-links-grid mt-4">
         <a href="/" class="btn btn-primary">Return to Homepage</a>
-        <a href="/admissions" class="btn btn-crimson">Admissions 2025–26</a>
+        <a href="/admissions" class="btn btn-crimson">Admissions {settings.academicSession}</a>
+        <a href="/news" class="btn btn-outline-primary">News &amp; Circulars</a>
         <a href="/facilities#hostel" class="btn btn-outline-primary">Hostel Facilities</a>
         <a href="/facilities#transport" class="btn btn-outline-primary">Bus Transportation</a>
         <a href="/contact" class="btn btn-outline-primary">Contact School Office</a>

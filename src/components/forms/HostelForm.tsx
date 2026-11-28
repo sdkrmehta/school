@@ -2,9 +2,6 @@ import React, { useState } from 'react';
 import TurnstileWidget from './TurnstileWidget';
 
 const GRADES = [
-  'Nursery',
-  'LKG',
-  'UKG',
   'Class I',
   'Class II',
   'Class III',

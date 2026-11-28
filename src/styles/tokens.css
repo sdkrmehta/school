@@ -32,6 +32,7 @@
   --color-surface: var(--color-warm-surface);
   --color-bg-alt: var(--color-warm-bg);
   --color-text: var(--color-text-primary);
+  --color-text-main: var(--color-text-primary);
   --color-text-light: var(--color-text-secondary);
   --color-text-inverse: #FFFFFF;
   --color-text-inverse-muted: rgba(255, 255, 255, 0.75);

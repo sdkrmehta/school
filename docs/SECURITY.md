@@ -1,101 +1,40 @@
 # Security Architecture & Safeguarding Manual
-## S.B. PUBLIC SCHOOL (v2.0)
+## S.B. PUBLIC SCHOOL
 
-**Security Rating:** Production Grade  
-**Compliance Standards:** OWASP Top 10, Indian Digital Personal Data Protection (DPDP) Act, CBSE IT Guidelines  
-
----
-
-## 1. Security Architecture Principles
-
-The web platform is designed with defense-in-depth principles across all architectural tiers:
-
-```
-[ Edge Layer: Cloudflare HTTPS / DDoS / Turnstile Bot Mitigation ]
-                           │
-[ Network Layer: HttpOnly + SameSite=Lax Cookie Envelopes ]
-                           │
-[ API Layer: Strict Zod Request Validation & Type Coercion ]
-                           │
-[ Application Layer: Bcrypt(12) + HMAC-SHA256 Signed Sessions ]
-                           │
-[ Persistence Layer: Parameterized Prisma Queries (Anti-SQLi) ]
-                           │
-[ Audit Layer: Append-Only Immutable Security Logging ]
-```
+**Compliance Alignment Targets:** OWASP Top 10, Digital Personal Data Protection (DPDP) Principles, CBSE Portal Safeguarding Norms
 
 ---
 
-## 2. Authentication & Credential Storage
+## 1. Security Architecture Layers
 
-### A. Password Hashing (Bcryptjs)
-- Passwords are never stored in plaintext.
-- Passwords are salted and hashed using **bcrypt** with a cost factor of **12 salt rounds**.
-- At 12 rounds, an offline brute-force attack on modern GPU rigs requires several years per password.
-- Verification utilizes constant-time comparison to prevent timing side-channel attacks:
-  ```ts
-  export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
-    return bcrypt.compare(plain, hash);
-  }
-  ```
-
-### B. Session Token Architecture
-- Sessions use signed, high-entropy tokens containing `{ userId, email, expiresAt }`.
-- Tokens are signed with an HMAC SHA-256 digest keyed by `SESSION_SECRET`:
-  ```ts
-  const signature = crypto.createHmac('sha256', secret).update(encoded).digest('hex');
-  ```
-- Any tampering with the base64 payload invalidates the signature and rejects the session immediately.
-- Tokens are stored strictly in **`HttpOnly`** cookies named `sb_admin_session`.
-- Cookies carry `SameSite=Lax` and `Path=/`. In production, the `Secure` flag is enforced, preventing transmission over unencrypted HTTP.
-
----
-
-## 3. Threat Mitigation Matrix
-
-| Threat Category | Potential Attack Vector | Platform Mitigation |
-|---|---|---|
-| **SQL Injection (SQLi)** | Malformed input in admission or route forms | 100% Parameterized queries via **Prisma ORM**. Raw SQL concatenations are strictly forbidden. |
-| **Cross-Site Scripting (XSS)** | Malicious scripts submitted in comments or inquiry fields | Astro and React automatically escape all text interpolations. Output is never rendered via `dangerouslySetInnerHTML`. |
-| **Cross-Site Request Forgery (CSRF)** | Unauthorized state mutations triggered from external origins | Mutation endpoints (`POST /api/enquiries/*`, `PATCH /api/admin/*`) require `application/json` Content-Type and validate `SameSite=Lax` cookies. |
-| **Brute Force & Credential Stuffing** | Automated login attempts on `/admin/login` | Rate limiting support, 12-round bcrypt hash computation throttling, and Cloudflare Turnstile token validation hooks. |
-| **Privilege Escalation** | Unauthorized users calling administrative API routes | `getAuthenticatedAdmin(request)` validates the user's active session and status in the database before granting access to `/api/admin/*`. |
-| **Data Leaks / Privacy Violations** | Inadvertent exposure of minor student records | Student enquiries do not require mandatory government IDs or Aadhaar numbers online; documents are verified physically on campus. |
+1. **Middleware & Transport (`src/middleware.ts`):**
+   - Applies `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Content-Security-Policy` (`frame-ancestors 'none'`), and HTTPS `Strict-Transport-Security`.
+   - Sets `Cache-Control: no-store, no-cache, must-revalidate, private` on `/admin*` and `/api/*`.
+   - Verifies `Origin` dynamically against runtime `url.origin`, `PUBLIC_SITE_URL`, and `TRUST_PROXY=true` `X-Forwarded-Host` on all `POST`/`PUT`/`PATCH`/`DELETE` `/api/*` requests (closing CSRF gaps even for `application/json`).
+2. **Authentication & Sessions (`src/services/authService.ts`):**
+   - Passwords hashed with `bcryptjs` (cost factor 12); `verifyDummyPassword` equalizes missing/inactive account timings.
+   - `getSessionSecret()` fails closed in `NODE_ENV=production` if unset, `< 32` characters, or equal to known placeholder strings.
+   - Tokens use `base64url` JSON payload `{ userId, email, tv, jti, expiresAt }` signed with HMAC-SHA256 (`crypto.timingSafeEqual`).
+   - Every login persists a SHA-256 `tokenHash` in `AdminSession` (12-hour TTL). Logout, password change, role changes, and deactivation revoke sessions and increment `tokenVersion` immediately.
+   - Per-IP and per-account+IP sliding-window rate limiting on `/api/auth/login` returns `429` + `Retry-After`.
+3. **Role-Based Access Control (`hasRequiredRole`):**
+   - `STAFF`: Enquiry read & status triage (`/api/admin/enquiries`).
+   - `ADMIN`: Staff permissions + CMS (`routes`, `news`, `documents`, `settings`).
+   - `SUPER_ADMIN`: All admin permissions + Admin User provisioning/deactivation (`/api/admin/users`) and Security Audit Logs (`/api/admin/audit-logs`).
+4. **Input Validation, XSS & Child Privacy:**
+   - All `/api/*` inputs parsed via `parseJsonRequest` (enforcing `application/json`, byte-size limits, `400` on malformed JSON) and validated with strict Zod schemas (`src/lib/validation.ts`).
+   - External/attachment URLs validated with `isSafeHref` (`https://`, `http://`, or relative `/path`; `javascript:`/`data:` rejected with `400`).
+   - Email alerts (`emailService.ts`) HTML-escape all parent/student fields and never print PII to stdout in production.
+   - `AuditLog` entries never record minor student names or contact PII.
+   - Cloudflare Turnstile verification (`turnstileService.ts`) is enforced server-side whenever `CLOUDFLARE_TURNSTILE_SECRET_KEY` is configured, paired with per-IP rate limits and 10-minute duplicate suppression on public forms.
 
 ---
 
-## 4. Audit Logging & Non-Repudiation
+## 2. Production Security Checklist
 
-All state-altering actions performed in the Administration Dashboard are logged to the `AuditLog` table:
-
-```ts
-await logAudit({
-  adminUserId: user.id,
-  action: 'UPDATE',
-  entity: 'ENQUIRY',
-  entityId: enquiryId,
-  details: `Updated status to ${status}`,
-  ipAddress: clientIp,
-  userAgent: request.headers.get('user-agent'),
-});
-```
-
-The audit log records:
-1. Acting administrator ID
-2. Action type (`LOGIN`, `LOGOUT`, `CREATE`, `UPDATE`, `DELETE`)
-3. Target entity and ID
-4. IP address of the request
-5. HTTP User-Agent header
-6. Timestamp (UTC)
-
----
-
-## 5. Security Checklist for Production Deployment
-
-Before launching to a public domain:
-- [ ] Generate a random 64-character string for `SESSION_SECRET` (e.g. `openssl rand -hex 32`).
-- [ ] Change the default `admin@sbpublicschool.in` password.
-- [ ] Ensure `NODE_ENV=production` is set so the `Secure` cookie flag is active.
-- [ ] Configure HTTPS / SSL certificates (Let's Encrypt / Cloudflare).
-- [ ] Enable Cloudflare Turnstile keys in `.env` to prevent automated form spam.
-- [ ] Set up daily automated backups for the PostgreSQL database.
+- [ ] Generate a random 64-character `SESSION_SECRET` (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+- [ ] Set a strong `INITIAL_ADMIN_PASSWORD` (`>= 12` chars) or rotate the initial admin password via `/admin` -> **My Password** immediately after seeding.
+- [ ] Run behind HTTPS with `NODE_ENV=production`, `TRUST_PROXY=true`, and `ALLOW_INSECURE_LOCAL_HTTP=false`.
+- [ ] Configure `RESEND_API_KEY` + verified `SENDER_EMAIL` and `CLOUDFLARE_TURNSTILE_*` keys in `.env`.
+- [ ] Schedule daily encrypted DB backups with `scripts/backup_db.sh`.
+- [ ] Verify written parental consent records for published campus/student event photos and confirm statutory documents before flipping `isPublished=true` in **Disclosures**.
