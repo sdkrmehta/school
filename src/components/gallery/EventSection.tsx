@@ -62,6 +62,8 @@ export default function EventSection({ section, eventNumber, onPhotoClick }: Eve
               <img
                 src={resolvePhotoSrc(photo)}
                 alt={photo.altText || `${section.title} — ${photo.title}`}
+                width="600"
+                height="400"
                 loading="lazy"
                 decoding="async"
                 className="event-photo-img"

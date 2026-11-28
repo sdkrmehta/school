@@ -117,8 +117,8 @@
   align-items: center;
   padding: 0.24rem 0.72rem;
   border-radius: var(--radius-full);
-  background: rgba(249, 115, 22, 0.12);
-  color: var(--color-saffron-dark);
+  background: #FFF7ED;
+  color: #9A3412;
   font-family: var(--font-heading);
   font-size: 0.72rem;
   font-weight: 600;
@@ -411,8 +411,9 @@
     padding: 0.45rem 0.85rem;
   }
 
+  .gallery-lightbox-close,
   .gallery-lightbox-nav {
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
   }
 }

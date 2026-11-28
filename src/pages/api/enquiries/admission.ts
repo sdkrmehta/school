@@ -1,78 +1,122 @@
 import type { APIRoute } from 'astro';
 import prisma from '../../../db/prisma';
 import { admissionEnquirySchema } from '../../../lib/validation';
+import { parseJsonRequest, jsonResponse, errorResponse, getClientIp } from '../../../lib/http';
+import { checkRateLimit } from '../../../lib/rateLimit';
+import { verifyTurnstileToken } from '../../../services/turnstileService';
 import { notifyNewAdmissionEnquiry } from '../../../services/emailService';
 import { logAuditEvent } from '../../../services/auditService';
 
+const ENQUIRY_WINDOW_MS = 15 * 60 * 1000;
+const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
+
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const body = await request.json();
-
-    // 1. Zod Validation
-    const parseResult = admissionEnquirySchema.safeParse(body);
-    if (!parseResult.success) {
-      const errorMsg = parseResult.error.errors.map(e => e.message).join(', ');
-      return new Response(JSON.stringify({ success: false, error: errorMsg }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const clientIp = getClientIp(request);
+    const rate = checkRateLimit(`enquiry:public:${clientIp}`, 12, ENQUIRY_WINDOW_MS, ENQUIRY_WINDOW_MS);
+    if (!rate.allowed) {
+      return errorResponse(
+        `Too many submissions from your network. Please wait ${rate.retryAfterSeconds} seconds and try again.`,
+        429,
+        { 'Retry-After': String(rate.retryAfterSeconds) }
+      );
     }
 
-    const data = parseResult.data;
+    const parsed = await parseJsonRequest(request, 32 * 1024);
+    if (!parsed.ok) return parsed.response;
 
-    // 2. Persist to Database via Prisma
-    const enquiry = await prisma.admissionEnquiry.create({
+    const validation = admissionEnquirySchema.safeParse(parsed.data);
+    if (!validation.success) {
+      return jsonResponse(
+        {
+          success: false,
+          error: validation.error.issues[0]?.message || 'Please check all required admission form fields.',
+          errors: validation.error.flatten().fieldErrors,
+        },
+        400
+      );
+    }
+
+    const data = validation.data;
+
+    const turnstile = await verifyTurnstileToken(data.turnstileToken, clientIp);
+    if (!turnstile.success) {
+      return errorResponse(turnstile.error || 'Verification failed.', 400);
+    }
+
+    const cutoff = new Date(Date.now() - DEDUPE_WINDOW_MS);
+    const existing = await prisma.admissionEnquiry.findFirst({
+      where: {
+        phone: data.phone,
+        studentName: data.studentName,
+        applyingForGrade: data.applyingForGrade,
+        createdAt: { gte: cutoff },
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return errorResponse(
+        'An admission enquiry for this student was submitted very recently. Our Admissions Office will contact you shortly.',
+        409
+      );
+    }
+
+    const record = await prisma.admissionEnquiry.create({
       data: {
         studentName: data.studentName,
         applyingForGrade: data.applyingForGrade,
         academicYear: data.academicYear,
-        dateOfBirth: data.dateOfBirth,
-        gender: data.gender,
+        dateOfBirth: data.dateOfBirth || null,
+        gender: data.gender || null,
         parentName: data.parentName,
         relationship: data.relationship,
         email: data.email,
         phone: data.phone,
-        alternatePhone: data.alternatePhone,
-        city: data.city,
-        state: data.state,
+        alternatePhone: data.alternatePhone || null,
+        city: data.city || null,
+        state: data.state || 'Jharkhand',
         isHostelRequired: data.isHostelRequired,
         isTransportRequired: data.isTransportRequired,
-        previousSchool: data.previousSchool,
-        comments: data.comments,
+        previousSchool: data.previousSchool || null,
+        comments: data.comments || null,
         status: 'NEW',
       },
     });
 
-    // 3. Dispatch Email Notification
-    await notifyNewAdmissionEnquiry({
-      studentName: enquiry.studentName,
-      applyingForGrade: enquiry.applyingForGrade,
-      parentName: enquiry.parentName,
-      email: enquiry.email,
-      phone: enquiry.phone,
-      isHostelRequired: enquiry.isHostelRequired,
-      isTransportRequired: enquiry.isTransportRequired,
-      comments: enquiry.comments,
-    });
-
-    // 4. Log Audit Event
     await logAuditEvent({
       action: 'CREATE',
       entity: 'ENQUIRY',
-      entityId: enquiry.id,
-      details: `New admission enquiry for ${enquiry.studentName} (${enquiry.applyingForGrade})`,
+      entityId: record.id,
+      details: `New admission enquiry submitted (${data.applyingForGrade})`,
       request,
     });
 
-    return new Response(JSON.stringify({ success: true, id: enquiry.id }), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (err: any) {
-    console.error('[API:admissionEnquiry Error]', err);
-    return new Response(JSON.stringify({ success: false, error: 'Internal server error while processing enquiry.' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    try {
+      await notifyNewAdmissionEnquiry({
+        studentName: record.studentName,
+        applyingForGrade: record.applyingForGrade,
+        parentName: record.parentName,
+        email: record.email,
+        phone: record.phone,
+        isHostelRequired: record.isHostelRequired,
+        isTransportRequired: record.isTransportRequired,
+        comments: record.comments,
+      });
+    } catch (emailErr) {
+      console.error('[API:enquiries/admission Email Error]', emailErr);
+    }
+
+    return jsonResponse(
+      {
+        success: true,
+        id: record.id,
+        message: 'Thank you! Your admission enquiry has been received by S.B. Public School.',
+      },
+      201
+    );
+  } catch (err) {
+    console.error('[API:enquiries/admission Error]', err);
+    return errorResponse('Unable to submit admission enquiry right now. Please try again shortly.', 500);
   }
 };

@@ -1,26 +1,67 @@
 import type { APIRoute } from 'astro';
 import prisma from '../../../db/prisma';
 import { contactMessageSchema } from '../../../lib/validation';
-import { sendEmail } from '../../../services/emailService';
+import { parseJsonRequest, jsonResponse, errorResponse, getClientIp } from '../../../lib/http';
+import { checkRateLimit } from '../../../lib/rateLimit';
+import { verifyTurnstileToken } from '../../../services/turnstileService';
+import { notifyNewContactMessage } from '../../../services/emailService';
 import { logAuditEvent } from '../../../services/auditService';
-import { SCHOOL_CONFIG } from '../../../config/school';
+
+const ENQUIRY_WINDOW_MS = 15 * 60 * 1000;
+const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const body = await request.json();
-
-    const parseResult = contactMessageSchema.safeParse(body);
-    if (!parseResult.success) {
-      const errorMsg = parseResult.error.errors.map(e => e.message).join(', ');
-      return new Response(JSON.stringify({ success: false, error: errorMsg }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    const clientIp = getClientIp(request);
+    const rate = checkRateLimit(`enquiry:public:${clientIp}`, 12, ENQUIRY_WINDOW_MS, ENQUIRY_WINDOW_MS);
+    if (!rate.allowed) {
+      return errorResponse(
+        `Too many submissions from your network. Please wait ${rate.retryAfterSeconds} seconds and try again.`,
+        429,
+        { 'Retry-After': String(rate.retryAfterSeconds) }
+      );
     }
 
-    const data = parseResult.data;
+    const parsed = await parseJsonRequest(request, 32 * 1024);
+    if (!parsed.ok) return parsed.response;
 
-    const message = await prisma.contactMessage.create({
+    const validation = contactMessageSchema.safeParse(parsed.data);
+    if (!validation.success) {
+      return jsonResponse(
+        {
+          success: false,
+          error: validation.error.issues[0]?.message || 'Please check all required contact fields.',
+          errors: validation.error.flatten().fieldErrors,
+        },
+        400
+      );
+    }
+
+    const data = validation.data;
+
+    const turnstile = await verifyTurnstileToken(data.turnstileToken, clientIp);
+    if (!turnstile.success) {
+      return errorResponse(turnstile.error || 'Verification failed.', 400);
+    }
+
+    const cutoff = new Date(Date.now() - DEDUPE_WINDOW_MS);
+    const existing = await prisma.contactMessage.findFirst({
+      where: {
+        phone: data.phone,
+        subject: data.subject,
+        createdAt: { gte: cutoff },
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      return errorResponse(
+        'Your message was submitted very recently. Our school office will respond during working hours.',
+        409
+      );
+    }
+
+    const record = await prisma.contactMessage.create({
       data: {
         fullName: data.fullName,
         email: data.email,
@@ -31,37 +72,36 @@ export const POST: APIRoute = async ({ request }) => {
       },
     });
 
-    // Notify School General Inbox
-    await sendEmail({
-      to: process.env.NOTIFICATION_EMAIL || SCHOOL_CONFIG.contact.emailGeneral,
-      subject: `[Contact Enquiry] ${data.subject} - from ${data.fullName}`,
-      html: `
-        <h3>New Contact Message Received</h3>
-        <p><strong>From:</strong> ${data.fullName} (&lt;${data.email}&gt;)</p>
-        <p><strong>Phone:</strong> ${data.phone}</p>
-        <p><strong>Subject:</strong> ${data.subject}</p>
-        <p><strong>Message:</strong></p>
-        <blockquote style="background:#f7f5f0; padding:12px; border-left:4px solid #16213e;">${data.message}</blockquote>
-      `,
-    });
-
     await logAuditEvent({
       action: 'CREATE',
       entity: 'ENQUIRY',
-      entityId: message.id,
-      details: `Contact message from ${data.fullName}: ${data.subject}`,
+      entityId: record.id,
+      details: 'New contact message submitted',
       request,
     });
 
-    return new Response(JSON.stringify({ success: true, id: message.id }), {
-      status: 201,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (err: any) {
-    console.error('[API:contactMessage Error]', err);
-    return new Response(JSON.stringify({ success: false, error: 'Internal server error.' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    try {
+      await notifyNewContactMessage({
+        fullName: record.fullName,
+        email: record.email,
+        phone: record.phone,
+        subject: record.subject,
+        message: record.message,
+      });
+    } catch (emailErr) {
+      console.error('[API:enquiries/contact Email Error]', emailErr);
+    }
+
+    return jsonResponse(
+      {
+        success: true,
+        id: record.id,
+        message: 'Thank you for contacting S.B. Public School. We have received your message.',
+      },
+      201
+    );
+  } catch (err) {
+    console.error('[API:enquiries/contact Error]', err);
+    return errorResponse('Unable to send message right now. Please try again shortly.', 500);
   }
 };

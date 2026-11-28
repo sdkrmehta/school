@@ -1,35 +1,46 @@
 import type { APIRoute } from 'astro';
 import {
-  serializeLogoutCookie,
   getAuthenticatedAdmin,
+  extractSessionCookie,
+  revokeSessionToken,
+  getSessionCookieOptions,
   SESSION_COOKIE_NAME,
 } from '../../../services/authService';
 import { logAuditEvent } from '../../../services/auditService';
+import { jsonResponse, errorResponse } from '../../../lib/http';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
-  const admin = await getAuthenticatedAdmin(cookies) || await getAuthenticatedAdmin(request);
+  try {
+    const rawToken = extractSessionCookie(cookies) || extractSessionCookie(request);
+    const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
 
-  if (admin) {
-    await logAuditEvent({
-      adminUserId: admin.id,
-      action: 'LOGOUT',
-      entity: 'USER',
-      entityId: admin.id,
-      details: `Administrator logged out: ${admin.email}`,
-      request,
-    });
+    if (rawToken) {
+      await revokeSessionToken(rawToken);
+    }
+
+    if (admin) {
+      await logAuditEvent({
+        adminUserId: admin.id,
+        action: 'LOGOUT',
+        entity: 'USER',
+        entityId: admin.id,
+        details: 'Admin logged out and session revoked',
+        request,
+      });
+    }
+
+    const { maxAge: _maxAge, ...deleteOptions } = getSessionCookieOptions(0);
+    cookies.delete(SESSION_COOKIE_NAME, deleteOptions);
+
+    return jsonResponse(
+      {
+        success: true,
+        message: 'Signed out cleanly.',
+      },
+      200
+    );
+  } catch (err) {
+    console.error('[API:auth/logout Error]', err);
+    return errorResponse('Failed to log out.', 500);
   }
-
-  // Clear cookie using Astro's native cookies manager
-  cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
-
-  const logoutCookie = serializeLogoutCookie();
-
-  return new Response(JSON.stringify({ success: true }), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json',
-      'Set-Cookie': logoutCookie,
-    },
-  });
 };

@@ -1,21 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SCHOOL_CONFIG } from '../config/school';
 import { prisma } from '../db/prisma';
+import { isSafeHref } from '../lib/http';
+import { getSchoolSettings } from '../services/settingsService';
+
+const settings = await getSchoolSettings();
 
 interface DisclosureDoc {
   id: string;
   title: string;
   category: string;
   fileUrl: string | null;
-  fileSize?: string;
+  documentNumber: string | null;
+  issuingAuthority: string | null;
 }
 
 let documents: DisclosureDoc[] = [];
 
 try {
   const dbDocs = await prisma.publicDocument.findMany({
-    orderBy: { createdAt: 'asc' },
+    where: { isPublished: true },
+    orderBy: [{ category: 'asc' }, { createdAt: 'asc' }],
   });
 
   documents = dbDocs.map((d) => ({
@@ -23,85 +28,11 @@ try {
     title: d.title,
     category: d.category,
     fileUrl: d.fileUrl,
-    fileSize: 'PDF (Official)',
+    documentNumber: d.documentNumber,
+    issuingAuthority: d.issuingAuthority,
   }));
 } catch (e) {
-  console.warn('Database not available during build/SSR, using fallback disclosure documents:', e);
-}
-
-if (documents.length === 0) {
-  documents = [
-    {
-      id: 'doc1',
-      title: 'Affiliation / Extension of Affiliation Grant Letter',
-      category: 'LEGAL',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc2',
-      title: 'Societies / Trust Registration & Renewal Certificate',
-      category: 'LEGAL',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc3',
-      title: 'No Objection Certificate (NOC) Issued by State Government',
-      category: 'SAFETY',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc4',
-      title: 'Recognition Certificate under RTE Act, 2009',
-      category: 'LEGAL',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc5',
-      title: 'Valid Building Safety Certificate as per National Building Code',
-      category: 'SAFETY',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc6',
-      title: 'Valid Fire Safety Certificate Issued by Competent Authority',
-      category: 'SAFETY',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc7',
-      title: 'Valid Water, Health & Sanitation Compliance Certificate',
-      category: 'SAFETY',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc8',
-      title: 'Fee Structure of the School (Session 2025–26)',
-      category: 'ACADEMIC',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc9',
-      title: 'Annual Academic Calendar & Activity Schedule',
-      category: 'ACADEMIC',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-    {
-      id: 'doc10',
-      title: 'List of School Management Committee (SMC) Members',
-      category: 'ACADEMIC',
-      fileUrl: '#',
-      fileSize: 'PDF (Official)',
-    },
-  ];
+  console.warn('Database not available during disclosure render:', e);
 }
 ---
 
@@ -138,7 +69,7 @@ if (documents.length === 0) {
             <tr>
               <td>1</td>
               <td>Name of the School</td>
-              <td><strong>{SCHOOL_CONFIG.name}</strong> ({SCHOOL_CONFIG.hindiName})</td>
+              <td><strong>{settings.schoolName}</strong> ({settings.hindiName})</td>
             </tr>
             <tr>
               <td>2</td>
@@ -153,27 +84,27 @@ if (documents.length === 0) {
             <tr>
               <td>4</td>
               <td>Complete Address with Pincode</td>
-              <td>{SCHOOL_CONFIG.address.formatted}</td>
+              <td>{settings.addressFormatted}</td>
             </tr>
             <tr>
               <td>5</td>
               <td>Principal Name &amp; Qualification</td>
-              <td>Head of Institution, M.A., B.Ed.</td>
+              <td><em>Details pending official principal profile update</em></td>
             </tr>
             <tr>
               <td>6</td>
               <td>School Email ID</td>
-              <td><a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a></td>
+              <td><a href={`mailto:${settings.email}`}>{settings.email}</a></td>
             </tr>
             <tr>
               <td>7</td>
               <td>Contact Telephone Numbers</td>
-              <td>{SCHOOL_CONFIG.contact.phonePrimary}, {SCHOOL_CONFIG.contact.phoneSecondary}</td>
+              <td>{settings.primaryPhone}, {settings.secondaryPhone}</td>
             </tr>
             <tr>
               <td>8</td>
               <td>Year of Establishment</td>
-              <td>{SCHOOL_CONFIG.establishedYear}</td>
+              <td>{settings.establishedYear}</td>
             </tr>
           </tbody>
         </table>
@@ -198,18 +129,35 @@ if (documents.length === 0) {
             </tr>
           </thead>
           <tbody>
-            {documents.map((doc, idx) => (
+            {documents.length === 0 ? (
               <tr>
-                <td>{idx + 1}</td>
-                <td><strong>{doc.title}</strong></td>
-                <td><span class="badge badge-primary">{doc.category}</span></td>
-                <td>
-                  <a href={doc.fileUrl || '#'} class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer">
-                    View Document &nearr;
-                  </a>
+                <td colspan="4" class="text-secondary">
+                  Verified digital copies of statutory clearance documents are currently being updated by the school office. Please contact campus administration for inspection of original certificates.
                 </td>
               </tr>
-            ))}
+            ) : (
+              documents.map((doc, idx) => (
+                <tr>
+                  <td>{idx + 1}</td>
+                  <td>
+                    <strong>{doc.title}</strong>
+                    {doc.documentNumber && (
+                      <div class="text-xs text-muted">Ref: {doc.documentNumber}</div>
+                    )}
+                  </td>
+                  <td><span class="badge badge-primary">{doc.category}</span></td>
+                  <td>
+                    {doc.fileUrl && isSafeHref(doc.fileUrl) ? (
+                      <a href={doc.fileUrl} class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer">
+                        View Document &nearr;
+                      </a>
+                    ) : (
+                      <span class="text-xs font-semibold text-secondary">Available at Campus Office</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -253,8 +201,8 @@ if (documents.length === 0) {
             </tr>
             <tr>
               <td>5</td>
-              <td>Annual Academic Promotion Rate</td>
-              <td>100% successful progression across Nursery to Class VIII</td>
+              <td>Annual Academic Assessment Framework</td>
+              <td>Continuous formative &amp; summative progression aligned with CBSE &amp; NEP 2020 norms</td>
             </tr>
           </tbody>
         </table>

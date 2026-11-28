@@ -8,20 +8,35 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ── 1. Admin Users ──────────────────────────────────────────
+// ── 1. Admin Users & Sessions ─────────────────────────────────
 model AdminUser {
-  id           String      @id @default(uuid())
-  email        String      @unique
+  id           String         @id @default(uuid())
+  email        String         @unique
   passwordHash String
   fullName     String
-  role         String      @default("ADMIN")
-  isActive     Boolean     @default(true)
+  role         String         @default("ADMIN")
+  isActive     Boolean        @default(true)
+  tokenVersion Int            @default(0)
   lastLogin    DateTime?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
   auditLogs    AuditLog[]
+  sessions     AdminSession[]
+}
 
-  @@index([email])
+model AdminSession {
+  id          String    @id @default(uuid())
+  adminUserId String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime  @default(now())
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
 }
 
 // ── 2. Admission Enquiries ─────────────────────────────────
@@ -82,11 +97,13 @@ model FacilityEnquiry {
   email        String?
   details      String
   status       String   @default("NEW")
+  notes        String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@index([facilityType])
   @@index([status])
+  @@index([createdAt])
 }
 
 // ── 5. News & Announcements ────────────────────────────────
@@ -105,7 +122,6 @@ model NewsPost {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  @@index([slug])
   @@index([isPublished])
   @@index([category])
 }
@@ -126,7 +142,6 @@ model Notice {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  @@index([slug])
   @@index([isPublished])
 }
 
@@ -145,7 +160,6 @@ model Event {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@index([slug])
   @@index([startDate])
 }
 
@@ -185,6 +199,7 @@ model PublicDocument {
 
   @@index([category])
   @@index([isPublished])
+  @@index([isPublished, category])
 }
 
 // ── 10. Transportation Routes & Stops ───────────────────────
@@ -204,7 +219,6 @@ model BusRoute {
   updatedAt        DateTime  @updatedAt
   stops            BusStop[]
 
-  @@index([routeNumber])
   @@index([isActive])
 }
 
@@ -222,6 +236,7 @@ model BusStop {
   route       BusRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
 
   @@index([routeId])
+  @@index([routeId, stopOrder])
 }
 
 // ── 11. School General Settings ─────────────────────────────

@@ -1,6 +1,6 @@
 /**
  * S.B. PUBLIC SCHOOL — Email Notification Service
- * Configurable transactional emails with Resend / SMTP, and safe local development fallback.
+ * Transactional emails via Resend with HTML escaping, timeouts, and PII-safe production logging.
  */
 
 import { SCHOOL_CONFIG } from '../config/school';
@@ -14,75 +14,125 @@ export interface EmailPayload {
 
 export interface EmailResult {
   success: boolean;
-  mode: 'resend' | 'smtp' | 'development_log';
+  mode: 'resend' | 'smtp_unimplemented' | 'development_log' | 'unconfigured';
   messageId?: string;
   error?: string;
 }
 
+export function escapeHtml(input: string | null | undefined): string {
+  if (!input) return '';
+  return String(input)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeSubject(input: string): string {
+  return String(input).replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
+}
+
+function resolveNotificationRecipient(): string {
+  return (
+    process.env.NOTIFICATION_EMAIL?.trim() ||
+    process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+    SCHOOL_CONFIG.contact.emailGeneral
+  );
+}
+
+function resolveSenderEmail(): string {
+  return (
+    process.env.SENDER_EMAIL?.trim() ||
+    process.env.SMTP_FROM?.trim() ||
+    'admissions@sbpublicschool.in'
+  );
+}
+
 export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const smtpHost = process.env.SMTP_HOST;
-  const senderEmail = process.env.SENDER_EMAIL || 'admissions@sbpublicschool.in';
+  const resendApiKey = process.env.RESEND_API_KEY?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const senderEmail = resolveSenderEmail();
+  const safeSubject = sanitizeSubject(payload.subject);
 
   // 1. Production Mode: Resend Integration
-  if (resendApiKey && resendApiKey.trim().length > 0) {
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: `S.B. Public School <${senderEmail}>`,
-          to: [payload.to],
-          subject: payload.subject,
-          html: payload.html,
-          text: payload.text,
-        }),
-      });
+  if (resendApiKey && resendApiKey.length > 0) {
+    const fromHeader = senderEmail.includes('<')
+      ? senderEmail
+      : `S.B. Public School <${senderEmail}>`;
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('[EmailService:Resend Error]', errorData);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            from: fromHeader,
+            to: [payload.to],
+            subject: safeSubject,
+            html: payload.html,
+            text: payload.text,
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+
+        if (response.ok) {
+          const data = (await response.json()) as { id?: string };
+          return {
+            success: true,
+            mode: 'resend',
+            messageId: data.id,
+          };
+        }
+
+        const errorBody = await response.text();
+        if (response.status >= 500 && attempt === 0) {
+          continue;
+        }
+
+        console.error(`[EmailService:Resend Error] HTTP ${response.status}`);
         return {
           success: false,
           mode: 'resend',
-          error: errorData.message || 'Resend dispatch failed.',
+          error: `Resend dispatch failed (${response.status}): ${errorBody.slice(0, 200)}`,
         };
+      } catch (err: any) {
+        if (attempt === 0) continue;
+        console.error('[EmailService:Resend Exception]', err?.name || 'Error');
+        return { success: false, mode: 'resend', error: 'Email delivery timed out or failed.' };
       }
-
-      const data = await response.json();
-      return {
-        success: true,
-        mode: 'resend',
-        messageId: data.id,
-      };
-    } catch (err: any) {
-      console.error('[EmailService:Resend Exception]', err);
-      return { success: false, mode: 'resend', error: err.message };
     }
   }
 
-  // 2. Fallback Mode: SMTP Configuration Notice
-  if (smtpHost && smtpHost.trim().length > 0) {
-    // When SMTP credentials are provided
-    console.info(`[EmailService:SMTP] Configured host: ${smtpHost} (Dispatch queued).`);
+  // 2. Honest SMTP check (do not falsely report success without an SMTP client)
+  if (smtpHost && smtpHost.length > 0) {
+    console.warn(
+      '[EmailService] SMTP_HOST is configured, but native SMTP client transport is not installed. Configure RESEND_API_KEY for live delivery.'
+    );
     return {
-      success: true,
-      mode: 'smtp',
-      messageId: `smtp-${Date.now()}`,
+      success: false,
+      mode: 'smtp_unimplemented',
+      error: 'Direct SMTP transport is not configured in this build; use RESEND_API_KEY.',
     };
   }
 
-  // 3. Safe Development Mode (Default when no third-party credentials configured)
+  // 3. Production safety: never print PII to stdout in production
+  if (process.env.NODE_ENV === 'production') {
+    console.warn('[EmailService] No email provider configured in production; email skipped.');
+    return {
+      success: false,
+      mode: 'unconfigured',
+      error: 'Email provider not configured in production.',
+    };
+  }
+
+  // 4. Local Development Mode (Redacted preview in dev logs)
   console.info(`\n============================================================`);
-  console.info(`[DEVELOPMENT EMAIL DISPATCH LOG]`);
-  console.info(`To: ${payload.to}`);
-  console.info(`Subject: ${payload.subject}`);
-  console.info(`Sender: ${senderEmail}`);
-  console.info(`------------------------------------------------------------`);
-  console.info(payload.text || payload.html.replace(/<[^>]+>/g, ' ').slice(0, 300) + '...');
+  console.info(`[DEV EMAIL LOG] Subject: ${safeSubject}`);
+  console.info(`To: ${payload.to} | Sender: ${senderEmail}`);
   console.info(`============================================================\n`);
 
   return {
@@ -102,30 +152,36 @@ export async function notifyNewAdmissionEnquiry(enquiry: {
   isTransportRequired: boolean;
   comments?: string | null;
 }) {
-  const adminEmail = process.env.NOTIFICATION_EMAIL || SCHOOL_CONFIG.contact.emailGeneral;
-  
+  const adminEmail = resolveNotificationRecipient();
+  const sName = escapeHtml(enquiry.studentName);
+  const sGrade = escapeHtml(enquiry.applyingForGrade);
+  const pName = escapeHtml(enquiry.parentName);
+  const pPhone = escapeHtml(enquiry.phone);
+  const pEmail = escapeHtml(enquiry.email);
+  const sComments = escapeHtml(enquiry.comments);
+
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #E2DFD7; border-radius: 8px; overflow: hidden;">
       <div style="background-color: #16213E; color: #FFFFFF; padding: 20px; text-align: center;">
         <h2 style="margin: 0; font-size: 20px;">S.B. PUBLIC SCHOOL</h2>
-        <p style="margin: 4px 0 0; font-size: 13px; color: #D42844;">New Admission Enquiry Received</p>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #FCA5A5;">New Admission Enquiry Received</p>
       </div>
       <div style="padding: 24px; color: #202938;">
         <p>Dear Admissions Team,</p>
         <p>A new admission enquiry has been submitted through the school website:</p>
         <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
-          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Student Name:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.studentName}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Grade Applying For:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.applyingForGrade}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Parent/Guardian:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.parentName}</td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Phone:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;"><a href="tel:${enquiry.phone}">${enquiry.phone}</a></td></tr>
-          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Email:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;"><a href="mailto:${enquiry.email}">${enquiry.email}</a></td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Student Name:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${sName}</td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Grade Applying For:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${sGrade}</td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Parent/Guardian:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${pName}</td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Phone:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${pPhone}</td></tr>
+          <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Email:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${pEmail}</td></tr>
           <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Hostel Boarding:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.isHostelRequired ? 'Yes (Requested)' : 'No (Day Scholar)'}</td></tr>
           <tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">School Transport:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.isTransportRequired ? 'Yes (Requested)' : 'No'}</td></tr>
-          ${enquiry.comments ? `<tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Notes:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${enquiry.comments}</td></tr>` : ''}
+          ${sComments ? `<tr><td style="padding: 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Notes:</td><td style="padding: 8px; border-bottom: 1px solid #ECEAE4;">${sComments}</td></tr>` : ''}
         </table>
         <p style="font-size: 13px; color: #5A6679;">Please log in to the School Admin Portal to update the enquiry status and schedule a campus visit.</p>
       </div>
-      <div style="background-color: #F7F5F0; padding: 12px; text-align: center; font-size: 12px; color: #8896AB;">
+      <div style="background-color: #F7F5F0; padding: 12px; text-align: center; font-size: 12px; color: #566376;">
         S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210
       </div>
     </div>
@@ -135,5 +191,55 @@ export async function notifyNewAdmissionEnquiry(enquiry: {
     to: adminEmail,
     subject: `[Admission Enquiry] ${enquiry.studentName} (${enquiry.applyingForGrade})`,
     html,
+  });
+}
+
+export async function notifyNewContactMessage(msg: {
+  fullName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+}) {
+  const adminEmail = resolveNotificationRecipient();
+  return sendEmail({
+    to: adminEmail,
+    subject: `[Contact Enquiry] ${msg.subject} - from ${msg.fullName}`,
+    html: `
+      <h3>New Contact Message Received</h3>
+      <p><strong>From:</strong> ${escapeHtml(msg.fullName)} (&lt;${escapeHtml(msg.email)}&gt;)</p>
+      <p><strong>Phone:</strong> ${escapeHtml(msg.phone)}</p>
+      <p><strong>Subject:</strong> ${escapeHtml(msg.subject)}</p>
+      <p><strong>Message:</strong></p>
+      <blockquote style="background:#f7f5f0; padding:12px; border-left:4px solid #16213e;">${escapeHtml(msg.message)}</blockquote>
+    `,
+  });
+}
+
+export async function notifyNewFacilityEnquiry(enquiry: {
+  facilityType: 'HOSTEL' | 'TRANSPORT';
+  studentName: string;
+  grade: string;
+  parentName: string;
+  phone: string;
+  email?: string | null;
+  details: string;
+}) {
+  const adminEmail = resolveNotificationRecipient();
+  const isHostel = enquiry.facilityType === 'HOSTEL';
+  const label = isHostel ? 'Hostel Boarding Enquiry' : 'Transportation / Bus Route Enquiry';
+  const subjectPrefix = isHostel ? '[Hostel Boarding Enquiry]' : '[Transportation Enquiry]';
+
+  return sendEmail({
+    to: adminEmail,
+    subject: `${subjectPrefix} ${enquiry.studentName} (${enquiry.grade})`,
+    html: `
+      <h3>New ${label}</h3>
+      <p><strong>Student:</strong> ${escapeHtml(enquiry.studentName)} (${escapeHtml(enquiry.grade)})</p>
+      <p><strong>Parent:</strong> ${escapeHtml(enquiry.parentName)}</p>
+      <p><strong>Phone:</strong> ${escapeHtml(enquiry.phone)}</p>
+      ${enquiry.email ? `<p><strong>Email:</strong> ${escapeHtml(enquiry.email)}</p>` : ''}
+      <p><strong>${isHostel ? 'Details / Location' : 'Pickup Landmark / Area'}:</strong> ${escapeHtml(enquiry.details)}</p>
+    `,
   });
 }

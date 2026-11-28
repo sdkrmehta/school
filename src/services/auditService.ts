@@ -3,6 +3,7 @@
  */
 
 import prisma from '../db/prisma';
+import { getClientIp } from '../lib/http';
 
 export interface AuditLogParams {
   adminUserId?: string | null;
@@ -19,10 +20,7 @@ export async function logAuditEvent(params: AuditLogParams) {
     let userAgent: string | null = null;
 
     if (params.request) {
-      ipAddress =
-        params.request.headers.get('x-forwarded-for') ||
-        params.request.headers.get('x-real-ip') ||
-        '127.0.0.1';
+      ipAddress = getClientIp(params.request);
       userAgent = params.request.headers.get('user-agent');
     }
 
@@ -32,8 +30,8 @@ export async function logAuditEvent(params: AuditLogParams) {
         action: params.action,
         entity: params.entity,
         entityId: params.entityId || null,
-        details: params.details || null,
-        ipAddress: ipAddress ? ipAddress.split(',')[0].trim() : null,
+        details: params.details ? params.details.slice(0, 500) : null,
+        ipAddress,
         userAgent: userAgent ? userAgent.slice(0, 255) : null,
       },
     });

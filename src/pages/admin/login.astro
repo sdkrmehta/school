@@ -1,270 +1,271 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SCHOOL_CONFIG } from '../../config/school';
 import { getAuthenticatedAdmin } from '../../services/authService';
+import { SCHOOL_CONFIG } from '../../config/school';
 
-const existingAdmin = (await getAuthenticatedAdmin(Astro.cookies)) || (await getAuthenticatedAdmin(Astro.request));
+const existingAdmin = await getAuthenticatedAdmin(Astro.cookies);
 if (existingAdmin) {
   return Astro.redirect('/admin');
 }
 ---
 
 <BaseLayout
-  title="Staff & Admin Portal Login — S.B. Public School"
-  description="Secure administration login portal for authorized staff and management of S.B. Public School."
+  title="Admin Portal Sign In — S.B. Public School"
+  description="Authorized administrative login for S.B. Public School portal."
+  noindex={true}
 >
-  <div class="login-wrapper">
-    <div class="login-card">
-      <div class="login-header text-center">
-        <img
-          src={SCHOOL_CONFIG.images.logo}
-          alt="S.B. Public School Logo"
-          class="login-logo"
-          width="64"
-          height="64"
-        />
-        <h1 class="login-title">Administration Portal</h1>
-        <p class="login-subtitle">
-          S.B. Public School, Sindri, Arki &bull; Staff Authentication
-        </p>
-      </div>
-
-      <!-- Quick Credentials Box for Easy Access -->
-      <div class="credentials-helper mb-4">
-        <div class="helper-header">
-          <strong>Default Admin Credentials:</strong>
-          <button type="button" id="fillCredsBtn" class="btn-copy-creds">Auto-Fill</button>
-        </div>
-        <div class="helper-details">
-          <div><span class="text-muted">Email:</span> <code>admin@sbpublicschool.in</code></div>
-          <div><span class="text-muted">Password:</span> <code>AdminPass2025!</code></div>
-        </div>
-      </div>
-
-      <div id="loginAlert" class="alert alert-error mb-4" style="display: none;"></div>
-
-      <form id="adminLoginForm" class="login-form">
-        <div class="form-group mb-3">
-          <label for="email" class="form-label">Administrator Email</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            class="form-control"
-            placeholder="admin@sbpublicschool.in"
-            value="admin@sbpublicschool.in"
-            required
-            autocomplete="username"
+  <section class="admin-login-section">
+    <div class="container">
+      <div class="login-card">
+        <div class="login-header">
+          <img
+            src="/images/branding/logo.png"
+            alt={`${SCHOOL_CONFIG.name} Crest`}
+            width="64"
+            height="48"
+            class="login-logo"
           />
+          <span class="login-badge">Authorized Staff Only</span>
+          <h1>Administration Portal</h1>
+          <p>{SCHOOL_CONFIG.name}, Sindri, Arki</p>
         </div>
 
-        <div class="form-group mb-4">
-          <div class="label-row">
-            <label for="password" class="form-label">Password</label>
-            <button type="button" id="togglePasswordBtn" class="btn-toggle-pwd" tabindex="-1">Show</button>
+        <form id="adminLoginForm" class="login-form" novalidate>
+          <div id="loginError" class="login-alert" role="alert" hidden></div>
+
+          <div class="form-group">
+            <label for="adminEmail" class="form-label">Administrator Email</label>
+            <input
+              type="email"
+              id="adminEmail"
+              name="email"
+              class="form-input"
+              placeholder="name@sbpublicschool.in"
+              autocomplete="username"
+              required
+            />
           </div>
-          <input
-            type="password"
-            id="password"
-            name="password"
-            class="form-control"
-            placeholder="AdminPass2025!"
-            required
-            autocomplete="current-password"
-          />
+
+          <div class="form-group">
+            <label for="adminPassword" class="form-label">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="adminPassword"
+                name="password"
+                class="form-input"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                id="togglePwdBtn"
+                class="pwd-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="btn btn-primary login-submit">
+            Sign In to Dashboard
+          </button>
+        </form>
+
+        <div class="login-footer">
+          <p>
+            Protected session portal. Unauthorised access attempts are logged with IP and timestamp.
+          </p>
+          <a href="/" class="back-link">&larr; Return to School Website</a>
         </div>
-
-        <button type="submit" id="submitBtn" class="btn btn-primary btn-block" style="width: 100%;">
-          <span>Sign In to Dashboard</span>
-        </button>
-      </form>
-
-      <div class="login-footer text-center mt-4">
-        <p class="text-xs text-muted">
-          Authorized personnel only. All access attempts and administrative modifications are logged for compliance and security auditing.
-        </p>
-        <a href="/" class="text-xs text-primary font-semibold">&larr; Return to Public Website</a>
       </div>
     </div>
-  </div>
+  </section>
 </BaseLayout>
 
-<script>
-  const form = document.getElementById('adminLoginForm') as HTMLFormElement;
-  const alertBox = document.getElementById('loginAlert') as HTMLDivElement;
-  const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
-  const fillCredsBtn = document.getElementById('fillCredsBtn') as HTMLButtonElement;
-  const togglePasswordBtn = document.getElementById('togglePasswordBtn') as HTMLButtonElement;
-  const emailInput = document.getElementById('email') as HTMLInputElement;
-  const passwordInput = document.getElementById('password') as HTMLInputElement;
-
-  // Auto-fill button helper
-  if (fillCredsBtn && emailInput && passwordInput) {
-    fillCredsBtn.addEventListener('click', () => {
-      emailInput.value = 'admin@sbpublicschool.in';
-      passwordInput.value = 'AdminPass2025!';
-      passwordInput.focus();
-    });
-  }
-
-  // Toggle password visibility
-  if (togglePasswordBtn && passwordInput) {
-    togglePasswordBtn.addEventListener('click', () => {
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        togglePasswordBtn.innerText = 'Hide';
-      } else {
-        passwordInput.type = 'password';
-        togglePasswordBtn.innerText = 'Show';
-      }
-    });
-  }
-
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.style.display = 'none';
-      submitBtn.disabled = true;
-      submitBtn.innerText = 'Authenticating...';
-
-      const email = emailInput.value.trim();
-      const password = passwordInput.value;
-
-      try {
-        const res = await fetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
-        });
-
-        const data = await res.json();
-
-        if (res.ok && data.success) {
-          submitBtn.innerText = 'Success! Redirecting...';
-          // Use replace to prevent back-button loops
-          window.location.replace('/admin');
-        } else {
-          alertBox.innerText = data.error || 'Authentication failed. Please verify credentials.';
-          alertBox.style.display = 'block';
-          submitBtn.disabled = false;
-          submitBtn.innerText = 'Sign In to Dashboard';
-        }
-      } catch (err) {
-        alertBox.innerText = 'A network or server error occurred. Please try again.';
-        alertBox.style.display = 'block';
-        submitBtn.disabled = false;
-        submitBtn.innerText = 'Sign In to Dashboard';
-      }
-    });
-  }
-</script>
-
 <style>
-  .login-wrapper {
-    min-height: 80vh;
+  .admin-login-section {
+    padding: 4rem 0 5rem;
+    background: var(--color-bg-alt);
+    min-height: 75vh;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: var(--space-12) var(--space-4);
-    background: var(--color-warm-bg);
   }
 
   .login-card {
-    background: var(--color-white);
+    max-width: 440px;
+    margin: 0 auto;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+    padding: 2.25rem;
     box-shadow: var(--shadow-md);
-    width: 100%;
-    max-width: 440px;
-    padding: 2.5rem 2rem;
+  }
+
+  .login-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
   }
 
   .login-logo {
-    margin-bottom: 0.75rem;
+    margin: 0 auto 0.75rem;
     object-fit: contain;
   }
 
-  .login-title {
-    font-size: 1.5rem;
-    color: var(--color-primary);
-    margin-bottom: 0.25rem;
+  .login-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-crimson);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    margin-bottom: 0.65rem;
   }
 
-  .login-subtitle {
-    font-size: 0.8125rem;
+  .login-header h1 {
+    font-size: 1.65rem;
+    margin: 0 0 0.25rem;
+    color: var(--color-navy);
+  }
+
+  .login-header p {
+    margin: 0;
     color: var(--color-text-muted);
-    margin-bottom: 1.25rem;
+    font-size: 0.92rem;
   }
 
-  .credentials-helper {
-    background: rgba(22, 33, 62, 0.05);
-    border: 1px dashed var(--color-primary);
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .login-alert {
+    padding: 0.75rem 0.95rem;
     border-radius: var(--radius-md);
-    padding: 0.85rem 1rem;
-    font-size: 0.8125rem;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    font-size: 0.9rem;
+    font-weight: 500;
   }
 
-  .helper-header {
+  .password-field {
+    position: relative;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.35rem;
-  }
-
-  .btn-copy-creds {
-    background: var(--color-primary);
-    color: #FFFFFF;
-    border: none;
-    border-radius: var(--radius-sm);
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.2rem 0.6rem;
-    cursor: pointer;
-  }
-
-  .btn-copy-creds:hover {
-    background: var(--color-crimson);
-  }
-
-  .helper-details code {
-    background: rgba(0, 0, 0, 0.06);
-    padding: 0.1rem 0.4rem;
-    border-radius: var(--radius-sm);
-    font-family: monospace;
-    color: var(--color-primary);
-  }
-
-  .label-row {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
   }
 
-  .btn-toggle-pwd {
-    background: none;
-    border: none;
-    color: var(--color-primary);
-    font-size: 0.75rem;
+  .password-field .form-input {
+    padding-right: 4.5rem;
+  }
+
+  .pwd-toggle {
+    position: absolute;
+    right: 0.6rem;
+    background: var(--color-bg-alt);
+    border: 1px solid var(--color-border);
+    color: var(--color-navy);
+    font-size: 0.8rem;
     font-weight: 600;
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    padding: 0;
+    min-height: 32px;
   }
 
-  .btn-toggle-pwd:hover {
-    text-decoration: underline;
-  }
-
-  .alert-error {
-    background: #FEF2F2;
-    color: #991B1B;
-    border: 1px solid #FCA5A5;
-    padding: 0.75rem 1rem;
-    border-radius: var(--radius-md);
-    font-size: 0.875rem;
+  .login-submit {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.25rem;
   }
 
   .login-footer {
-    border-top: 1px solid var(--color-border-light);
-    padding-top: 1.25rem;
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+  }
+
+  .login-footer p {
+    margin: 0 0 0.75rem;
+  }
+
+  .back-link {
+    color: var(--color-navy);
+    font-weight: 600;
+    text-decoration: underline;
   }
 </style>
+
+<script>
+  const form = document.getElementById('adminLoginForm') as HTMLFormElement | null;
+  const emailInput = document.getElementById('adminEmail') as HTMLInputElement | null;
+  const pwdInput = document.getElementById('adminPassword') as HTMLInputElement | null;
+  const toggleBtn = document.getElementById('togglePwdBtn') as HTMLButtonElement | null;
+  const errorBox = document.getElementById('loginError') as HTMLDivElement | null;
+  const submitBtn = document.getElementById('loginSubmitBtn') as HTMLButtonElement | null;
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!pwdInput || !toggleBtn) return;
+    const isHidden = pwdInput.type === 'password';
+    pwdInput.type = isHidden ? 'text' : 'password';
+    toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+    toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    toggleBtn.setAttribute('aria-pressed', String(isHidden));
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!emailInput || !pwdInput || !errorBox || !submitBtn) return;
+
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+
+    const email = emailInput.value.trim();
+    const password = pwdInput.value;
+
+    if (!email || !password) {
+      errorBox.textContent = 'Please enter both administrator email and password.';
+      errorBox.hidden = false;
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Signing in...';
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.success) {
+        errorBox.textContent = data?.error || 'Sign in failed. Please check your credentials.';
+        errorBox.hidden = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In to Dashboard';
+        return;
+      }
+
+      window.location.href = '/admin';
+    } catch {
+      errorBox.textContent = 'Network error. Unable to reach authentication service.';
+      errorBox.hidden = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Sign In to Dashboard';
+    }
+  });
+</script>

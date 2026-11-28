@@ -2,6 +2,27 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HostelForm from '../components/forms/HostelForm';
 import TransportForm from '../components/forms/TransportForm';
+import prisma from '../db/prisma';
+
+let liveRoutes: {
+  id: string;
+  routeNumber: string;
+  routeName: string;
+  description: string | null;
+  morningStartTime: string | null;
+  eveningDropTime: string | null;
+  stops: { stopName: string; pickupTime: string | null; dropTime: string | null }[];
+}[] = [];
+
+try {
+  liveRoutes = await prisma.busRoute.findMany({
+    where: { isActive: true },
+    include: { stops: { orderBy: { stopOrder: 'asc' } } },
+    orderBy: { routeNumber: 'asc' },
+  });
+} catch (err) {
+  console.warn('Unable to load live bus routes on facilities page:', err);
+}
 ---
 
 <BaseLayout
@@ -38,6 +59,8 @@ import TransportForm from '../components/forms/TransportForm';
           <img
             src="/images/placeholders/hostel/hostel-exterior-placeholder.webp"
             alt="S.B. Public School Hostel Facility Exterior"
+            width="640"
+            height="420"
             class="rounded shadow-md"
             loading="lazy"
           />
@@ -81,6 +104,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/hostel/hostel-room-placeholder.webp"
               alt="Hostel Dormitory Room"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -95,6 +120,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/hostel/hostel-dining-placeholder.webp"
               alt="Hostel Dining and Meals"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -109,6 +136,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/hostel/hostel-study-area-placeholder.webp"
               alt="Supervised Evening Study Hall"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -123,6 +152,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/hostel/hostel-recreation-placeholder.webp"
               alt="Recreation and Well-being"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -236,6 +267,8 @@ import TransportForm from '../components/forms/TransportForm';
           <img
             src="/images/placeholders/transport/school-bus-exterior-placeholder.webp"
             alt="S.B. Public School Bus Transportation Fleet"
+            width="640"
+            height="420"
             class="rounded shadow-md"
             loading="lazy"
           />
@@ -279,6 +312,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/transport/school-bus-exterior-placeholder.webp"
               alt="School Bus Fleet"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -293,6 +328,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/transport/school-bus-interior-placeholder.webp"
               alt="Bus Seating and Staff Supervision"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -307,6 +344,8 @@ import TransportForm from '../components/forms/TransportForm';
             <img
               src="/images/placeholders/transport/school-transport-placeholder.webp"
               alt="Safe Student Boarding"
+              width="400"
+              height="260"
               loading="lazy"
             />
           </div>
@@ -336,24 +375,43 @@ import TransportForm from '../components/forms/TransportForm';
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>Route A: Arki Central</strong></td>
-                <td>Sindri &bull; Arki Main Bazaar &bull; Block Office Junction &bull; Birbanki Road</td>
-                <td>07:15 AM – 07:45 AM</td>
-                <td>02:45 PM – 03:20 PM</td>
-              </tr>
-              <tr>
-                <td><strong>Route B: Khunti Highway Link</strong></td>
-                <td>Khunti Road Junctions &bull; Maranghada Link &bull; Surrounding Rural Hamlets</td>
-                <td>07:00 AM – 07:40 AM</td>
-                <td>02:50 PM – 03:30 PM</td>
-              </tr>
-              <tr>
-                <td><strong>Route C: Tamar &amp; Border Sectors</strong></td>
-                <td>Tamar Highway Crossing &bull; Bandgaon Connector &bull; Adjoining Village Points</td>
-                <td>06:50 AM – 07:35 AM</td>
-                <td>02:55 PM – 03:40 PM</td>
-              </tr>
+              {liveRoutes.length > 0 ? (
+                liveRoutes.map((route) => (
+                  <tr>
+                    <td>
+                      <strong>{route.routeNumber}: {route.routeName}</strong>
+                    </td>
+                    <td>
+                      {route.stops.length > 0
+                        ? route.stops.map((s) => s.stopName).join(' • ')
+                        : route.description || 'Contact transport desk for stop list'}
+                    </td>
+                    <td>{route.morningStartTime || 'Confirmed on enquiry'}</td>
+                    <td>{route.eveningDropTime || 'Confirmed on enquiry'}</td>
+                  </tr>
+                ))
+              ) : (
+                <>
+                  <tr>
+                    <td><strong>Indicative Route A: Arki Central</strong></td>
+                    <td>Sindri &bull; Arki Main Bazaar &bull; Block Office Junction &bull; Birbanki Road</td>
+                    <td>07:15 AM – 07:45 AM</td>
+                    <td>02:45 PM – 03:20 PM</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Indicative Route B: Khunti Highway Link</strong></td>
+                    <td>Khunti Road Junctions &bull; Maranghada Link &bull; Surrounding Rural Hamlets</td>
+                    <td>07:00 AM – 07:40 AM</td>
+                    <td>02:50 PM – 03:30 PM</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Indicative Route C: Tamar &amp; Border Sectors</strong></td>
+                    <td>Tamar Highway Crossing &bull; Bandgaon Connector &bull; Adjoining Village Points</td>
+                    <td>06:50 AM – 07:35 AM</td>
+                    <td>02:55 PM – 03:40 PM</td>
+                  </tr>
+                </>
+              )}
             </tbody>
           </table>
         </div>

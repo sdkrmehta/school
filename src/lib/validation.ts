@@ -1,18 +1,35 @@
 import { z } from 'zod';
+import { isSafeHref } from './http';
 
-// ── 1. Phone & Email Helpers ────────────────────────────────
+// ── 1. Phone, Email & Safe URL Helpers ──────────────────────
 const phoneRegex = /^(?:\+91|91|0)?[6-9]\d{9}$/;
 
 export const phoneSchema = z
   .string()
   .trim()
+  .max(20, { message: 'Phone number is too long.' })
   .regex(phoneRegex, { message: 'Please enter a valid 10-digit Indian mobile number.' });
 
 export const emailSchema = z
   .string()
   .trim()
+  .max(254, { message: 'Email address must not exceed 254 characters.' })
   .email({ message: 'Please enter a valid email address.' })
   .toLowerCase();
+
+export const safeHrefSchema = z
+  .string()
+  .trim()
+  .max(500, { message: 'URL must not exceed 500 characters.' })
+  .refine((val) => isSafeHref(val), {
+    message: 'URL must be a relative path (/...) or start with http:// or https://.',
+  });
+
+export const optionalSafeHrefSchema = z
+  .union([safeHrefSchema, z.literal(''), z.null(), z.undefined()])
+  .transform((v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null));
+
+const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // ── 2. Admission Enquiry Schema ──────────────────────────────
 export const admissionEnquirySchema = z.object({
@@ -21,28 +38,35 @@ export const admissionEnquirySchema = z.object({
     .trim()
     .min(2, { message: 'Student name must be at least 2 characters.' })
     .max(100, { message: 'Student name must not exceed 100 characters.' }),
-  
-  applyingForGrade: z.enum([
-    'Nursery', 'LKG', 'UKG',
-    'Class I', 'Class II', 'Class III', 'Class IV', 'Class V',
-    'Class VI', 'Class VII', 'Class VIII'
-  ], {
-    errorMap: () => ({ message: 'Please select a valid grade between Nursery and Class VIII.' })
-  }),
+
+  applyingForGrade: z.enum(
+    [
+      'Nursery',
+      'LKG',
+      'UKG',
+      'Class I',
+      'Class II',
+      'Class III',
+      'Class IV',
+      'Class V',
+      'Class VI',
+      'Class VII',
+      'Class VIII',
+    ],
+    {
+      errorMap: () => ({ message: 'Please select a valid grade between Nursery and Class VIII.' }),
+    }
+  ),
 
   academicYear: z
     .string()
+    .trim()
+    .max(20, { message: 'Academic year must not exceed 20 characters.' })
     .default('2025-2026'),
 
-  dateOfBirth: z
-    .string()
-    .optional()
-    .nullable(),
+  dateOfBirth: z.string().trim().max(30).optional().nullable(),
 
-  gender: z
-    .enum(['Male', 'Female', 'Other'])
-    .optional()
-    .nullable(),
+  gender: z.enum(['Male', 'Female', 'Other']).optional().nullable(),
 
   parentName: z
     .string()
@@ -50,30 +74,28 @@ export const admissionEnquirySchema = z.object({
     .min(2, { message: 'Parent or Guardian name must be at least 2 characters.' })
     .max(100),
 
-  relationship: z
-    .enum(['Father', 'Mother', 'Guardian', 'Other'])
-    .default('Father'),
+  relationship: z.enum(['Father', 'Mother', 'Guardian', 'Other']).default('Father'),
 
   email: emailSchema,
   phone: phoneSchema,
-  alternatePhone: z.string().trim().optional().nullable(),
+  alternatePhone: z.string().trim().max(20).optional().nullable(),
 
-  city: z.string().trim().optional().nullable(),
-  state: z.string().trim().default('Jharkhand'),
+  city: z.string().trim().max(100).optional().nullable(),
+  state: z.string().trim().max(100).default('Jharkhand'),
 
   isHostelRequired: z
     .boolean()
-    .or(z.string().transform(v => v === 'true' || v === '1' || v === 'on'))
+    .or(z.string().transform((v) => v === 'true' || v === '1' || v === 'on'))
     .default(false),
 
   isTransportRequired: z
     .boolean()
-    .or(z.string().transform(v => v === 'true' || v === '1' || v === 'on'))
+    .or(z.string().transform((v) => v === 'true' || v === '1' || v === 'on'))
     .default(false),
 
-  previousSchool: z.string().trim().optional().nullable(),
+  previousSchool: z.string().trim().max(150).optional().nullable(),
   comments: z.string().trim().max(1000).optional().nullable(),
-  turnstileToken: z.string().optional().nullable(),
+  turnstileToken: z.string().trim().max(4096).optional().nullable(),
 });
 
 export type AdmissionEnquiryInput = z.infer<typeof admissionEnquirySchema>;
@@ -101,7 +123,7 @@ export const contactMessageSchema = z.object({
     .min(10, { message: 'Please enter a message of at least 10 characters.' })
     .max(2000),
 
-  turnstileToken: z.string().optional().nullable(),
+  turnstileToken: z.string().trim().max(4096).optional().nullable(),
 });
 
 export type ContactMessageInput = z.infer<typeof contactMessageSchema>;
@@ -113,104 +135,240 @@ export const facilityEnquirySchema = z.object({
   parentName: z
     .string()
     .trim()
-    .min(2, { message: 'Parent name is required.' }),
+    .min(2, { message: 'Parent name is required.' })
+    .max(100),
 
   studentName: z
     .string()
     .trim()
-    .min(2, { message: 'Student name is required.' }),
+    .min(2, { message: 'Student name is required.' })
+    .max(100),
 
   grade: z
     .string()
     .trim()
-    .min(1, { message: 'Please specify the student grade.' }),
+    .min(1, { message: 'Please specify the student grade.' })
+    .max(30),
 
   phone: phoneSchema,
-  email: z.string().trim().email().optional().or(z.literal('')),
+  email: z
+    .union([emailSchema, z.literal(''), z.null(), z.undefined()])
+    .transform((v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : '')),
 
   details: z
     .string()
     .trim()
-    .min(5, { message: 'Please provide brief details or specific requirements (pickup locality, boarding questions, etc.).' })
+    .min(5, {
+      message:
+        'Please provide brief details or specific requirements (pickup locality, boarding questions, etc.).',
+    })
     .max(1000),
 
-  turnstileToken: z.string().optional().nullable(),
+  turnstileToken: z.string().trim().max(4096).optional().nullable(),
 });
 
 export type FacilityEnquiryInput = z.infer<typeof facilityEnquirySchema>;
 
-// ── 5. Admin Authentication Schema ──────────────────────────
+// ── 5. Admin Authentication & Password Schemas ──────────────
 export const adminLoginSchema = z.object({
   email: emailSchema,
   password: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters.' }),
+    .min(6, { message: 'Password must be at least 6 characters.' })
+    .max(128, { message: 'Password is too long.' }),
 });
 
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 
-// ── 6. Bus Route & Stops Schema ─────────────────────────────
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, { message: 'Current password is required.' }).max(128),
+  newPassword: z
+    .string()
+    .min(10, { message: 'New password must be at least 10 characters long.' })
+    .max(128)
+    .regex(/[A-Z]/, { message: 'New password must include an uppercase letter.' })
+    .regex(/[a-z]/, { message: 'New password must include a lowercase letter.' })
+    .regex(/\d/, { message: 'New password must include a digit.' }),
+});
+
+export const adminUserCreateSchema = z.object({
+  email: emailSchema,
+  fullName: z.string().trim().min(2).max(100),
+  role: z.enum(['SUPER_ADMIN', 'ADMIN', 'STAFF']).default('STAFF'),
+  password: z
+    .string()
+    .min(10, { message: 'Password must be at least 10 characters long.' })
+    .max(128)
+    .regex(/[A-Z]/, { message: 'Password must include an uppercase letter.' })
+    .regex(/[a-z]/, { message: 'Password must include a lowercase letter.' })
+    .regex(/\d/, { message: 'Password must include a digit.' }),
+});
+
+export const adminUserUpdateSchema = z.object({
+  id: z.string().uuid(),
+  role: z.enum(['SUPER_ADMIN', 'ADMIN', 'STAFF']).optional(),
+  isActive: z.boolean().optional(),
+  fullName: z.string().trim().min(2).max(100).optional(),
+});
+
+// ── 6. Enquiry Status Update Schema ─────────────────────────
+export const ADMISSION_STATUSES = ['NEW', 'CONTACTED', 'IN_REVIEW', 'ENROLLED', 'CLOSED'] as const;
+export const CONTACT_STATUSES = ['NEW', 'READ', 'REPLIED', 'ARCHIVED'] as const;
+export const FACILITY_STATUSES = ['NEW', 'CONTACTED', 'RESOLVED'] as const;
+
+export const enquiryPatchSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string().uuid(),
+    type: z.literal('admission'),
+    status: z.enum(ADMISSION_STATUSES),
+    notes: z.string().trim().max(2000).optional().nullable(),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    type: z.literal('contact'),
+    status: z.enum(CONTACT_STATUSES),
+    notes: z.string().trim().max(2000).optional().nullable(),
+  }),
+  z.object({
+    id: z.string().uuid(),
+    type: z.literal('facility'),
+    status: z.enum(FACILITY_STATUSES),
+    notes: z.string().trim().max(2000).optional().nullable(),
+  }),
+]);
+
+// ── 7. Bus Route & Stops Schema ─────────────────────────────
 export const busStopSchema = z.object({
-  stopName: z.string().trim().min(2),
-  pickupTime: z.string().trim().optional(),
-  dropTime: z.string().trim().optional(),
-  stopOrder: z.number().int().default(0),
-  monthlyFee: z.string().trim().optional(),
-  landmark: z.string().trim().optional(),
+  stopName: z.string().trim().min(2).max(120),
+  pickupTime: z.string().trim().max(30).optional().nullable(),
+  dropTime: z.string().trim().max(30).optional().nullable(),
+  stopOrder: z.coerce.number().int().min(0).max(200).default(0),
+  monthlyFee: z.string().trim().max(40).optional().nullable(),
+  landmark: z.string().trim().max(150).optional().nullable(),
 });
 
 export const busRouteSchema = z.object({
-  routeNumber: z.string().trim().min(1, { message: 'Route number is required.' }),
-  routeName: z.string().trim().min(3, { message: 'Route name is required.' }),
-  description: z.string().trim().optional(),
-  driverName: z.string().trim().optional(),
-  driverPhone: z.string().trim().optional(),
-  vehicleNumber: z.string().trim().optional(),
-  capacity: z.number().int().positive().default(40),
-  morningStartTime: z.string().trim().optional(),
-  eveningDropTime: z.string().trim().optional(),
+  id: z.string().uuid().optional(),
+  routeNumber: z.string().trim().min(1, { message: 'Route number is required.' }).max(30),
+  routeName: z.string().trim().min(3, { message: 'Route name is required.' }).max(120),
+  description: z.string().trim().max(500).optional().nullable(),
+  driverName: z.string().trim().max(100).optional().nullable(),
+  driverPhone: z
+    .union([
+      z.string().trim().max(20).regex(/^[+\d\s-]{7,20}$/, { message: 'Invalid driver phone format.' }),
+      z.literal(''),
+      z.null(),
+      z.undefined(),
+    ])
+    .transform((v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null)),
+  vehicleNumber: z.string().trim().max(30).optional().nullable(),
+  capacity: z.coerce.number().int().min(1).max(120).default(40),
+  morningStartTime: z.string().trim().max(30).optional().nullable(),
+  eveningDropTime: z.string().trim().max(30).optional().nullable(),
   isActive: z.boolean().default(true),
-  stops: z.array(busStopSchema).optional(),
+  stops: z.array(busStopSchema).max(50).optional(),
 });
 
 export type BusRouteInput = z.infer<typeof busRouteSchema>;
 
-// ── 7. News Post Schema ─────────────────────────────────────
+// ── 8. News Post & Notice Schemas ───────────────────────────
 export const newsPostSchema = z.object({
-  title: z.string().trim().min(5),
-  slug: z.string().trim().min(3),
-  summary: z.string().trim().min(10),
-  content: z.string().trim().min(20),
+  id: z.string().uuid().optional(),
+  type: z.literal('news').optional(),
+  title: z.string().trim().min(5, { message: 'Title must be at least 5 characters.' }).max(200),
+  slug: z
+    .string()
+    .trim()
+    .min(3)
+    .max(160)
+    .regex(slugRegex, { message: 'Slug may only contain lowercase letters, numbers, and hyphens.' }),
+  summary: z.string().trim().min(10, { message: 'Summary must be at least 10 characters.' }).max(500),
+  content: z.string().trim().min(20, { message: 'Content must be at least 20 characters.' }).max(20000),
   category: z.enum(['ACADEMIC', 'EVENT', 'SPORTS', 'ACHIEVEMENT', 'GENERAL']).default('GENERAL'),
-  featuredImage: z.string().optional(),
+  featuredImage: optionalSafeHrefSchema,
+  author: z.string().trim().min(2).max(100).default('School Office'),
   isPublished: z.boolean().default(false),
 });
 
 export type NewsPostInput = z.infer<typeof newsPostSchema>;
 
-// ── 8. Notice Schema ────────────────────────────────────────
 export const noticeSchema = z.object({
-  title: z.string().trim().min(5),
-  slug: z.string().trim().min(3),
-  circularNumber: z.string().trim().optional(),
+  id: z.string().uuid().optional(),
+  type: z.literal('notice'),
+  title: z.string().trim().min(5, { message: 'Notice title must be at least 5 characters.' }).max(200),
+  slug: z
+    .string()
+    .trim()
+    .min(3)
+    .max(160)
+    .regex(slugRegex, { message: 'Slug may only contain lowercase letters, numbers, and hyphens.' }),
+  circularNumber: z.string().trim().max(80).optional().nullable(),
   targetAudience: z.enum(['ALL', 'PARENTS', 'STUDENTS', 'STAFF']).default('ALL'),
   category: z.enum(['ACADEMIC', 'EXAM', 'HOLIDAY', 'ADMINISTRATIVE']).default('ACADEMIC'),
-  fileUrl: z.string().optional(),
+  fileUrl: optionalSafeHrefSchema,
   isImportant: z.boolean().default(false),
   isPublished: z.boolean().default(true),
+  expiresAt: z.string().datetime().optional().nullable().or(z.literal('')),
 });
 
 export type NoticeInput = z.infer<typeof noticeSchema>;
 
 // ── 9. Public Document Schema ───────────────────────────────
+export const DOCUMENT_CATEGORIES = [
+  'AFFILIATION',
+  'SOCIETY',
+  'NOC',
+  'BUILDING_SAFETY',
+  'FIRE_SAFETY',
+  'DEO_CERTIFICATE',
+  'WATER_HEALTH',
+  'FEE_STRUCTURE',
+  'CALENDAR',
+  'STAFF_LIST',
+  'ENROLMENT',
+  'ACADEMIC_RESULTS',
+  'LEGAL',
+  'SAFETY',
+  'ACADEMIC',
+  'FINANCE',
+] as const;
+
 export const publicDocumentSchema = z.object({
-  title: z.string().trim().min(3),
-  category: z.string().min(2),
-  fileUrl: z.string().optional(),
-  documentNumber: z.string().trim().optional(),
-  issuingAuthority: z.string().trim().optional(),
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(3, { message: 'Document title is required.' }).max(200),
+  category: z.enum(DOCUMENT_CATEGORIES),
+  fileUrl: optionalSafeHrefSchema,
+  documentNumber: z.string().trim().max(120).optional().nullable(),
+  issuingAuthority: z.string().trim().max(150).optional().nullable(),
   isVerified: z.boolean().default(false),
   isPublished: z.boolean().default(false),
 });
 
 export type PublicDocumentInput = z.infer<typeof publicDocumentSchema>;
+
+// ── 10. School Settings Schema ──────────────────────────────
+export const schoolSettingsSchema = z.object({
+  schoolName: z.string().trim().min(2).max(120),
+  hindiName: z.string().trim().min(2).max(120),
+  tagLine: z.string().trim().min(2).max(160),
+  affiliationStatus: z.string().trim().min(2).max(200),
+  addressLine1: z.string().trim().min(2).max(120),
+  addressLine2: z.string().trim().min(2).max(120),
+  city: z.string().trim().min(2).max(80),
+  district: z.string().trim().min(2).max(80),
+  state: z.string().trim().min(2).max(80),
+  pincode: z.string().trim().regex(/^\d{6}$/, { message: 'Pincode must be 6 digits.' }),
+  primaryPhone: z.string().trim().min(7).max(25),
+  secondaryPhone: z.string().trim().min(7).max(25),
+  email: emailSchema,
+  principalEmail: emailSchema,
+  admissionsEmail: emailSchema,
+  officeHours: z.string().trim().min(3).max(120),
+  academicSession: z.string().trim().min(4).max(30),
+  activeGrades: z.string().trim().min(3).max(100),
+  whatsappNumber: z.string().trim().min(7).max(25),
+  mapEmbedUrl: optionalSafeHrefSchema,
+  facebookUrl: optionalSafeHrefSchema,
+  youtubeUrl: optionalSafeHrefSchema,
+  instagramUrl: optionalSafeHrefSchema,
+});

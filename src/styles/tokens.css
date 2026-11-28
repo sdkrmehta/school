@@ -13,7 +13,7 @@
   --color-crimson-dark: #8F0E22;
   --color-crimson-light: #D42844;
   --color-saffron: #F97316;        /* Energetic Saffron / Warning CTA */
-  --color-saffron-dark: #EA580C;
+  --color-saffron-dark: #C2410C;
 
   /* Neutrals & Surfaces */
   --color-warm-bg: #F7F5F0;        /* Elegant Institutional Warm Off-White */
@@ -27,7 +27,12 @@
   /* Typography Colors */
   --color-text-primary: #202938;   /* Charcoal for maximum legibility */
   --color-text-secondary: #5A6679; /* Muted Slate */
-  --color-text-muted: #8896AB;
+  --color-text-muted: #566376;
+  --color-navy: var(--color-primary);
+  --color-surface: var(--color-warm-surface);
+  --color-bg-alt: var(--color-warm-bg);
+  --color-text: var(--color-text-primary);
+  --color-text-light: var(--color-text-secondary);
   --color-text-inverse: #FFFFFF;
   --color-text-inverse-muted: rgba(255, 255, 255, 0.75);
 

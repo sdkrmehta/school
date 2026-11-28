@@ -1,5 +1,6 @@
 ---
 import { SCHOOL_CONFIG } from '../../config/school';
+import { getSchoolSettings } from '../../services/settingsService';
 import TopBar from '../common/TopBar.astro';
 
 interface Props {
@@ -7,6 +8,7 @@ interface Props {
 }
 
 const { currentPath = '/' } = Astro.props;
+const settings = await getSchoolSettings();
 
 const isActive = (href: string) => {
   if (href === '/') return currentPath === '/' || currentPath === '';
@@ -109,16 +111,24 @@ const isActive = (href: string) => {
   </nav>
 
   <!-- Mobile Slide-out Drawer -->
-  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+  <div
+    class="mobile-drawer"
+    id="mobileDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mobile Navigation"
+    aria-hidden="true"
+    inert
+  >
     <div class="mobile-drawer-header">
       <div class="mobile-brand">
-        <img src={SCHOOL_CONFIG.images.logo} alt="Logo" width="40" height="40" />
+        <img src={SCHOOL_CONFIG.images.logo} alt={`${settings.schoolName} Logo`} width="40" height="40" />
         <div>
-          <strong>S.B. PUBLIC SCHOOL</strong>
-          <span>Sindri, Arki (Khunti)</span>
+          <strong>{settings.schoolName}</strong>
+          <span>{settings.addressLine1}, {settings.district}</span>
         </div>
       </div>
-      <button class="mobile-close" id="mobileCloseBtn" aria-label="Close menu">&times;</button>
+      <button type="button" class="mobile-close" id="mobileCloseBtn" aria-label="Close navigation menu">&times;</button>
     </div>
 
     <ul class="mobile-nav-list">
@@ -164,10 +174,14 @@ const isActive = (href: string) => {
     </ul>
 
     <div class="mobile-drawer-footer">
-      <a href="/admissions" class="btn btn-crimson btn-block" style="width: 100%;">Apply for Admission</a>
+      <a href="/admissions" class="btn btn-crimson btn-block" style="width: 100%; margin-bottom: 0.65rem;">Apply for Admission</a>
+      <div class="mobile-quick-links">
+        <a href="/news" class="mobile-utility-link">News &amp; Circulars</a>
+        <a href="/admin/login" class="mobile-utility-link">Admin Portal</a>
+      </div>
       <div class="mobile-drawer-contact">
-        <p><strong>Call:</strong> {SCHOOL_CONFIG.contact.phonePrimary}</p>
-        <p><strong>Email:</strong> {SCHOOL_CONFIG.contact.emailGeneral}</p>
+        <p><strong>Call:</strong> {settings.primaryPhone}</p>
+        <p><strong>Email:</strong> {settings.email}</p>
       </div>
     </div>
   </div>
@@ -422,10 +436,16 @@ const isActive = (href: string) => {
   /* ── Mobile Hamburger ────────────────────────────────────── */
   .mobile-toggle {
     display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
     background: none;
     border: none;
     cursor: pointer;
     padding: 0.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: auto;
     color: var(--color-white);
   }
 
@@ -434,7 +454,7 @@ const isActive = (href: string) => {
     width: 22px;
     height: 2px;
     background-color: currentColor;
-    margin: 4px 0;
+    margin: 2.5px 0;
     transition: all var(--transition-fast);
   }
 
@@ -449,7 +469,8 @@ const isActive = (href: string) => {
     background-color: var(--color-white);
     box-shadow: var(--shadow-xl);
     transform: translateX(100%);
-    transition: transform var(--transition-slow);
+    visibility: hidden;
+    transition: transform var(--transition-slow), visibility var(--transition-slow);
     z-index: 2000;
     display: flex;
     flex-direction: column;
@@ -458,6 +479,7 @@ const isActive = (href: string) => {
 
   .mobile-drawer.open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .mobile-drawer-header {
@@ -585,8 +607,28 @@ const isActive = (href: string) => {
     border-top: 1px solid var(--color-border);
   }
 
+  .mobile-quick-links {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .mobile-utility-link {
+    flex: 1;
+    text-align: center;
+    padding: 0.45rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
   .mobile-drawer-contact {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
     font-size: 0.8rem;
     color: var(--color-text-secondary);
   }
@@ -610,18 +652,18 @@ const isActive = (href: string) => {
   }
 
   /* ── Responsive Rules ────────────────────────────────────── */
-  @media (max-width: 1024px) {
+  @media (max-width: 1120px) {
     .affiliation-badge {
       display: none;
     }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1024px) {
     .nav-list {
       display: none;
     }
     .mobile-toggle {
-      display: block;
+      display: inline-flex;
     }
     .brand-actions {
       display: none;
@@ -633,33 +675,42 @@ const isActive = (href: string) => {
 </style>
 
 <script>
-  // Mobile drawer interaction
-  const toggleBtn = document.getElementById('mobileToggleBtn');
-  const closeBtn = document.getElementById('mobileCloseBtn');
-  const drawer = document.getElementById('mobileDrawer');
-  const backdrop = document.getElementById('mobileBackdrop');
+  const toggleBtn = document.getElementById('mobileToggleBtn') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('mobileCloseBtn') as HTMLButtonElement | null;
+  const drawer = document.getElementById('mobileDrawer') as HTMLDivElement | null;
+  const backdrop = document.getElementById('mobileBackdrop') as HTMLDivElement | null;
+
+  let lastFocusedElement: HTMLElement | null = null;
 
   function openMenu() {
-    drawer?.classList.add('open');
+    if (!drawer) return;
+    lastFocusedElement = document.activeElement as HTMLElement | null;
+    drawer.removeAttribute('inert');
+    drawer.classList.add('open');
     backdrop?.classList.add('open');
     toggleBtn?.setAttribute('aria-expanded', 'true');
-    drawer?.setAttribute('aria-hidden', 'false');
+    drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    window.setTimeout(() => closeBtn?.focus(), 20);
   }
 
-  function closeMenu() {
-    drawer?.classList.remove('open');
+  function closeMenu(restoreFocus = true) {
+    if (!drawer) return;
+    drawer.classList.remove('open');
     backdrop?.classList.remove('open');
     toggleBtn?.setAttribute('aria-expanded', 'false');
-    drawer?.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('inert', '');
     document.body.style.overflow = '';
+    if (restoreFocus) {
+      (lastFocusedElement || toggleBtn)?.focus?.();
+    }
   }
 
   toggleBtn?.addEventListener('click', openMenu);
-  closeBtn?.addEventListener('click', closeMenu);
-  backdrop?.addEventListener('click', closeMenu);
+  closeBtn?.addEventListener('click', () => closeMenu(true));
+  backdrop?.addEventListener('click', () => closeMenu(true));
 
-  // Mobile submenu dropdown toggles
   document.querySelectorAll<HTMLButtonElement>('.mobile-submenu-toggle').forEach((btn) => {
     btn.addEventListener('click', () => {
       const navItem = btn.closest('.mobile-nav-item');
@@ -672,8 +723,30 @@ const isActive = (href: string) => {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && drawer?.classList.contains('open')) {
-      closeMenu();
+    if (e.key === 'Escape') {
+      if (drawer?.classList.contains('open')) {
+        closeMenu(true);
+        return;
+      }
+      if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.has-dropdown')) {
+        document.activeElement.blur();
+      }
+    }
+
+    if (e.key === 'Tab' && drawer?.classList.contains('open')) {
+      const focusables = drawer.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
   });
 </script>

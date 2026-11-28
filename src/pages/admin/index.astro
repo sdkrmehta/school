@@ -1,73 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SCHOOL_CONFIG } from '../../config/school';
-import { getAuthenticatedAdmin } from '../../services/authService';
-import { prisma } from '../../db/prisma';
 import AdminDashboardApp from '../../components/dashboard/AdminDashboardApp';
+import { getAuthenticatedAdmin } from '../../services/authService';
+import prisma from '../../db/prisma';
 
-const admin = (await getAuthenticatedAdmin(Astro.cookies)) || (await getAuthenticatedAdmin(Astro.request));
+const admin = await getAuthenticatedAdmin(Astro.cookies);
 if (!admin) {
   return Astro.redirect('/admin/login');
 }
 
-let stats = {
-  admissionCount: 0,
-  newAdmissionCount: 0,
-  contactCount: 0,
-  facilityCount: 0,
-  routeCount: 0,
-  newsCount: 0,
-  docCount: 0,
-};
-
-try {
-  const [admissionCount, newAdmissionCount, contactCount, facilityCount, routeCount, newsCount, docCount] =
-    await Promise.all([
-      prisma.admissionEnquiry.count(),
-      prisma.admissionEnquiry.count({ where: { status: 'PENDING' } }),
-      prisma.contactMessage.count(),
-      prisma.facilityEnquiry.count(),
-      prisma.busRoute.count(),
-      prisma.newsPost.count(),
-      prisma.publicDocument.count(),
-    ]);
-
-  stats = {
-    admissionCount,
-    newAdmissionCount,
-    contactCount,
-    facilityCount,
-    routeCount,
-    newsCount,
-    docCount,
-  };
-} catch (e) {
-  console.warn('Could not query counts from database:', e);
-}
+const [admissionsNew, contactsNew, facilitiesNew, activeRoutes] = await Promise.all([
+  prisma.admissionEnquiry.count({ where: { status: 'NEW' } }),
+  prisma.contactMessage.count({ where: { status: 'NEW' } }),
+  prisma.facilityEnquiry.count({ where: { status: 'NEW' } }),
+  prisma.busRoute.count({ where: { isActive: true } }),
+]);
 ---
 
 <BaseLayout
-  title={`Admin Dashboard — ${SCHOOL_CONFIG.name}`}
-  description="Administrative command center for S.B. Public School"
+  title="Admin Dashboard — S.B. Public School"
+  description="Administrative management portal for S.B. Public School enquiries, news, transport, disclosures, and settings."
+  noindex={true}
 >
-  <div class="admin-page-container">
-    <div class="container-fluid">
-      <AdminDashboardApp client:load user={admin} stats={stats} />
-    </div>
-  </div>
+  <AdminDashboardApp
+    client:load
+    admin={{
+      id: admin.id,
+      email: admin.email,
+      fullName: admin.fullName,
+      role: admin.role,
+    }}
+    initialStats={{
+      admissionsNew,
+      contactsNew,
+      facilitiesNew,
+      activeRoutes,
+    }}
+  />
 </BaseLayout>
-
-<style>
-  .admin-page-container {
-    background-color: var(--color-warm-bg);
-    min-height: 85vh;
-    padding: var(--space-6) 0 var(--space-12);
-  }
-
-  .container-fluid {
-    width: 100%;
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 var(--space-4);
-  }
-</style>

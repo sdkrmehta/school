@@ -1,28 +1,84 @@
 ---
-import { SCHOOL_CONFIG } from '../../config/school';
+import prisma from '../../db/prisma';
+import { getSchoolSettings } from '../../services/settingsService';
+
+const settings = await getSchoolSettings();
+
+let tickerItems: { text: string; href: string }[] = [];
+
+try {
+  const now = new Date();
+  const notices = await prisma.notice.findMany({
+    where: {
+      isPublished: true,
+      isImportant: true,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    orderBy: [{ publishedAt: 'desc' }],
+    take: 6,
+  });
+
+  tickerItems = notices.map((n) => ({
+    text: `${n.title}${n.circularNumber ? ` (Ref: ${n.circularNumber})` : ''}`,
+    href: '/news',
+  }));
+} catch {
+  // Use verified default notices below when DB is unavailable
+}
+
+if (tickerItems.length === 0) {
+  tickerItems = [
+    {
+      text: `Admissions Open for Academic Session ${settings.academicSession} (${settings.activeGrades}) • Apply Online or Visit School Campus`,
+      href: '/admissions',
+    },
+    {
+      text: 'Latest School News, Circulars & Exam Announcements Updated Online',
+      href: '/news',
+    },
+    {
+      text: 'Mandatory Public Disclosure & Statutory Information Available Online',
+      href: '/mandatory-disclosure',
+    },
+    {
+      text: `Dedicated Faculty & Value-Based Learning in ${settings.addressLine1}, ${settings.district}`,
+      href: '/about',
+    },
+  ];
+}
 ---
 
-<!-- Saffron Latest Announcements Marquee (Strict Single-Line) -->
+<!-- Saffron Latest Announcements Marquee -->
 <div class="ticker-bar" role="region" aria-label="Latest Announcements">
   <div class="container ticker-inner">
-    <div class="ticker-badge">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <a href="/news" class="ticker-badge">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m3 11 18-5v12L3 14v-3z"/>
         <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
       </svg>
       <span>LATEST</span>
-    </div>
+    </a>
     <div class="ticker-viewport">
-      <div class="ticker-track">
-        <span class="ticker-item">Admission Open for Academic Session 2025–26 (Nursery to Class VIII) &bull; Apply Online or Visit School Campus</span>
-        <span class="ticker-separator">&bull;</span>
-        <span class="ticker-item">Holistic Education with Modern Science &amp; Computer Literacy Laboratories</span>
-        <span class="ticker-separator">&bull;</span>
-        <span class="ticker-item">Mandatory Public Disclosure &amp; Affiliation Compliance Documents Available Online</span>
-        <span class="ticker-separator">&bull;</span>
-        <span class="ticker-item">Dedicated Faculty &amp; Value-Based Learning in Sindri, Arki, Khunti</span>
+      <div class="ticker-track" id="announcementTickerTrack">
+        {tickerItems.map((item, idx) => (
+          <>
+            {idx > 0 && <span class="ticker-separator" aria-hidden="true">&bull;</span>}
+            <a href={item.href} class="ticker-item">
+              {item.text}
+            </a>
+          </>
+        ))}
       </div>
     </div>
+    <button
+      type="button"
+      id="tickerToggleBtn"
+      class="ticker-toggle-btn"
+      aria-label="Pause announcements ticker"
+      aria-pressed="false"
+    >
+      Pause
+    </button>
   </div>
 </div>
 
@@ -31,38 +87,42 @@ import { SCHOOL_CONFIG } from '../../config/school';
   <div class="container top-bar-inner">
     <div class="top-bar-left">
       <span class="top-bar-item">
-        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
           <circle cx="12" cy="10" r="3"/>
         </svg>
-        <span>Sindri, Arki, Khunti, Jharkhand — 835210</span>
+        <span>{settings.addressFormatted}</span>
       </span>
-      <span class="top-bar-divider">|</span>
+      <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
       <span class="top-bar-item hide-mobile">
-        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <polyline points="12 6 12 12 16 14"/>
         </svg>
-        <span>{SCHOOL_CONFIG.contact.officeHours}</span>
+        <span>{settings.officeHours}</span>
       </span>
     </div>
 
     <div class="top-bar-right">
-      <a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`} class="top-bar-link">
-        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`} class="top-bar-link">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
         </svg>
-        <span>{SCHOOL_CONFIG.contact.phonePrimary}</span>
+        <span>{settings.primaryPhone}</span>
       </a>
-      <span class="top-bar-divider">|</span>
-      <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`} class="top-bar-link hide-mobile">
-        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
+      <a href={`mailto:${settings.email}`} class="top-bar-link hide-mobile">
+        <svg class="top-bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect width="20" height="16" x="2" y="4" rx="2"/>
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
         </svg>
-        <span>{SCHOOL_CONFIG.contact.emailGeneral}</span>
+        <span>{settings.email}</span>
       </a>
-      <span class="top-bar-divider hide-mobile">|</span>
+      <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
+      <a href="/news" class="top-bar-link hide-mobile">
+        <span>News &amp; Circulars</span>
+      </a>
+      <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
       <a href="/admin/login" class="top-bar-admin hide-mobile" title="Staff & Administration Portal">
         <span>Admin Portal</span>
       </a>
@@ -70,15 +130,31 @@ import { SCHOOL_CONFIG } from '../../config/school';
   </div>
 </div>
 
+<script>
+  const toggleBtn = document.getElementById('tickerToggleBtn');
+  const tickerTrack = document.getElementById('announcementTickerTrack');
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!tickerTrack || !toggleBtn) return;
+    const paused = tickerTrack.classList.toggle('is-paused');
+    toggleBtn.textContent = paused ? 'Play' : 'Pause';
+    toggleBtn.setAttribute('aria-pressed', String(paused));
+    toggleBtn.setAttribute(
+      'aria-label',
+      paused ? 'Play announcements ticker' : 'Pause announcements ticker'
+    );
+  });
+</script>
+
 <style>
-  /* ── Saffron Marquee Ticker ──────────────────────────────── */
+  /* ── Saffron Marquee Ticker (AA Accessible #C2410C) ─────── */
   .ticker-bar {
-    background: #E8590C;
+    background: #C2410C;
     color: #FFFFFF;
     font-size: 0.8125rem;
     font-weight: 500;
-    height: 36px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    min-height: 38px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
     position: relative;
     z-index: 52;
     overflow: hidden;
@@ -87,8 +163,8 @@ import { SCHOOL_CONFIG } from '../../config/school';
   .ticker-inner {
     display: flex;
     align-items: center;
-    height: 100%;
-    gap: 1rem;
+    min-height: 38px;
+    gap: 0.75rem;
   }
 
   .ticker-badge {
@@ -101,10 +177,10 @@ import { SCHOOL_CONFIG } from '../../config/school';
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.06em;
-    padding: 0.2rem 0.6rem;
+    padding: 0.25rem 0.6rem;
     border-radius: var(--radius-sm);
     flex-shrink: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
   }
 
   .ticker-viewport {
@@ -112,50 +188,85 @@ import { SCHOOL_CONFIG } from '../../config/school';
     white-space: nowrap;
     flex: 1;
     position: relative;
-    height: 100%;
+    min-height: 36px;
     display: flex;
     align-items: center;
-    mask-image: linear-gradient(to right, transparent, black 15px, black calc(100% - 15px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 15px, black calc(100% - 15px), transparent);
   }
 
   .ticker-track {
     display: inline-block;
     white-space: nowrap;
-    animation: tickerScroll 38s linear infinite;
+    animation: tickerScroll 42s linear infinite;
     line-height: 36px;
   }
 
-  .ticker-track:hover {
+  .ticker-track:hover,
+  .ticker-track:focus-within,
+  .ticker-track.is-paused {
     animation-play-state: paused;
+  }
+
+  .ticker-toggle-btn {
+    background: rgba(14, 58, 110, 0.9);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-sm);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-height: 26px;
   }
 
   @keyframes tickerScroll {
     0% {
-      transform: translateX(100%);
+      transform: translateX(65%);
     }
     100% {
       transform: translateX(-100%);
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track {
+      animation: none;
+      white-space: normal;
+      line-height: 1.4;
+      padding: 0.3rem 0;
+    }
+    .ticker-viewport {
+      overflow-x: auto;
+      white-space: normal;
+    }
+    .ticker-toggle-btn {
+      display: none;
+    }
+  }
+
   .ticker-item {
     display: inline;
-    padding-right: 0.5rem;
+    color: #FFFFFF;
+    text-decoration: none;
+    padding-right: 0.35rem;
+  }
+
+  .ticker-item:hover {
+    text-decoration: underline;
   }
 
   .ticker-separator {
     display: inline-block;
-    margin: 0 1rem;
-    opacity: 0.75;
+    margin: 0 0.9rem;
+    opacity: 0.85;
   }
 
   /* ── Blue Top Bar ────────────────────────────────────────── */
   .top-bar {
     background-color: var(--color-primary-dark);
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.92);
     font-size: var(--text-xs);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     position: relative;
     z-index: 50;
   }
@@ -164,14 +275,18 @@ import { SCHOOL_CONFIG } from '../../config/school';
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: var(--topbar-height);
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    min-height: var(--topbar-height);
+    padding: 0.35rem 0;
   }
 
   .top-bar-left,
   .top-bar-right {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.55rem 0.75rem;
   }
 
   .top-bar-item,
@@ -179,7 +294,7 @@ import { SCHOOL_CONFIG } from '../../config/school';
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.92);
     transition: color var(--transition-fast);
   }
 
@@ -190,12 +305,12 @@ import { SCHOOL_CONFIG } from '../../config/school';
   .top-bar-icon {
     width: 13px;
     height: 13px;
-    color: var(--color-saffron);
+    color: #FDBA74;
     flex-shrink: 0;
   }
 
   .top-bar-divider {
-    color: rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.3);
     font-size: 0.7rem;
   }
 
@@ -204,9 +319,9 @@ import { SCHOOL_CONFIG } from '../../config/school';
     align-items: center;
     padding: 2px 8px;
     border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.9);
-    font-weight: 500;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-weight: 600;
     transition: all var(--transition-fast);
   }
 
@@ -220,7 +335,7 @@ import { SCHOOL_CONFIG } from '../../config/school';
       display: none !important;
     }
     .top-bar-inner {
-      justify-content: space-around;
+      justify-content: space-between;
     }
   }
 </style>

@@ -38,6 +38,8 @@ export default function TopperCard({ entry, fallbackYearLabel }: TopperCardProps
         <img
           src={imgFailed ? fallbackSvgDataUrl : entry.photo}
           alt={entry.photoAlt}
+          width="400"
+          height="400"
           loading="lazy"
           decoding="async"
           className="topper-photo"

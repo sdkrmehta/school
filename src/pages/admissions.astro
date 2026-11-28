@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SCHOOL_CONFIG } from '../config/school';
+import { getSchoolSettings } from '../services/settingsService';
 import AdmissionForm from '../components/forms/AdmissionForm';
+
+const settings = await getSchoolSettings();
 ---
 
 <BaseLayout
@@ -131,11 +133,11 @@ import AdmissionForm from '../components/forms/AdmissionForm';
               Parents are warmly welcome to visit the school administration office for registration forms, campus tours, and personal consultations:
             </p>
             <div class="contact-mini-info">
-              <p><strong>Campus Address:</strong><br />{SCHOOL_CONFIG.address.formatted}</p>
-              <p><strong>Helpline Phone:</strong><br /><a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phonePrimary}</a></p>
-              <p><strong>Alternate Phone:</strong><br /><a href={`tel:${SCHOOL_CONFIG.contact.phoneSecondary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phoneSecondary}</a></p>
-              <p><strong>Email:</strong><br /><a href={`mailto:${SCHOOL_CONFIG.contact.emailAdmissions}`}>{SCHOOL_CONFIG.contact.emailAdmissions}</a></p>
-              <p><strong>Office Hours:</strong><br />{SCHOOL_CONFIG.contact.officeHours}</p>
+              <p><strong>Campus Address:</strong><br />{settings.addressFormatted}</p>
+              <p><strong>Helpline Phone:</strong><br /><a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`}>{settings.primaryPhone}</a></p>
+              <p><strong>Alternate Phone:</strong><br /><a href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`}>{settings.secondaryPhone}</a></p>
+              <p><strong>Email:</strong><br /><a href={`mailto:${settings.admissionsEmail}`}>{settings.admissionsEmail}</a></p>
+              <p><strong>Office Hours:</strong><br />{settings.officeHours}</p>
             </div>
           </div>
         </div>
@@ -180,7 +182,7 @@ import AdmissionForm from '../components/forms/AdmissionForm';
   }
 
   .admission-status-bar {
-    background: #E8590C;
+    background: #C2410C;
     color: #FFFFFF;
     padding: 0.75rem 0;
     font-size: 0.875rem;

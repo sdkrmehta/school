@@ -1,133 +1,188 @@
 import type { APIRoute } from 'astro';
+import { z } from 'zod';
 import prisma from '../../../db/prisma';
-import { getAuthenticatedAdmin } from '../../../services/authService';
+import { getAuthenticatedAdmin, hasRequiredRole } from '../../../services/authService';
 import { logAuditEvent } from '../../../services/auditService';
 import { busRouteSchema } from '../../../lib/validation';
+import { parseJsonRequest, jsonResponse, errorResponse } from '../../../lib/http';
 
-export const GET: APIRoute = async ({ request }) => {
-  const admin = await getAuthenticatedAdmin(request);
-  if (!admin) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+const READ_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF'] as const;
+const WRITE_ROLES = ['SUPER_ADMIN', 'ADMIN'] as const;
+const uuidSchema = z.string().uuid({ message: 'Valid bus route UUID is required.' });
+
+export const GET: APIRoute = async ({ request, cookies }) => {
+  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
+  if (!admin) return errorResponse('Unauthorized.', 401);
+  if (!hasRequiredRole(admin, READ_ROLES)) {
+    return errorResponse('Insufficient permissions.', 403);
   }
 
   try {
     const routes = await prisma.busRoute.findMany({
-      include: { stops: { orderBy: { stopOrder: 'asc' } } },
       orderBy: { routeNumber: 'asc' },
+      include: {
+        stops: { orderBy: { stopOrder: 'asc' } },
+      },
     });
-    return new Response(JSON.stringify({ success: true, data: routes }));
+    return jsonResponse({ success: true, routes });
   } catch (err) {
-    return new Response(JSON.stringify({ error: 'Failed to fetch routes' }), { status: 500 });
+    console.error('[API:admin/routes GET Error]', err);
+    return errorResponse('Failed to load bus routes.', 500);
   }
 };
 
-export const POST: APIRoute = async ({ request }) => {
-  const admin = await getAuthenticatedAdmin(request);
-  if (!admin) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+export const POST: APIRoute = async ({ request, cookies }) => {
+  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
+  if (!admin) return errorResponse('Unauthorized.', 401);
+  if (!hasRequiredRole(admin, WRITE_ROLES)) {
+    return errorResponse('Only Administrators can create or modify transport routes.', 403);
   }
 
   try {
-    const body = await request.json();
-    const parseResult = busRouteSchema.safeParse(body);
+    const parsed = await parseJsonRequest(request, 32 * 1024);
+    if (!parsed.ok) return parsed.response;
 
-    if (!parseResult.success) {
-      return new Response(JSON.stringify({ error: parseResult.error.errors.map(e => e.message).join(', ') }), {
-        status: 400,
-      });
+    const validation = busRouteSchema.safeParse(parsed.data);
+    if (!validation.success) {
+      return errorResponse(
+        validation.error.issues[0]?.message || 'Invalid bus route payload.',
+        400
+      );
     }
 
-    const { routeNumber, routeName, description, driverName, driverPhone, vehicleNumber, capacity, morningStartTime, eveningDropTime, isActive, stops } = parseResult.data;
+    const { id, stops, ...routeData } = validation.data;
+    const normalizedStops = stops?.map((s, idx) => ({
+      stopName: s.stopName,
+      pickupTime: s.pickupTime || null,
+      dropTime: s.dropTime || null,
+      stopOrder: s.stopOrder ?? idx,
+      monthlyFee: s.monthlyFee || null,
+      landmark: s.landmark || null,
+    }));
 
-    // Check if route exists to update or create
-    const existing = await prisma.busRoute.findUnique({ where: { routeNumber } });
+    const baseData = {
+      routeNumber: routeData.routeNumber,
+      routeName: routeData.routeName,
+      description: routeData.description || null,
+      driverName: routeData.driverName || null,
+      driverPhone: routeData.driverPhone || null,
+      vehicleNumber: routeData.vehicleNumber || null,
+      capacity: routeData.capacity,
+      morningStartTime: routeData.morningStartTime || null,
+      eveningDropTime: routeData.eveningDropTime || null,
+      isActive: routeData.isActive,
+    };
 
-    let route;
-    if (existing) {
-      route = await prisma.busRoute.update({
-        where: { routeNumber },
+    if (id) {
+      const updated = await prisma.$transaction(async (tx) => {
+        return tx.busRoute.update({
+          where: { id },
+          data: {
+            ...baseData,
+            ...(normalizedStops !== undefined
+              ? {
+                  stops: {
+                    deleteMany: {},
+                    create: normalizedStops,
+                  },
+                }
+              : {}),
+          },
+          include: {
+            stops: { orderBy: { stopOrder: 'asc' } },
+          },
+        });
+      });
+
+      await logAuditEvent({
+        adminUserId: admin.id,
+        action: 'UPDATE',
+        entity: 'ROUTE',
+        entityId: updated.id,
+        details: `Updated bus route ${updated.routeNumber} (${updated.routeName})`,
+        request,
+      });
+
+      return jsonResponse({ success: true, route: updated }, 200);
+    }
+
+    const created = await prisma.$transaction(async (tx) => {
+      return tx.busRoute.create({
         data: {
-          routeName,
-          description,
-          driverName,
-          driverPhone,
-          vehicleNumber,
-          capacity,
-          morningStartTime,
-          eveningDropTime,
-          isActive,
+          ...baseData,
+          ...(normalizedStops && normalizedStops.length > 0
+            ? { stops: { create: normalizedStops } }
+            : {}),
+        },
+        include: {
+          stops: { orderBy: { stopOrder: 'asc' } },
         },
       });
-    } else {
-      route = await prisma.busRoute.create({
-        data: {
-          routeNumber,
-          routeName,
-          description,
-          driverName,
-          driverPhone,
-          vehicleNumber,
-          capacity,
-          morningStartTime,
-          eveningDropTime,
-          isActive,
-        },
-      });
-    }
-
-    // Replace stops if provided
-    if (stops && stops.length > 0) {
-      await prisma.busStop.deleteMany({ where: { routeId: route.id } });
-      await prisma.busStop.createMany({
-        data: stops.map((s, idx) => ({
-          routeId: route.id,
-          stopName: s.stopName,
-          pickupTime: s.pickupTime,
-          dropTime: s.dropTime,
-          stopOrder: s.stopOrder || idx + 1,
-          monthlyFee: s.monthlyFee,
-          landmark: s.landmark,
-        })),
-      });
-    }
+    });
 
     await logAuditEvent({
       adminUserId: admin.id,
-      action: existing ? 'UPDATE' : 'CREATE',
+      action: 'CREATE',
       entity: 'ROUTE',
-      entityId: route.id,
-      details: `Saved bus route ${routeNumber} - ${routeName}`,
+      entityId: created.id,
+      details: `Created bus route ${created.routeNumber} (${created.routeName})`,
       request,
     });
 
-    return new Response(JSON.stringify({ success: true, data: route }));
+    return jsonResponse({ success: true, route: created }, 201);
   } catch (err: any) {
+    if (err?.code === 'P2002') {
+      return errorResponse('A bus route with this route number already exists.', 409);
+    }
+    if (err?.code === 'P2025') {
+      return errorResponse('Bus route not found.', 404);
+    }
     console.error('[API:admin/routes POST Error]', err);
-    return new Response(JSON.stringify({ error: 'Failed to save route' }), { status: 500 });
+    return errorResponse('Failed to save bus route.', 500);
   }
 };
 
-export const DELETE: APIRoute = async ({ request, url }) => {
-  const admin = await getAuthenticatedAdmin(request);
-  if (!admin) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+export const PUT: APIRoute = async (context) => POST(context);
+
+export const DELETE: APIRoute = async ({ request, cookies, url }) => {
+  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
+  if (!admin) return errorResponse('Unauthorized.', 401);
+  if (!hasRequiredRole(admin, WRITE_ROLES)) {
+    return errorResponse('Only Administrators can delete transport routes.', 403);
   }
 
-  const id = url.searchParams.get('id');
-  if (!id) return new Response(JSON.stringify({ error: 'Missing route ID' }), { status: 400 });
-
   try {
-    await prisma.busRoute.delete({ where: { id } });
+    let rawId = url.searchParams.get('id');
+    if (!rawId) {
+      const parsed = await parseJsonRequest<{ id?: unknown }>(request, 4 * 1024);
+      if (!parsed.ok) return parsed.response;
+      rawId = typeof parsed.data.id === 'string' ? parsed.data.id : null;
+    }
+
+    const idCheck = uuidSchema.safeParse(rawId);
+    if (!idCheck.success) {
+      return errorResponse(idCheck.error.issues[0]?.message || 'Invalid bus route ID.', 400);
+    }
+
+    const deleted = await prisma.busRoute.delete({
+      where: { id: idCheck.data },
+    });
+
     await logAuditEvent({
       adminUserId: admin.id,
       action: 'DELETE',
       entity: 'ROUTE',
-      entityId: id,
-      details: `Deleted bus route ID: ${id}`,
+      entityId: deleted.id,
+      details: `Deleted bus route ${deleted.routeNumber} (${deleted.routeName})`,
       request,
     });
-    return new Response(JSON.stringify({ success: true }));
-  } catch {
-    return new Response(JSON.stringify({ error: 'Delete failed' }), { status: 500 });
+
+    return jsonResponse({ success: true, deletedId: deleted.id });
+  } catch (err: any) {
+    if (err?.code === 'P2025') {
+      return errorResponse('Bus route not found.', 404);
+    }
+    console.error('[API:admin/routes DELETE Error]', err);
+    return errorResponse('Failed to delete bus route.', 500);
   }
 };

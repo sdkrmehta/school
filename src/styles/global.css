@@ -235,15 +235,33 @@ button, input, select, textarea {
 }
 
 .btn-saffron {
-  background-color: var(--color-saffron);
+  background-color: #C2410C;
   color: var(--color-white);
-  border-color: var(--color-saffron);
+  border-color: #C2410C;
 }
 
 .btn-saffron:hover {
-  background-color: var(--color-saffron-dark);
+  background-color: #9A3412;
+  border-color: #9A3412;
+  color: var(--color-white);
   transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.35);
+}
+
+.btn-outline-light {
+  background-color: transparent;
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+}
+
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8125rem;
 }
 
 .btn-outline {
@@ -376,6 +394,46 @@ button, input, select, textarea {
   margin-top: 0.35rem;
 }
 
+.school-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+}
+
+.school-form-full {
+  grid-column: 1 / -1;
+}
+
+.school-form-alert {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.school-form-success {
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-success-bg);
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+
+.school-form-success h3 {
+  color: #065F46;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .school-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ── Responsive Grid & Shared Section Utilities ─────────────── */
 .grid {
   display: grid;
@@ -413,7 +471,7 @@ button, input, select, textarea {
 .bg-light { background-color: var(--color-surface-muted); }
 .bg-warm { background-color: var(--color-warm-bg); }
 .bg-navy-light { background-color: rgba(22, 33, 62, 0.08); color: var(--color-primary); }
-.bg-saffron-light { background-color: rgba(249, 115, 22, 0.12); color: var(--color-saffron-dark); }
+.bg-saffron-light { background-color: #FFF7ED; color: #9A3412; }
 .bg-crimson-light { background-color: rgba(181, 18, 43, 0.1); color: var(--color-crimson); }
 
 .eyebrow {
@@ -429,7 +487,9 @@ button, input, select, textarea {
 .text-primary { color: var(--color-primary); }
 .text-navy { color: var(--color-primary); }
 .text-crimson { color: var(--color-crimson); }
-.text-saffron { color: var(--color-saffron); }
+.text-saffron { color: var(--color-saffron-dark); }
+.page-banner .text-saffron,
+.cta-banner .text-saffron { color: #FDBA74; }
 .text-secondary { color: var(--color-text-secondary); }
 .text-muted { color: var(--color-text-muted); }
 .text-sm { font-size: var(--text-sm); }
@@ -454,8 +514,8 @@ button, input, select, textarea {
 }
 
 .badge-saffron {
-  background: rgba(249, 115, 22, 0.12);
-  color: var(--color-saffron-dark);
+  background: #FFF7ED;
+  color: #9A3412;
 }
 
 .cta-banner {
@@ -481,6 +541,51 @@ button, input, select, textarea {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-4);
+}
+
+/* ── Accessibility Skip Link, SR-Only & Focus Ring ─────────── */
+.skip-link {
+  position: absolute;
+  top: -120px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+  outline: 3px solid var(--color-saffron-dark);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .btn {
+    white-space: normal;
+    line-height: 1.35;
+  }
 }
 
 /* ── Reduced Motion Accessibility ──────────────────────────── */

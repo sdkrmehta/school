@@ -1,26 +1,27 @@
-version: '3.8'
-
 services:
-  # ── PostgreSQL Production Database ──────────────────────────
   db:
-    image: postgres:15-alpine
-    container_name: sb_school_db
+    image: postgres:16-alpine
+    container_name: sb_school_postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-sb_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeThisPassword123!}
-      POSTGRES_DB: ${POSTGRES_DB:-sb_school}
+      POSTGRES_USER: ${POSTGRES_USER:-sb_school_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in environment or .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sb_public_school}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sb_user} -d ${POSTGRES_DB:-sb_school}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sb_school_admin} -d ${POSTGRES_DB:-sb_public_school}"]
+      interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - school-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-  # ── S.B. Public School Web Application ──────────────────────
   web:
     build:
       context: .
@@ -30,18 +31,35 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    ports:
+      - "${WEB_BIND_HOST:-127.0.0.1}:${WEB_PORT:-4321}:4321"
     environment:
       NODE_ENV: production
-      PORT: 4321
       HOST: 0.0.0.0
-      DATABASE_URL: "postgresql://${POSTGRES_USER:-sb_user}:${POSTGRES_PASSWORD:-ChangeThisPassword123!}@db:5432/${POSTGRES_DB:-sb_school}?schema=public"
-      SESSION_SECRET: ${SESSION_SECRET:-sb-school-dev-secret-key-32chars-minimum-security-token-xyz}
-      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      PORT: 4321
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sb_school_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-sb_public_school}?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set to a random 32+ character string}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL must be set to your canonical site URL}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      ALLOW_INSECURE_LOCAL_HTTP: ${ALLOW_INSECURE_LOCAL_HTTP:-false}
+      NOTIFICATION_EMAIL: ${NOTIFICATION_EMAIL:-}
+      SENDER_EMAIL: ${SENDER_EMAIL:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      ADMIN_NOTIFICATION_EMAIL: ${ADMIN_NOTIFICATION_EMAIL:-admissions@sbpublicschool.in}
-    ports:
-      - "4321:4321"
+      PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY:-}
+      CLOUDFLARE_TURNSTILE_SECRET_KEY: ${CLOUDFLARE_TURNSTILE_SECRET_KEY:-}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+    networks:
+      - school-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
 
 volumes:
-  postgres_data:
-    driver: local
+  pg_data:
+
+networks:
+  school-network:
+    driver: bridge

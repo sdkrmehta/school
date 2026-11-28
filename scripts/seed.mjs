@@ -3,6 +3,7 @@
  * Pre-populates verified institutional data, admin account, routes, news, notices, and documents.
  */
 
+import crypto from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
@@ -42,23 +43,43 @@ async function main() {
   });
   console.log('✓ School Settings configured.');
 
-  // ── 2. Initial Admin User ───────────────────────────────────
-  const adminEmail = 'admin@sbpublicschool.in';
-  const defaultPass = 'AdminPass2025!';
-  const passwordHash = await bcrypt.hash(defaultPass, 12);
+  // ── 2. Initial Admin User (Non-Destructive) ─────────────────
+  const adminEmail = (process.env.INITIAL_ADMIN_EMAIL || 'admin@sbpublicschool.in').trim().toLowerCase();
+  const existingAdmin = await prisma.adminUser.findUnique({ where: { email: adminEmail } });
 
-  await prisma.adminUser.upsert({
-    where: { email: adminEmail },
-    update: { passwordHash, isActive: true },
-    create: {
-      email: adminEmail,
-      fullName: 'School Administrator',
-      passwordHash,
-      role: 'SUPER_ADMIN',
-      isActive: true,
-    },
-  });
-  console.log(`✓ Admin User created: ${adminEmail} (password: ${defaultPass})`);
+  if (existingAdmin) {
+    console.log(`✓ Existing admin user preserved (${adminEmail}); password was not modified.`);
+  } else {
+    let initialPassword = process.env.INITIAL_ADMIN_PASSWORD?.trim() || '';
+    if (process.env.NODE_ENV === 'production' && initialPassword.length < 12) {
+      throw new Error(
+        'INITIAL_ADMIN_PASSWORD (minimum 12 characters) is required when seeding a new admin in production.'
+      );
+    }
+
+    let generated = false;
+    if (!initialPassword) {
+      initialPassword = crypto.randomBytes(12).toString('base64url');
+      generated = true;
+    }
+
+    const passwordHash = await bcrypt.hash(initialPassword, 12);
+    await prisma.adminUser.create({
+      data: {
+        email: adminEmail,
+        fullName: 'School Administrator',
+        passwordHash,
+        role: 'SUPER_ADMIN',
+        isActive: true,
+      },
+    });
+    if (generated) {
+      console.log(`✓ Initial admin user created: ${adminEmail}`);
+      console.log(`  Generated one-time dev password: ${initialPassword}`);
+    } else {
+      console.log(`✓ Initial admin user created: ${adminEmail} (password from INITIAL_ADMIN_PASSWORD).`);
+    }
+  }
 
   // ── 3. Bus Routes & Stops ───────────────────────────────────
   const routeCount = await prisma.busRoute.count();
@@ -235,7 +256,7 @@ async function main() {
           documentNumber: 'TODO_VERIFY',
           issuingAuthority: 'Central Board of Secondary Education',
           isVerified: false,
-          isPublished: true,
+          isPublished: false,
         },
         {
           title: 'Society / Trust Registration Certificate',
@@ -243,7 +264,7 @@ async function main() {
           documentNumber: 'TODO_VERIFY',
           issuingAuthority: 'Government of Jharkhand',
           isVerified: false,
-          isPublished: true,
+          isPublished: false,
         },
         {
           title: 'Building Safety Certificate',
@@ -251,7 +272,7 @@ async function main() {
           documentNumber: 'TODO_VERIFY',
           issuingAuthority: 'PWD / Designated Engineer',
           isVerified: false,
-          isPublished: true,
+          isPublished: false,
         },
         {
           title: 'Fire Safety Certificate',
@@ -259,7 +280,7 @@ async function main() {
           documentNumber: 'TODO_VERIFY',
           issuingAuthority: 'Fire Services Department, Khunti',
           isVerified: false,
-          isPublished: true,
+          isPublished: false,
         },
         {
           title: 'Water, Health & Sanitation Certificate',
@@ -267,7 +288,7 @@ async function main() {
           documentNumber: 'TODO_VERIFY',
           issuingAuthority: 'Public Health Engineering Department (PHED)',
           isVerified: false,
-          isPublished: true,
+          isPublished: false,
         },
         {
           title: 'Annual Fee Structure Schedule (Session 2025–26)',

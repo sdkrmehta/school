@@ -1,419 +1,388 @@
 import React, { useState } from 'react';
+import TurnstileWidget from './TurnstileWidget';
 
 const GRADES = [
-  'Nursery', 'LKG', 'UKG',
-  'Class I', 'Class II', 'Class III', 'Class IV', 'Class V',
-  'Class VI', 'Class VII', 'Class VIII'
+  'Nursery',
+  'LKG',
+  'UKG',
+  'Class I',
+  'Class II',
+  'Class III',
+  'Class IV',
+  'Class V',
+  'Class VI',
+  'Class VII',
+  'Class VIII',
 ];
 
+const INITIAL_FORM = {
+  studentName: '',
+  applyingForGrade: 'Nursery',
+  academicYear: '2025-2026',
+  dateOfBirth: '',
+  gender: '',
+  parentName: '',
+  relationship: 'Father',
+  email: '',
+  phone: '',
+  alternatePhone: '',
+  city: '',
+  state: 'Jharkhand',
+  previousSchool: '',
+  isHostelRequired: false,
+  isTransportRequired: false,
+  comments: '',
+};
+
+const PHONE_REGEX = /^(?:\+91|91|0)?[6-9]\d{9}$/;
+
 export default function AdmissionForm() {
-  const [formData, setFormData] = useState({
-    studentName: '',
-    applyingForGrade: 'Nursery',
-    academicYear: '2025-2026',
-    parentName: '',
-    relationship: 'Father',
-    phone: '',
-    email: '',
-    isHostelRequired: false,
-    isTransportRequired: false,
-    previousSchool: '',
-    comments: '',
-  });
-
+  const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
-  const [responseMsg, setResponseMsg] = useState('');
-  const [refId, setRefId] = useState('');
+  const [serverError, setServerError] = useState('');
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
-  const validate = () => {
-    const errs: Record<string, string> = {};
-    if (!formData.studentName.trim() || formData.studentName.trim().length < 2) {
-      errs.studentName = 'Please enter student full name (minimum 2 characters).';
+  const validateClient = (): Record<string, string> => {
+    const next: Record<string, string> = {};
+    if (form.studentName.trim().length < 2) {
+      next.studentName = 'Please enter the student full name (at least 2 characters).';
     }
-    if (!formData.parentName.trim() || formData.parentName.trim().length < 2) {
-      errs.parentName = 'Please enter parent or guardian name.';
+    if (form.parentName.trim().length < 2) {
+      next.parentName = 'Please enter parent or guardian full name.';
     }
-    const phoneClean = formData.phone.replace(/[\s-]/g, '');
-    if (!/^[6-9]\d{9}$/.test(phoneClean)) {
-      errs.phone = 'Please enter a valid 10-digit mobile number.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      next.email = 'Please enter a valid email address.';
     }
-    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      errs.email = 'Please enter a valid email address.';
+    if (!PHONE_REGEX.test(form.phone.trim().replace(/\s+/g, ''))) {
+      next.phone = 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210).';
     }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
+    return next;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value, type } = e.target;
-    if (type === 'checkbox') {
-      const checked = (e.target as HTMLInputElement).checked;
-      setFormData(prev => ({ ...prev, [name]: checked }));
-    } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
-      if (errors[name]) {
-        setErrors(prev => ({ ...prev, [name]: '' }));
-      }
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!validate()) return;
+    setServerError('');
 
-    setStatus('submitting');
-    setResponseMsg('');
+    const clientErrors = validateClient();
+    if (Object.keys(clientErrors).length > 0) {
+      setErrors(clientErrors);
+      return;
+    }
+
+    setErrors({});
+    setSubmitting(true);
 
     try {
+      const payload = {
+        ...form,
+        phone: form.phone.trim().replace(/\s+/g, ''),
+        alternatePhone: form.alternatePhone.trim().replace(/\s+/g, '') || null,
+        dateOfBirth: form.dateOfBirth || null,
+        gender: form.gender || null,
+        previousSchool: form.previousSchool.trim() || null,
+        city: form.city.trim() || null,
+        comments: form.comments.trim() || null,
+        turnstileToken: turnstileToken || undefined,
+      };
+
       const res = await fetch('/api/enquiries/admission', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
-      if (res.ok && data.success) {
-        setStatus('success');
-        setRefId(data.id || '');
-        setResponseMsg('Your admission enquiry has been successfully registered. The school admissions office will contact you within 1-2 working days.');
-        setFormData({
-          studentName: '',
-          applyingForGrade: 'Nursery',
-          academicYear: '2025-2026',
-          parentName: '',
-          relationship: 'Father',
-          phone: '',
-          email: '',
-          isHostelRequired: false,
-          isTransportRequired: false,
-          previousSchool: '',
-          comments: '',
-        });
-      } else {
-        setStatus('error');
-        setResponseMsg(data.error || 'Failed to submit enquiry. Please verify your information and try again.');
+      if (!res.ok || !data?.success) {
+        if (data?.errors && typeof data.errors === 'object') {
+          const fieldErrs: Record<string, string> = {};
+          for (const [key, msgs] of Object.entries(data.errors)) {
+            if (Array.isArray(msgs) && msgs.length > 0) {
+              fieldErrs[key] = String(msgs[0]);
+            }
+          }
+          setErrors(fieldErrs);
+        }
+        setServerError(data?.error || 'Unable to submit enquiry. Please verify your inputs.');
+        setTurnstileToken('');
+        setTurnstileReset((n) => n + 1);
+        return;
       }
-    } catch (err: any) {
-      setStatus('error');
-      setResponseMsg('Network connection error. Please try again or contact the admissions helpline directly.');
+
+      setSubmittedId(data.id || 'SUBMITTED');
+      setForm(INITIAL_FORM);
+      setTurnstileToken('');
+      setTurnstileReset((n) => n + 1);
+    } catch {
+      setServerError('Network error while connecting to Admissions server. Please try again.');
+      setTurnstileToken('');
+      setTurnstileReset((n) => n + 1);
+    } finally {
+      setSubmitting(false);
     }
   };
 
+  if (submittedId) {
+    return (
+      <div className="school-form-success" role="status" aria-live="polite">
+        <h3>Admission Enquiry Submitted Successfully</h3>
+        <p>
+          Thank you for your interest in S.B. Public School, Sindri, Arki. Your enquiry reference is{' '}
+          <strong>{submittedId.slice(0, 8).toUpperCase()}</strong>. Our Admissions Office will contact you within 1–2 working days.
+        </p>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          onClick={() => setSubmittedId(null)}
+        >
+          Submit Another Enquiry
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="admission-form-card">
-      {status === 'success' ? (
-        <div className="submission-success-banner" role="alert">
-          <div className="success-icon">
-            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-          </div>
-          <h3>Enquiry Submitted Successfully</h3>
-          <p>{responseMsg}</p>
-          {refId && <div className="ref-badge">Enquiry Reference ID: <strong>{refId.slice(0, 8).toUpperCase()}</strong></div>}
-          <button
-            type="button"
-            className="btn btn-outline"
-            style={{ marginTop: '1.5rem' }}
-            onClick={() => setStatus('idle')}
-          >
-            Submit Another Enquiry
-          </button>
+    <form onSubmit={handleSubmit} noValidate>
+      {serverError && (
+        <div className="school-form-alert" role="alert">
+          {serverError}
         </div>
-      ) : (
-        <form onSubmit={handleSubmit} noValidate className="form-grid">
-          {status === 'error' && (
-            <div className="form-alert-error" role="alert">
-              <strong>Submission Error:</strong> {responseMsg}
-            </div>
-          )}
-
-          <div className="form-row form-row-2">
-            <div className="form-group">
-              <label htmlFor="studentName" className="form-label">
-                Student Full Name <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="studentName"
-                name="studentName"
-                className={`form-input ${errors.studentName ? 'error' : ''}`}
-                value={formData.studentName}
-                onChange={handleChange}
-                placeholder="e.g. Aarav Sharma"
-                required
-              />
-              {errors.studentName && <span className="form-error-msg">{errors.studentName}</span>}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="applyingForGrade" className="form-label">
-                Grade / Class Applying For <span className="required">*</span>
-              </label>
-              <select
-                id="applyingForGrade"
-                name="applyingForGrade"
-                className="form-select"
-                value={formData.applyingForGrade}
-                onChange={handleChange}
-                required
-              >
-                {GRADES.map(g => (
-                  <option key={g} value={g}>{g}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="form-row form-row-2">
-            <div className="form-group">
-              <label htmlFor="parentName" className="form-label">
-                Parent / Guardian Name <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="parentName"
-                name="parentName"
-                className={`form-input ${errors.parentName ? 'error' : ''}`}
-                value={formData.parentName}
-                onChange={handleChange}
-                placeholder="e.g. Ramesh Sharma"
-                required
-              />
-              {errors.parentName && <span className="form-error-msg">{errors.parentName}</span>}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="relationship" className="form-label">
-                Relationship with Student
-              </label>
-              <select
-                id="relationship"
-                name="relationship"
-                className="form-select"
-                value={formData.relationship}
-                onChange={handleChange}
-              >
-                <option value="Father">Father</option>
-                <option value="Mother">Mother</option>
-                <option value="Guardian">Guardian</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="form-row form-row-2">
-            <div className="form-group">
-              <label htmlFor="phone" className="form-label">
-                Mobile Number <span className="required">*</span>
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                className={`form-input ${errors.phone ? 'error' : ''}`}
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="10-digit mobile number"
-                maxLength={10}
-                required
-              />
-              {errors.phone && <span className="form-error-msg">{errors.phone}</span>}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="email" className="form-label">
-                Email Address <span className="required">*</span>
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                className={`form-input ${errors.email ? 'error' : ''}`}
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="name@example.com"
-                required
-              />
-              {errors.email && <span className="form-error-msg">{errors.email}</span>}
-            </div>
-          </div>
-
-          <div className="form-group mb-3">
-            <label className="form-label mb-2">Campus Facilities Required (Optional)</label>
-            <div className="facility-checkbox-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-              <label className="checkbox-card" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.85rem 1rem', background: '#FFFFFF', border: '1px solid var(--color-border, #E2E8F0)', borderRadius: '8px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  name="isHostelRequired"
-                  checked={formData.isHostelRequired}
-                  onChange={handleChange}
-                  style={{ marginTop: '3px' }}
-                />
-                <div>
-                  <strong style={{ display: 'block', fontSize: '0.9rem', color: 'var(--color-primary, #16213E)' }}>Hostel Boarding Required</strong>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted, #64748B)' }}>Residential care and supervised study for outstation students.</span>
-                </div>
-              </label>
-
-              <label className="checkbox-card" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', padding: '0.85rem 1rem', background: '#FFFFFF', border: '1px solid var(--color-border, #E2E8F0)', borderRadius: '8px', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  name="isTransportRequired"
-                  checked={formData.isTransportRequired}
-                  onChange={handleChange}
-                  style={{ marginTop: '3px' }}
-                />
-                <div>
-                  <strong style={{ display: 'block', fontSize: '0.9rem', color: 'var(--color-primary, #16213E)' }}>School Bus Transport Required</strong>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted, #64748B)' }}>Daily bus pickup & drop across Arki & Khunti routes.</span>
-                </div>
-              </label>
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="comments" className="form-label">
-              Additional Questions / Requirements (Optional)
-            </label>
-            <textarea
-              id="comments"
-              name="comments"
-              className="form-textarea"
-              rows={3}
-              value={formData.comments}
-              onChange={handleChange}
-              placeholder="Any specific academic questions, previous schooling details, or visiting appointment request..."
-            ></textarea>
-          </div>
-
-          <div className="form-footer">
-            <p className="privacy-notice">
-              🔒 <strong>Privacy Assurance:</strong> Student and guardian details are stored securely and used solely for S.B. Public School admission communications. We never share contact details with external third parties.
-            </p>
-
-            <button
-              type="submit"
-              className="btn btn-crimson btn-lg"
-              disabled={status === 'submitting'}
-              style={{ width: '100%' }}
-            >
-              {status === 'submitting' ? 'Registering Enquiry...' : 'Submit Admission Enquiry'}
-            </button>
-          </div>
-        </form>
       )}
 
-      <style>{`
-        .admission-form-card {
-          background-color: #FFFFFF;
-          border: 1px solid var(--color-border);
-          border-radius: var(--radius-xl);
-          padding: 2.25rem;
-          box-shadow: var(--shadow-md);
-        }
-        .form-row-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.25rem;
-        }
-        .facility-checkboxes {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1rem;
-          margin-bottom: 1.5rem;
-        }
-        .checkbox-card {
-          display: flex;
-          align-items: flex-start;
-          gap: 0.75rem;
-          padding: 1rem;
-          border: 1px solid var(--color-border-light);
-          border-radius: var(--radius-md);
-          background-color: var(--color-warm-bg);
-          cursor: pointer;
-          transition: border-color 0.2s;
-        }
-        .checkbox-card:hover {
-          border-color: var(--color-crimson);
-        }
-        .checkbox-card input {
-          margin-top: 3px;
-          accent-color: var(--color-crimson);
-          width: 18px;
-          height: 18px;
-        }
-        .checkbox-card strong {
-          display: block;
-          font-size: 0.88rem;
-          color: var(--color-primary);
-        }
-        .checkbox-card span {
-          display: block;
-          font-size: 0.78rem;
-          color: var(--color-text-secondary);
-          margin-top: 2px;
-          line-height: 1.35;
-        }
-        .form-alert-error {
-          padding: 0.85rem 1.1rem;
-          border-radius: var(--radius-md);
-          background-color: #FEF2F2;
-          border: 1px solid #FCA5A5;
-          color: #B91C1C;
-          margin-bottom: 1.25rem;
-          font-size: 0.88rem;
-        }
-        .submission-success-banner {
-          text-align: center;
-          padding: 2.5rem 1rem;
-        }
-        .success-icon {
-          width: 72px;
-          height: 72px;
-          border-radius: 50%;
-          background-color: #ECFDF5;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 auto 1.25rem;
-        }
-        .submission-success-banner h3 {
-          font-size: 1.5rem;
-          color: #065F46;
-          margin-bottom: 0.75rem;
-        }
-        .submission-success-banner p {
-          max-width: 500px;
-          margin: 0 auto 1.5rem;
-          color: var(--color-text-secondary);
-        }
-        .ref-badge {
-          display: inline-block;
-          padding: 0.5rem 1.25rem;
-          background: #F1EFEA;
-          border-radius: var(--radius-full);
-          font-size: 0.85rem;
-          color: var(--color-primary);
-        }
-        .privacy-notice {
-          font-size: 0.78rem;
-          color: var(--color-text-muted);
-          line-height: 1.5;
-          margin-bottom: 1.25rem;
-        }
-        @media (max-width: 768px) {
-          .admission-form-card {
-            padding: 1.5rem;
-          }
-          .form-row-2,
-          .facility-checkboxes {
-            grid-template-columns: 1fr;
-          }
-        }
-      `}</style>
-    </div>
+      <div className="school-form-grid">
+        <div className="form-group">
+          <label htmlFor="adm-studentName" className="form-label">
+            Student Full Name <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="adm-studentName"
+            name="studentName"
+            type="text"
+            className={`form-input ${errors.studentName ? 'error' : ''}`}
+            value={form.studentName}
+            onChange={(e) => setForm({ ...form, studentName: e.target.value })}
+            aria-invalid={Boolean(errors.studentName)}
+            aria-describedby={errors.studentName ? 'adm-studentName-err' : undefined}
+            maxLength={100}
+            required
+          />
+          {errors.studentName && (
+            <span id="adm-studentName-err" className="form-error-msg" role="alert">
+              {errors.studentName}
+            </span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-grade" className="form-label">
+            Applying For Grade <span aria-hidden="true">*</span>
+          </label>
+          <select
+            id="adm-grade"
+            name="applyingForGrade"
+            className="form-select"
+            value={form.applyingForGrade}
+            onChange={(e) => setForm({ ...form, applyingForGrade: e.target.value })}
+          >
+            {GRADES.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-dob" className="form-label">Date of Birth (Optional)</label>
+          <input
+            id="adm-dob"
+            name="dateOfBirth"
+            type="date"
+            className="form-input"
+            value={form.dateOfBirth}
+            onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-gender" className="form-label">Gender (Optional)</label>
+          <select
+            id="adm-gender"
+            name="gender"
+            className="form-select"
+            value={form.gender}
+            onChange={(e) => setForm({ ...form, gender: e.target.value })}
+          >
+            <option value="">Select (Optional)</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-parentName" className="form-label">
+            Parent / Guardian Full Name <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="adm-parentName"
+            name="parentName"
+            type="text"
+            className={`form-input ${errors.parentName ? 'error' : ''}`}
+            value={form.parentName}
+            onChange={(e) => setForm({ ...form, parentName: e.target.value })}
+            aria-invalid={Boolean(errors.parentName)}
+            aria-describedby={errors.parentName ? 'adm-parentName-err' : undefined}
+            maxLength={100}
+            required
+          />
+          {errors.parentName && (
+            <span id="adm-parentName-err" className="form-error-msg" role="alert">
+              {errors.parentName}
+            </span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-relationship" className="form-label">Relationship</label>
+          <select
+            id="adm-relationship"
+            name="relationship"
+            className="form-select"
+            value={form.relationship}
+            onChange={(e) => setForm({ ...form, relationship: e.target.value })}
+          >
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Guardian">Guardian</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-phone" className="form-label">
+            Mobile Number <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="adm-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            maxLength={15}
+            placeholder="9876543210"
+            className={`form-input ${errors.phone ? 'error' : ''}`}
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? 'adm-phone-err' : 'adm-phone-hint'}
+            required
+          />
+          <span id="adm-phone-hint" className="form-hint">10-digit Indian mobile number</span>
+          {errors.phone && (
+            <span id="adm-phone-err" className="form-error-msg" role="alert">
+              {errors.phone}
+            </span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-email" className="form-label">
+            Parent Email Address <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="adm-email"
+            name="email"
+            type="email"
+            className={`form-input ${errors.email ? 'error' : ''}`}
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'adm-email-err' : undefined}
+            maxLength={254}
+            required
+          />
+          {errors.email && (
+            <span id="adm-email-err" className="form-error-msg" role="alert">
+              {errors.email}
+            </span>
+          )}
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-city" className="form-label">Village / Town / Locality</label>
+          <input
+            id="adm-city"
+            name="city"
+            type="text"
+            className="form-input"
+            placeholder="e.g. Arki / Khunti"
+            value={form.city}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+            maxLength={100}
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="adm-prevSchool" className="form-label">Previous School (If Transferring)</label>
+          <input
+            id="adm-prevSchool"
+            name="previousSchool"
+            type="text"
+            className="form-input"
+            placeholder="Name of previous school (optional)"
+            value={form.previousSchool}
+            onChange={(e) => setForm({ ...form, previousSchool: e.target.value })}
+            maxLength={150}
+          />
+        </div>
+
+        <div className="form-group school-form-full">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.25rem' }}>
+            <label htmlFor="adm-hostel" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+              <input
+                id="adm-hostel"
+                type="checkbox"
+                checked={form.isHostelRequired}
+                onChange={(e) => setForm({ ...form, isHostelRequired: e.target.checked })}
+              />
+              <span>Require Residential Hostel Boarding</span>
+            </label>
+            <label htmlFor="adm-transport" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+              <input
+                id="adm-transport"
+                type="checkbox"
+                checked={form.isTransportRequired}
+                onChange={(e) => setForm({ ...form, isTransportRequired: e.target.checked })}
+              />
+              <span>Require School Bus Transportation</span>
+            </label>
+          </div>
+        </div>
+
+        <div className="form-group school-form-full">
+          <label htmlFor="adm-comments" className="form-label">Additional Questions or Notes</label>
+          <textarea
+            id="adm-comments"
+            name="comments"
+            rows={3}
+            className="form-textarea"
+            maxLength={1000}
+            value={form.comments}
+            onChange={(e) => setForm({ ...form, comments: e.target.value })}
+          />
+        </div>
+      </div>
+
+      <TurnstileWidget
+        onToken={setTurnstileToken}
+        onExpire={() => setTurnstileToken('')}
+        resetCounter={turnstileReset}
+      />
+
+      <button type="submit" className="btn btn-crimson" disabled={submitting}>
+        {submitting ? 'Submitting Enquiry...' : 'Submit Admission Enquiry'}
+      </button>
+    </form>
   );
 }

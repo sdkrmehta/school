@@ -9,5 +9,6 @@
     "jsxImportSource": "react",
     "strictNullChecks": true,
     "allowJs": true
-  }
+  },
+  "exclude": ["legacy", "dist", ".astro", "js"]
 }

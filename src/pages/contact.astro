@@ -1,7 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SCHOOL_CONFIG } from '../config/school';
+import { getSchoolSettings } from '../services/settingsService';
 import ContactForm from '../components/forms/ContactForm';
+
+const settings = await getSchoolSettings();
+
+const validMapEmbedUrl = (() => {
+  if (!settings.mapEmbedUrl) return null;
+  try {
+    const parsed = new URL(settings.mapEmbedUrl);
+    const allowedHosts = ['www.google.com', 'maps.google.com'];
+    if (parsed.protocol === 'https:' && allowedHosts.includes(parsed.hostname)) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+})();
 ---
 
 <BaseLayout
@@ -40,22 +56,22 @@ import ContactForm from '../components/forms/ContactForm';
               </div>
               <div>
                 <strong>School Campus Address</strong>
-                <p>{SCHOOL_CONFIG.address.formatted}</p>
+                <p>{settings.addressFormatted}</p>
               </div>
             </div>
 
             <!-- Phone Card -->
             <div class="card p-3 contact-info-card">
               <div class="contact-icon bg-saffron-light">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                 </svg>
               </div>
               <div>
                 <strong>Admissions &amp; General Helpline</strong>
                 <p>
-                  <a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phonePrimary}</a><br />
-                  <a href={`tel:${SCHOOL_CONFIG.contact.phoneSecondary.replace(/\s+/g, '')}`}>{SCHOOL_CONFIG.contact.phoneSecondary}</a>
+                  <a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`}>{settings.primaryPhone}</a><br />
+                  <a href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`}>{settings.secondaryPhone}</a>
                 </p>
               </div>
             </div>
@@ -63,7 +79,7 @@ import ContactForm from '../components/forms/ContactForm';
             <!-- Email Card -->
             <div class="card p-3 contact-info-card">
               <div class="contact-icon bg-crimson-light">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect width="20" height="16" x="2" y="4" rx="2"/>
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                 </svg>
@@ -71,8 +87,8 @@ import ContactForm from '../components/forms/ContactForm';
               <div>
                 <strong>Official Email Communications</strong>
                 <p>
-                  <a href={`mailto:${SCHOOL_CONFIG.contact.emailGeneral}`}>{SCHOOL_CONFIG.contact.emailGeneral}</a><br />
-                  <a href={`mailto:${SCHOOL_CONFIG.contact.emailAdmissions}`}>{SCHOOL_CONFIG.contact.emailAdmissions}</a>
+                  <a href={`mailto:${settings.email}`}>{settings.email}</a><br />
+                  <a href={`mailto:${settings.admissionsEmail}`}>{settings.admissionsEmail}</a>
                 </p>
               </div>
             </div>
@@ -80,14 +96,14 @@ import ContactForm from '../components/forms/ContactForm';
             <!-- Hours Card -->
             <div class="card p-3 contact-info-card">
               <div class="contact-icon bg-navy-light">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <circle cx="12" cy="12" r="10"/>
                   <polyline points="12 6 12 12 16 14"/>
                 </svg>
               </div>
               <div>
                 <strong>Administrative Working Hours</strong>
-                <p>{SCHOOL_CONFIG.contact.officeHours}</p>
+                <p>{settings.officeHours}</p>
                 <span class="text-xs text-muted">Closed on Sundays and declared gazetted holidays</span>
               </div>
             </div>
@@ -125,35 +141,51 @@ import ContactForm from '../components/forms/ContactForm';
             src="/images/school/school-building.webp"
             alt="S.B. Public School building and enclosed campus courtyard in Sindri, Arki, Khunti"
             class="campus-location-img"
+            width="640"
+            height="420"
             loading="lazy"
           />
           <div class="campus-photo-caption">
-            <strong>S.B. Public School Building, Sindri</strong>
+            <strong>{settings.schoolName} Building, {settings.addressLine1}</strong>
             <span>Single campus building with enclosed boundary wall and courtyard</span>
           </div>
         </div>
 
         <div class="map-placeholder-box rounded shadow-sm text-center p-5 bg-warm">
-          <div class="map-icon mb-3">
-            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" class="text-crimson">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-              <circle cx="12" cy="10" r="3"/>
-            </svg>
-          </div>
-          <h3 class="text-primary">S.B. Public School, Sindri Campus</h3>
-          <p class="text-secondary max-w-600 mx-auto">
-            Sindri, Arki, Khunti District, Jharkhand — PIN 835210. Easily accessible by road from Arki Chowk and the Khunti-Tamar highway corridor. School bus transit connects key village centers daily.
-          </p>
-          <div class="mt-4">
-            <a
-              href="https://maps.google.com/?q=Sindri,+Arki,+Khunti,+Jharkhand"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-primary"
-            >
-              Open Location on Google Maps &nearr;
-            </a>
-          </div>
+          {validMapEmbedUrl ? (
+            <iframe
+              src={validMapEmbedUrl}
+              title={`Map showing ${settings.schoolName}`}
+              width="100%"
+              height="320"
+              style="border: 0; border-radius: 8px;"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+          ) : (
+            <>
+              <div class="map-icon mb-3">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.75" class="text-crimson" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <h3 class="text-primary">{settings.schoolName}, Campus Directions</h3>
+              <p class="text-secondary max-w-600 mx-auto">
+                {settings.addressFormatted}. Easily accessible by road from Arki Chowk and the Khunti-Tamar highway corridor. School bus transit connects key village centers daily.
+              </p>
+              <div class="mt-4">
+                <a
+                  href="https://maps.google.com/?q=Sindri,+Arki,+Khunti,+Jharkhand"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  Open Location on Google Maps &nearr;
+                </a>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
