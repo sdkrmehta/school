@@ -77,7 +77,11 @@ const isActive = (href: string) => {
               <ul class="dropdown-menu">
                 {item.children.map((child) => (
                   <li class="dropdown-item">
-                    <a href={child.href} class="dropdown-link">
+                    <a
+                      href={child.href}
+                      class={`dropdown-link ${currentPath === child.href ? 'active' : ''}`}
+                      aria-current={currentPath === child.href ? 'page' : undefined}
+                    >
                       <span class="dropdown-title">{child.label}</span>
                       {child.description && <span class="dropdown-desc">{child.description}</span>}
                     </a>
@@ -118,23 +122,45 @@ const isActive = (href: string) => {
     </div>
 
     <ul class="mobile-nav-list">
-      {SCHOOL_CONFIG.navigation.map((item) => (
-        <li class="mobile-nav-item">
-          <a href={item.href} class={`mobile-nav-link ${isActive(item.href) ? 'active' : ''}`}>
-            <span>{item.label}</span>
-            {item.badge && <span class="badge badge-crimson">{item.badge}</span>}
-          </a>
-          {item.children && (
-            <ul class="mobile-submenu">
-              {item.children.map((child) => (
-                <li>
-                  <a href={child.href} class="mobile-sublink">{child.label}</a>
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
+      {SCHOOL_CONFIG.navigation.map((item) => {
+        const groupActive = isActive(item.href);
+        return (
+          <li class="mobile-nav-item">
+            <div class="mobile-nav-row">
+              <a href={item.href} class={`mobile-nav-link ${groupActive ? 'active' : ''}`}>
+                <span>{item.label}</span>
+                {item.badge && <span class="badge badge-crimson">{item.badge}</span>}
+              </a>
+              {item.children && (
+                <button
+                  type="button"
+                  class={`mobile-submenu-toggle ${groupActive ? 'is-open' : ''}`}
+                  aria-expanded={groupActive ? 'true' : 'false'}
+                  aria-label={`Toggle ${item.label} submenu`}
+                >
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="m6 9 6 6 6-6"/>
+                  </svg>
+                </button>
+              )}
+            </div>
+            {item.children && (
+              <ul class={`mobile-submenu ${groupActive ? 'is-open' : ''}`}>
+                {item.children.map((child) => (
+                  <li>
+                    <a
+                      href={child.href}
+                      class={`mobile-sublink ${currentPath === child.href ? 'active' : ''}`}
+                    >
+                      {child.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
     </ul>
 
     <div class="mobile-drawer-footer">
@@ -325,7 +351,8 @@ const isActive = (href: string) => {
     opacity: 0.7;
   }
 
-  .has-dropdown:hover .dropdown-chevron {
+  .has-dropdown:hover .dropdown-chevron,
+  .has-dropdown:focus-within .dropdown-chevron {
     transform: rotate(180deg);
   }
 
@@ -334,7 +361,7 @@ const isActive = (href: string) => {
     position: absolute;
     top: 100%;
     left: 0;
-    width: 250px;
+    width: 265px;
     background-color: var(--color-white);
     border-radius: 0 0 var(--radius-md) var(--radius-md);
     box-shadow: var(--shadow-xl);
@@ -349,7 +376,8 @@ const isActive = (href: string) => {
     z-index: 100;
   }
 
-  .has-dropdown:hover .dropdown-menu {
+  .has-dropdown:hover .dropdown-menu,
+  .has-dropdown:focus-within .dropdown-menu {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
@@ -366,8 +394,13 @@ const isActive = (href: string) => {
     transition: background-color var(--transition-fast);
   }
 
-  .dropdown-link:hover {
+  .dropdown-link:hover,
+  .dropdown-link.active {
     background-color: var(--color-surface-muted);
+  }
+
+  .dropdown-link.active .dropdown-title {
+    color: var(--color-crimson);
   }
 
   .dropdown-title {
@@ -473,7 +506,13 @@ const isActive = (href: string) => {
     border-bottom: 1px solid var(--color-border-light);
   }
 
+  .mobile-nav-row {
+    display: flex;
+    align-items: stretch;
+  }
+
   .mobile-nav-link {
+    flex: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -489,18 +528,55 @@ const isActive = (href: string) => {
     background-color: var(--color-warm-bg);
   }
 
+  .mobile-submenu-toggle {
+    width: 48px;
+    border: none;
+    border-left: 1px solid var(--color-border-light);
+    background: transparent;
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--transition-fast);
+  }
+
+  .mobile-submenu-toggle svg {
+    transition: transform var(--transition-fast);
+  }
+
+  .mobile-submenu-toggle.is-open svg {
+    transform: rotate(180deg);
+  }
+
+  .mobile-submenu-toggle:hover {
+    background-color: var(--color-warm-bg);
+  }
+
   .mobile-submenu {
+    display: none;
     list-style: none;
-    padding: 0 0 0.5rem 1.75rem;
+    padding: 0.25rem 0 0.55rem 1.5rem;
     margin: 0;
     background-color: var(--color-warm-bg);
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .mobile-submenu.is-open {
+    display: block;
   }
 
   .mobile-sublink {
     display: block;
-    padding: 0.45rem 1rem;
+    padding: 0.5rem 1rem;
     font-size: 0.85rem;
     color: var(--color-text-secondary);
+    border-radius: var(--radius-sm);
+  }
+
+  .mobile-sublink.active {
+    color: var(--color-crimson);
+    font-weight: 600;
   }
 
   .mobile-drawer-footer {
@@ -582,6 +658,18 @@ const isActive = (href: string) => {
   toggleBtn?.addEventListener('click', openMenu);
   closeBtn?.addEventListener('click', closeMenu);
   backdrop?.addEventListener('click', closeMenu);
+
+  // Mobile submenu dropdown toggles
+  document.querySelectorAll<HTMLButtonElement>('.mobile-submenu-toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const navItem = btn.closest('.mobile-nav-item');
+      const submenu = navItem?.querySelector('.mobile-submenu');
+      if (!submenu) return;
+      const isOpen = submenu.classList.toggle('is-open');
+      btn.classList.toggle('is-open', isOpen);
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && drawer?.classList.contains('open')) {

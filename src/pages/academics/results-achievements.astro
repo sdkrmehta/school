@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SCHOOL_CONFIG } from '../../config/school';
+---
+
+<BaseLayout
+  title="Results & Achievements — S.B. Public School | Academics"
+  description="Academic results framework, student assessment milestones, and class topper highlights at S.B. Public School, Sindri, Arki, Khunti."
+>
+  <section class="page-banner">
+    <div class="container text-center">
+      <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/academics">Academics</a>
+        <span aria-hidden="true">/</span>
+        <span>Results &amp; Achievements</span>
+      </nav>
+      <span class="eyebrow text-saffron">Academic Record</span>
+      <h1 class="page-banner-title">Results &amp; Achievements</h1>
+      <p class="page-banner-desc max-w-700 mx-auto">
+        Academic evaluation records, session milestones, and honors celebrating student perseverance from {SCHOOL_CONFIG.gradeSpan}.
+      </p>
+    </div>
+  </section>
+
+  <section class="section bg-light">
+    <div class="container">
+      <div class="grid grid-3 results-cards-grid">
+        <article class="card result-summary-card">
+          <span class="badge badge-primary">Academic Results</span>
+          <h3>Annual Examination Summary</h3>
+          <p class="text-secondary">
+            Official session-wise examination summaries and pass statistics will be published here following annual result declaration.
+          </p>
+          <span class="pending-note">Result details awaiting official publication</span>
+        </article>
+
+        <article class="card result-summary-card">
+          <span class="badge badge-saffron">Assessment Practice</span>
+          <h3>Continuous Classroom Progress</h3>
+          <p class="text-secondary">
+            Student progress is evaluated regularly through periodic tests, half-yearly examinations, notebook review, and quarterly parent-teacher meetings.
+          </p>
+          <a href="/academics#assessment" class="card-link">View Assessment System &rarr;</a>
+        </article>
+
+        <article class="card result-summary-card">
+          <span class="badge badge-crimson">Campus Participation</span>
+          <h3>Cultural &amp; Co-Curricular Spirit</h3>
+          <p class="text-secondary">
+            Students actively participate in national celebrations, Yoga Day sessions, Saraswati Puja, and Mata Pita Pujan Divas programmes on campus.
+          </p>
+          <a href="/gallery" class="card-link">Browse Event Gallery &rarr;</a>
+        </article>
+      </div>
+
+      <!-- Callout Card to Class Toppers Directory -->
+      <div class="card toppers-callout-card mt-5">
+        <div class="callout-text">
+          <span class="eyebrow text-crimson">Class Toppers Archive</span>
+          <h2>Explore Class Toppers (Pre-Nursery to Class 6)</h2>
+          <p class="text-secondary">
+            Dedicated 1st, 2nd, and 3rd position topper recognition slots for all 10 classes from Pre-Nursery through Class 6.
+          </p>
+        </div>
+        <div class="callout-action">
+          <a href="/academics/class-toppers" class="btn btn-crimson btn-lg">
+            View Class Toppers &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-banner {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    color: #ffffff;
+    padding: var(--space-12) 0;
+  }
+
+  .breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: var(--space-3);
+  }
+
+  .breadcrumb-nav a {
+    color: rgba(255, 255, 255, 0.88);
+    text-decoration: none;
+  }
+
+  .breadcrumb-nav a:hover {
+    color: var(--color-saffron);
+  }
+
+  .page-banner-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #ffffff;
+    margin-bottom: 0.55rem;
+  }
+
+  .page-banner-desc {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 1.05rem;
+  }
+
+  .results-cards-grid {
+    gap: 1.5rem;
+  }
+
+  .result-summary-card {
+    background: var(--color-warm-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .result-summary-card h3 {
+    margin: 0.25rem 0 0;
+    color: var(--color-primary);
+    font-size: 1.2rem;
+  }
+
+  .result-summary-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    flex: 1;
+  }
+
+  .pending-note {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .card-link {
+    font-family: var(--font-heading);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-crimson);
+  }
+
+  .toppers-callout-card {
+    background: var(--color-warm-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .callout-text h2 {
+    margin: 0 0 0.45rem;
+    color: var(--color-primary);
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  }
+
+  .callout-text p {
+    margin: 0;
+    max-width: 620px;
+  }
+</style>

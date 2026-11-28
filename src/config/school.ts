@@ -88,21 +88,18 @@ export const SCHOOL_CONFIG = {
       label: "About Us",
       href: "/about",
       children: [
-        { label: "Overview & History", href: "/about#history", description: "Established in 2014 in Sindri, Arki" },
-        { label: "Vision & Values", href: "/about#vision", description: "Our foundational educational philosophy" },
-        { label: "Principal's Message", href: "/about#principal", description: "Leadership guidance for parents" },
-        { label: "Management & Staff", href: "/about#team", description: "Dedicated educators and support team" },
+        { label: "School Overview", href: "/about", description: "Established in 2014 in Sindri, Arki" },
+        { label: "Principal's Message", href: "/about/principal-message", description: "Message and vision from the Principal" },
+        { label: "Our Faculty", href: "/about/our-faculty", description: "Meet all 12 members of our teaching team" },
       ]
     },
     {
       label: "Academics",
       href: "/academics",
       children: [
-        { label: "Curriculum Overview", href: "/academics#curriculum", description: "CBSE aligned holistic learning" },
-        { label: "Educational Stages", href: "/academics#stages", description: "Nursery to Class VIII" },
-        { label: "Teaching Methodology", href: "/academics#methodology", description: "Concept-based learning" },
-        { label: "Assessment & Exams", href: "/academics#assessment", description: "Continuous and comprehensive evaluation" },
-        { label: "Academic Calendar", href: "/academics#calendar", description: "Key terms, exams, and holidays" },
+        { label: "Academic Programmes", href: "/academics", description: "CBSE aligned curriculum from Nursery to Class VIII" },
+        { label: "Results & Achievements", href: "/academics/results-achievements", description: "Academic assessment framework and milestones" },
+        { label: "Class Toppers", href: "/academics/class-toppers", description: "Academic achievers from Pre-Nursery to Class 6" },
       ]
     },
     {
