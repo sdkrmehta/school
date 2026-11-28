@@ -11,7 +11,7 @@ interface PhotoLightboxProps {
   onSelectIndex: (index: number) => void;
 }
 
-const FALLBACK_IMAGE = '/images/school/school-campus-overview.webp';
+const FALLBACK_IMAGE = '/images/school/school-building.webp';
 
 export default function PhotoLightbox({
   isOpen,

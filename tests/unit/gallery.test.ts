@@ -52,7 +52,9 @@ describe('Event Gallery & School Building Asset Integrity', () => {
       expect(preview.href.startsWith('/gallery')).toBe(true);
     }
 
-    for (const schoolImg of Object.values(SCHOOL_CONFIG.images.school)) {
+    const schoolImages = Object.values(SCHOOL_CONFIG.images.school);
+    expect(schoolImages).toEqual(['/images/school/school-building.webp']);
+    for (const schoolImg of schoolImages) {
       expect(fs.existsSync(path.join(PUBLIC_DIR, schoolImg))).toBe(true);
     }
   });

@@ -124,16 +124,14 @@ export const SCHOOL_CONFIG = {
     logo: "/images/branding/logo.png",
     favicon: "/favicon.png",
     school: {
-      overview: "/images/school/school-campus-overview.webp",
-      facade: "/images/school/school-building-facade.webp",
-      courtyard: "/images/school/school-courtyard-veranda.webp",
+      building: "/images/school/school-building.webp",
     },
     placeholders: {
       campus: {
-        hero: "/images/school/school-campus-overview.webp",
-        building: "/images/school/school-building-facade.webp",
-        entrance: "/images/school/school-courtyard-veranda.webp",
-        ground: "/images/school/school-campus-overview.webp",
+        hero: "/images/school/school-building.webp",
+        building: "/images/school/school-building.webp",
+        entrance: "/images/school/school-building.webp",
+        ground: "/images/school/school-building.webp",
         classroom: "/images/placeholders/campus/classroom-general-placeholder.webp",
         adminOffice: "/images/placeholders/campus/admin-office-placeholder.webp",
       },

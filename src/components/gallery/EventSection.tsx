@@ -7,7 +7,7 @@ interface EventSectionProps {
   onPhotoClick: (section: GalleryEventSection, photoIndex: number) => void;
 }
 
-const FALLBACK_IMAGE = '/images/school/school-campus-overview.webp';
+const FALLBACK_IMAGE = '/images/school/school-building.webp';
 
 export default function EventSection({ section, eventNumber, onPhotoClick }: EventSectionProps) {
   const [fallbackIds, setFallbackIds] = useState<Record<string, boolean>>({});
