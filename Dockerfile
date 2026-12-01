@@ -14,6 +14,7 @@ COPY prisma ./prisma
 COPY . .
 
 ENV ASTRO_TELEMETRY_DISABLED=1
+ENV BUILD_TARGET=node
 
 # Generate Prisma Client for PostgreSQL production schema before Astro build
 RUN npx prisma generate --schema=prisma/schema.postgresql.prisma

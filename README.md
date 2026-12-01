@@ -7,7 +7,7 @@
 
 ## 1. Project Overview
 
-This repository houses the full-stack SSR web application for **S.B. Public School**, built with **Astro 5 (`@astrojs/node` standalone adapter)**, **TypeScript**, **React 19**, **Prisma ORM**, and **Zod**. Historical static HTML/CSS/JS archives remain preserved inside [legacy/](legacy/).
+This repository houses the full-stack SSR web application for **S.B. Public School**, built with **Astro 5 (`@astrojs/cloudflare` by default, or `@astrojs/node` via `BUILD_TARGET=node`)**, **TypeScript**, **React 19**, **Prisma ORM**, and **Zod**. Historical static HTML/CSS/JS archives remain preserved inside [legacy/](legacy/).
 
 ---
 
@@ -22,13 +22,14 @@ This repository houses the full-stack SSR web application for **S.B. Public Scho
   - `/gallery` & `/academics`: Filterable event photo gallery with focus-trapped/touch-swipe lightbox, Principal profile, Faculty directory, and Class Toppers directory.
 - **Public Forms with Bot & Spam Protection:** React islands for Admission, Contact, Hostel, and Transport enquiries with inline ARIA error validation, Cloudflare Turnstile verification (`PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`), IP rate limiting, 10-minute deduplication, and HTML-escaped email alerts via Resend.
 - **Hardened Administration Portal (`/admin`):**
-  - Fail-closed `SESSION_SECRET` enforcement in production, HMAC-SHA256 cookies (`HttpOnly`, `SameSite=Lax`, conditional `Secure`), 12-round bcrypt hashing, dummy timing-equalized checks, and per-IP/account login rate limiting (`429`).
+  - Fail-closed `SESSION_SECRET` enforcement in production, HMAC-SHA256 cookies (`HttpOnly`, `SameSite=Lax`, conditional `Secure`), WebCrypto PBKDF2-SHA256 (`100,000` iterations) password hashing with legacy `bcrypt` compatibility, dummy timing-equalized checks, and per-IP/account login rate limiting (`429`).
   - Database-backed `AdminSession` revocation on logout, password rotation, and account deactivation/role changes.
   - Role-based access control (`SUPER_ADMIN`, `ADMIN`, `STAFF`) enforced on every `/api/admin/*` route.
   - Complete CRUD management UIs for Enquiries (search, filter, pagination, notes), Bus Routes & Stops, News & Notices, Public Disclosures, School Settings, Change Password, and `SUPER_ADMIN` Users & Security Audit Logs.
-- **Dual-Database Architecture & Production SEO:**
-  - SQLite (`prisma/schema.prisma`) for zero-setup local dev and automated integration testing.
-  - PostgreSQL (`prisma/schema.postgresql.prisma` + `prisma/migrations/`) for production Docker Compose with non-root container hardening, `/api/health`, backup/restore scripts, `/robots.txt`, and dynamic `/sitemap.xml`.
+- **Multi-Target Database & Production SEO:**
+  - **Cloudflare Pages + D1 (`@prisma/adapter-d1` + WASM client):** Default `npm run build` output (`dist/_worker.js/`), with public pages degrading gracefully before D1 is attached.
+  - **Local SQLite (`prisma/schema.prisma`)** for zero-setup local dev and automated integration testing.
+  - **PostgreSQL (`prisma/schema.postgresql.prisma` + `prisma/migrations/`)** for Docker Compose / VPS deployments (`npm run build:node`) with non-root container hardening, `/api/health`, backup/restore scripts, `/robots.txt`, and dynamic `/sitemap.xml`.
 
 ---
 
@@ -66,8 +67,11 @@ Visit `http://localhost:4321`.
 # Type-check & Astro diagnostics
 npx astro check
 
-# Build production SSR + client bundle
+# Build production Cloudflare Pages SSR + client bundle (`dist/_worker.js/`)
 npm run build
+
+# Build standalone Node SSR bundle (used by Docker / VPS)
+npm run build:node
 
 # Run full unit & SSR security integration test suite (Vitest)
 npm test

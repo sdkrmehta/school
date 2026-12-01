@@ -4,6 +4,7 @@
  */
 
 import { SCHOOL_CONFIG } from '../config/school';
+import { getEnvVar, isProductionRuntime } from '../lib/runtimeEnv';
 
 export interface EmailPayload {
   to: string;
@@ -35,23 +36,23 @@ function sanitizeSubject(input: string): string {
 
 function resolveNotificationRecipient(): string {
   return (
-    process.env.NOTIFICATION_EMAIL?.trim() ||
-    process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+    getEnvVar('NOTIFICATION_EMAIL')?.trim() ||
+    getEnvVar('ADMIN_NOTIFICATION_EMAIL')?.trim() ||
     SCHOOL_CONFIG.contact.emailGeneral
   );
 }
 
 function resolveSenderEmail(): string {
   return (
-    process.env.SENDER_EMAIL?.trim() ||
-    process.env.SMTP_FROM?.trim() ||
+    getEnvVar('SENDER_EMAIL')?.trim() ||
+    getEnvVar('SMTP_FROM')?.trim() ||
     'admissions@sbpublicschool.in'
   );
 }
 
 export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const smtpHost = process.env.SMTP_HOST?.trim();
+  const resendApiKey = getEnvVar('RESEND_API_KEY')?.trim();
+  const smtpHost = getEnvVar('SMTP_HOST')?.trim();
   const senderEmail = resolveSenderEmail();
   const safeSubject = sanitizeSubject(payload.subject);
 
@@ -120,7 +121,7 @@ export async function sendEmail(payload: EmailPayload): Promise<EmailResult> {
   }
 
   // 3. Production safety: never print PII to stdout in production
-  if (process.env.NODE_ENV === 'production') {
+  if (isProductionRuntime()) {
     console.warn('[EmailService] No email provider configured in production; email skipped.');
     return {
       success: false,

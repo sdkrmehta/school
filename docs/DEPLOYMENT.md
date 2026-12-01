@@ -5,9 +5,46 @@ This guide covers deploying the S.B. Public School web platform cleanly and secu
 
 ---
 
-## Option 1: Docker Compose (Recommended for VPS / Dedicated Server)
+## Option 1: Cloudflare Pages + D1 (Default Build Target)
 
-The repository provides a hardened multi-stage [Dockerfile](../Dockerfile) (PostgreSQL Prisma client, non-root `astro` user, healthcheck) and [docker-compose.yml](../docker-compose.yml).
+The default `npm run build` target uses `@astrojs/cloudflare` with [wrangler.toml](../wrangler.toml) (`nodejs_compat`) and Prisma's WASM edge client (`@prisma/adapter-d1`), emitting `dist/_worker.js/`, `dist/_routes.json`, and static assets directly into `dist/`.
+
+Public pages render with verified static/fallback school information even before D1 is attached. Attach a **Cloudflare D1** database and set environment secrets to enable live `/news`, `/facilities` route lookups, form persistence, and `/admin`.
+
+### Step 1: Cloudflare Pages Build Settings
+When creating the project via **Workers & Pages -> Continue to Pages -> Connect to Git**:
+- **Framework preset:** `Astro` (or `None`)
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
+
+### Step 2: Create & Initialize D1 Database
+```bash
+npx wrangler d1 create sb-public-school-db
+```
+1. In **Cloudflare Dashboard -> Pages -> Settings -> Functions -> D1 database bindings**, add a binding named **`DB`** pointing to `sb-public-school-db` (for both Production and Preview if needed). *(Optionally uncomment the `[[d1_databases]]` block in `wrangler.toml` with your real `database_id`.)*
+2. Apply schema DDL and seed the initial `SUPER_ADMIN` + `SchoolSettings` row:
+```bash
+npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_init.sql
+INITIAL_ADMIN_EMAIL="admin@sbpublicschool.in" INITIAL_ADMIN_PASSWORD="REPLACE_WITH_STRONG_PASSWORD" npm run db:seed:d1
+npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_seed.sql
+```
+> Delete `prisma/d1_seed.sql` after seeding if desired (it is gitignored).
+
+### Step 3: Set Cloudflare Pages Environment Variables
+In **Pages -> Settings -> Environment variables** (Production & Preview), configure:
+- `NODE_ENV` = `production`
+- `SESSION_SECRET` = 64-char random hex secret (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
+- `PUBLIC_SITE_URL` = `https://sbpssindri.com`
+- `RESEND_API_KEY`, `NOTIFICATION_EMAIL`, `SENDER_EMAIL` *(optional for enquiry emails)*
+- `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY` *(optional for Turnstile CAPTCHA)*
+
+Then trigger a deployment (or **Retry deployment**) and verify `https://sbpssindri.com/api/health` returns `{"status":"ok","database":"connected",...}`.
+
+---
+
+## Option 2: Docker Compose (VPS / Dedicated Server)
+
+The repository also provides a hardened multi-stage [Dockerfile](../Dockerfile) (`BUILD_TARGET=node`, PostgreSQL Prisma client, non-root `astro` user, healthcheck) and [docker-compose.yml](../docker-compose.yml).
 
 ### Step 1: Clone Repository & Configure Environment
 ```bash
@@ -56,7 +93,7 @@ docker compose exec web node -e "fetch('http://127.0.0.1:4321/api/health').then(
 
 ---
 
-## Option 2: Nginx Reverse Proxy & SSL
+## Option 3: Nginx Reverse Proxy & SSL
 
 Create `/etc/nginx/sites-available/sbpublicschool.in`:
 ```nginx
@@ -106,7 +143,7 @@ sudo certbot --nginx -d sbpublicschool.in -d www.sbpublicschool.in
 
 ---
 
-## Option 3: Database Backups & Restore
+## Option 4: Database Backups & Restore
 
 Create an encrypted compressed backup (recommended via daily cron):
 ```bash

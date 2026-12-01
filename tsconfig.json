@@ -10,5 +10,5 @@
     "strictNullChecks": true,
     "allowJs": true
   },
-  "exclude": ["legacy", "dist", ".astro", "js"]
+  "exclude": ["legacy", "dist", ".test-dist", ".astro", "js"]
 }

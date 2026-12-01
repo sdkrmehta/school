@@ -1,3 +1,8 @@
+import { getDatabaseBinding, getEnvVar } from './runtimeEnv';
+import { isSafeHref } from './urlSafety';
+
+export { isSafeHref };
+
 /**
  * Shared HTTP request parsing, safe response helpers, and URL sanitization.
  */
@@ -58,7 +63,8 @@ export async function parseJsonRequest<T = unknown>(
     };
   }
 
-  if (Buffer.byteLength(rawText, 'utf8') > maxBytes) {
+  const rawBytes = new TextEncoder().encode(rawText).byteLength;
+  if (rawBytes > maxBytes) {
     return {
       ok: false,
       response: errorResponse('Request payload exceeds allowed size.', 413),
@@ -83,11 +89,16 @@ export async function parseJsonRequest<T = unknown>(
 }
 
 /**
- * Extracts client IP safely, trusting proxy headers only when TRUST_PROXY=true.
+ * Extracts client IP safely, trusting Cloudflare cf-connecting-ip when DB/Cloudflare
+ * runtime is active or proxy headers when TRUST_PROXY=true.
  */
 export function getClientIp(request: Request | null | undefined, fallback = '127.0.0.1'): string {
   if (!request) return fallback;
-  if (process.env.TRUST_PROXY === 'true') {
+  if (getDatabaseBinding() || getEnvVar('TRUST_PROXY') === 'true') {
+    const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp.slice(0, 64);
+  }
+  if (getEnvVar('TRUST_PROXY') === 'true') {
     const forwarded = request.headers.get('x-forwarded-for');
     if (forwarded) {
       const parts = forwarded
@@ -102,25 +113,4 @@ export function getClientIp(request: Request | null | undefined, fallback = '127
     if (realIp) return realIp.slice(0, 64);
   }
   return fallback;
-}
-
-/**
- * Validates href URLs against safe protocols (http, https, or local relative /path).
- * Rejects javascript:, data:, vbscript:, and protocol-relative // URLs.
- */
-export function isSafeHref(value: string | null | undefined): boolean {
-  if (!value) return false;
-  const trimmed = value.trim();
-  if (!trimmed) return false;
-
-  if (trimmed.startsWith('/')) {
-    return !trimmed.startsWith('//') && !/[\r\n\0]/.test(trimmed);
-  }
-
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
 }

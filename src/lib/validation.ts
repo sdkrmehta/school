@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isSafeHref } from './http';
+import { isSafeHref } from './urlSafety';
 
 // ── 1. Phone, Email & Safe URL Helpers ──────────────────────
 const phoneRegex = /^(?:\+91|91|0)?[6-9]\d{9}$/;

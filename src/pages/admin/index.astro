@@ -9,12 +9,21 @@ if (!admin) {
   return Astro.redirect('/admin/login');
 }
 
-const [admissionsNew, contactsNew, facilitiesNew, activeRoutes] = await Promise.all([
-  prisma.admissionEnquiry.count({ where: { status: 'NEW' } }),
-  prisma.contactMessage.count({ where: { status: 'NEW' } }),
-  prisma.facilityEnquiry.count({ where: { status: 'NEW' } }),
-  prisma.busRoute.count({ where: { isActive: true } }),
-]);
+let admissionsNew = 0;
+let contactsNew = 0;
+let facilitiesNew = 0;
+let activeRoutes = 0;
+
+try {
+  [admissionsNew, contactsNew, facilitiesNew, activeRoutes] = await Promise.all([
+    prisma.admissionEnquiry.count({ where: { status: 'NEW' } }),
+    prisma.contactMessage.count({ where: { status: 'NEW' } }),
+    prisma.facilityEnquiry.count({ where: { status: 'NEW' } }),
+    prisma.busRoute.count({ where: { isActive: true } }),
+  ]);
+} catch (err) {
+  console.warn('Database unavailable when loading /admin metrics:', err);
+}
 ---
 
 <BaseLayout

@@ -5,11 +5,16 @@ import { isSafeHref } from '../../lib/http';
 
 const { slug } = Astro.params;
 
-const post = slug
-  ? await prisma.newsPost.findFirst({
-      where: { slug, isPublished: true },
-    })
-  : null;
+let post: Awaited<ReturnType<typeof prisma.newsPost.findFirst>> = null;
+try {
+  post = slug
+    ? await prisma.newsPost.findFirst({
+        where: { slug, isPublished: true },
+      })
+    : null;
+} catch (err) {
+  console.warn('Database unavailable when loading /news/[slug]:', err);
+}
 
 if (!post) {
   Astro.response.status = 404;

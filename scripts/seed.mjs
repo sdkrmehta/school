@@ -5,7 +5,6 @@
 
 import crypto from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -63,7 +62,22 @@ async function main() {
       generated = true;
     }
 
-    const passwordHash = await bcrypt.hash(initialPassword, 12);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const keyMaterial = await globalThis.crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(initialPassword),
+      'PBKDF2',
+      false,
+      ['deriveBits']
+    );
+    const derived = new Uint8Array(
+      await globalThis.crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100_000 },
+        keyMaterial,
+        256
+      )
+    );
+    const passwordHash = `$pbkdf2-sha256$100000$${Buffer.from(salt).toString('base64url')}$${Buffer.from(derived).toString('base64url')}`;
     await prisma.adminUser.create({
       data: {
         email: adminEmail,

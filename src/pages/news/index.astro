@@ -8,24 +8,31 @@ const categoryFilter = Astro.url.searchParams.get('category')?.toUpperCase() || 
 const validCategories = ['ALL', 'ACADEMIC', 'EVENT', 'SPORTS', 'ACHIEVEMENT', 'GENERAL'];
 const activeCategory = validCategories.includes(categoryFilter) ? categoryFilter : 'ALL';
 
-const [newsPosts, notices] = await Promise.all([
-  prisma.newsPost.findMany({
-    where: {
-      isPublished: true,
-      ...(activeCategory !== 'ALL' ? { category: activeCategory } : {}),
-    },
-    orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
-    take: 30,
-  }),
-  prisma.notice.findMany({
-    where: {
-      isPublished: true,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-    },
-    orderBy: [{ isImportant: 'desc' }, { publishedAt: 'desc' }],
-    take: 30,
-  }),
-]);
+let newsPosts: Awaited<ReturnType<typeof prisma.newsPost.findMany>> = [];
+let notices: Awaited<ReturnType<typeof prisma.notice.findMany>> = [];
+
+try {
+  [newsPosts, notices] = await Promise.all([
+    prisma.newsPost.findMany({
+      where: {
+        isPublished: true,
+        ...(activeCategory !== 'ALL' ? { category: activeCategory } : {}),
+      },
+      orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+      take: 30,
+    }),
+    prisma.notice.findMany({
+      where: {
+        isPublished: true,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+      },
+      orderBy: [{ isImportant: 'desc' }, { publishedAt: 'desc' }],
+      take: 30,
+    }),
+  ]);
+} catch (err) {
+  console.warn('Database unavailable when loading /news:', err);
+}
 ---
 
 <BaseLayout

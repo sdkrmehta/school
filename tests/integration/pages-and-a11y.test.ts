@@ -96,9 +96,15 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
   }
 
   beforeAll(async () => {
-    const entryPath = path.resolve(process.cwd(), 'dist/server/entry.mjs');
-    if (!fs.existsSync(entryPath)) {
-      throw new Error('dist/server/entry.mjs missing; run `npm run build` first.');
+    const candidateEntries = [
+      path.resolve(process.cwd(), '.test-dist/server/entry.mjs'),
+      path.resolve(process.cwd(), 'dist/server/entry.mjs'),
+    ];
+    const entryPath = candidateEntries.find((candidate) => fs.existsSync(candidate));
+    if (!entryPath) {
+      throw new Error(
+        'Node SSR entry not found (.test-dist/server/entry.mjs or dist/server/entry.mjs). Run `npm test` or `npm run build:node` first.'
+      );
     }
 
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-school-a11y-'));

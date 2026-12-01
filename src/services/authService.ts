@@ -1,24 +1,27 @@
 /**
  * S.B. PUBLIC SCHOOL — Admin Authentication & Session Management
- * Secure password hashing, fail-closed HMAC sessions, DB session revocation, and RBAC.
+ * Supports Cloudflare Workers WebCrypto PBKDF2-SHA256 + legacy bcrypt verification,
+ * fail-closed HMAC sessions, DB session revocation, and RBAC.
  */
 
-import crypto from 'node:crypto';
+import nodeCrypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import * as cookie from 'cookie';
 import prisma from '../db/prisma';
 import { getClientIp } from '../lib/http';
+import { getEnvVar, isProductionRuntime } from '../lib/runtimeEnv';
 
 export const SESSION_COOKIE_NAME = 'sb_admin_session';
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 12; // 12 hours
+const PBKDF2_ITERATIONS = 100_000; // Cloudflare Workers WebCrypto maximum
 
 export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'STAFF';
 
 const KNOWN_INSECURE_DEV_SECRET = 'sb-school-dev-secret-key-32chars-minimum-security-token-xyz';
 
-// Precomputed valid bcrypt hash (cost 12) for constant-time verification when user does not exist
-const DUMMY_PASSWORD_HASH =
-  '$2b$12$8K1p/a0dL1LXMIgoEDFrwOfMQ1L9P1z6n7Q5p2z8y9W3vX4cZ2dKe';
+// Valid dummy PBKDF2 hash for constant-time missing/inactive account verification
+const DUMMY_PBKDF2_HASH =
+  '$pbkdf2-sha256$100000$MDEyMzQ1Njc4OWFiY2RlZg$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 
 declare global {
   // eslint-disable-next-line no-var
@@ -26,8 +29,8 @@ declare global {
 }
 
 export function getSessionSecret(): string {
-  const envSecret = process.env.SESSION_SECRET?.trim() || '';
-  const isProd = process.env.NODE_ENV === 'production';
+  const envSecret = getEnvVar('SESSION_SECRET')?.trim() || '';
+  const isProd = isProductionRuntime();
 
   if (isProd) {
     if (!envSecret || envSecret.length < 32 || envSecret === KNOWN_INSECURE_DEV_SECRET) {
@@ -43,34 +46,95 @@ export function getSessionSecret(): string {
   }
 
   if (!globalThis.__sbDevSessionSecret) {
-    globalThis.__sbDevSessionSecret = crypto.randomBytes(32).toString('hex');
+    globalThis.__sbDevSessionSecret = nodeCrypto.randomBytes(32).toString('hex');
   }
   return globalThis.__sbDevSessionSecret;
 }
 
 export function shouldUseSecureCookie(): boolean {
-  if (process.env.NODE_ENV !== 'production') return false;
-  if (process.env.ALLOW_INSECURE_LOCAL_HTTP === 'true') return false;
-  const siteUrl = process.env.PUBLIC_SITE_URL?.trim() || '';
+  if (!isProductionRuntime()) return false;
+  if (getEnvVar('ALLOW_INSECURE_LOCAL_HTTP') === 'true') return false;
+  const siteUrl = getEnvVar('PUBLIC_SITE_URL')?.trim() || '';
   if (siteUrl.startsWith('http://localhost') || siteUrl.startsWith('http://127.0.0.1')) {
     return false;
   }
   return true;
 }
 
-// ── 1. Password Hashing ─────────────────────────────────────
+// ── 1. Password Hashing (WebCrypto PBKDF2 + Legacy Bcrypt Compat) ─
+function encodeBase64Url(bytes: Uint8Array): string {
+  return Buffer.from(bytes).toString('base64url');
+}
+
+function decodeBase64Url(str: string): Uint8Array {
+  return new Uint8Array(Buffer.from(str, 'base64url'));
+}
+
+async function derivePbkdf2Bits(
+  plainPassword: string,
+  salt: Uint8Array,
+  iterations: number
+): Promise<Uint8Array> {
+  const encoder = new TextEncoder();
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    'raw',
+    encoder.encode(plainPassword),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const derivedBuffer = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      hash: 'SHA-256',
+      salt: salt.buffer.slice(salt.byteOffset, salt.byteOffset + salt.byteLength) as ArrayBuffer,
+      iterations,
+    },
+    keyMaterial,
+    256
+  );
+  return new Uint8Array(derivedBuffer);
+}
+
 export async function hashPassword(plainPassword: string): Promise<string> {
-  const salt = await bcrypt.genSalt(12);
-  return bcrypt.hash(plainPassword, salt);
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const derived = await derivePbkdf2Bits(plainPassword, salt, PBKDF2_ITERATIONS);
+  return `$pbkdf2-sha256$${PBKDF2_ITERATIONS}$${encodeBase64Url(salt)}$${encodeBase64Url(derived)}`;
 }
 
 export async function verifyPassword(plainPassword: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(plainPassword, hash);
+  if (!hash || typeof hash !== 'string') return false;
+
+  if (hash.startsWith('$pbkdf2-sha256$')) {
+    try {
+      const parts = hash.split('$');
+      if (parts.length !== 5) return false;
+      const iterations = Number(parts[2]);
+      if (!Number.isInteger(iterations) || iterations < 10_000 || iterations > PBKDF2_ITERATIONS) {
+        return false;
+      }
+      const salt = decodeBase64Url(parts[3]);
+      const expected = decodeBase64Url(parts[4]);
+      if (salt.length < 8 || expected.length !== 32) return false;
+
+      const actual = await derivePbkdf2Bits(plainPassword, salt, iterations);
+      if (actual.length !== expected.length) return false;
+      return nodeCrypto.timingSafeEqual(actual, expected);
+    } catch {
+      return false;
+    }
+  }
+
+  if (hash.startsWith('$2a$') || hash.startsWith('$2b$') || hash.startsWith('$2y$')) {
+    return bcrypt.compare(plainPassword, hash);
+  }
+
+  return false;
 }
 
 export async function verifyDummyPassword(plainPassword: string): Promise<void> {
   try {
-    await bcrypt.compare(plainPassword, DUMMY_PASSWORD_HASH);
+    await verifyPassword(plainPassword, DUMMY_PBKDF2_HASH);
   } catch {
     // Timing equalization only
   }
@@ -89,14 +153,14 @@ export function createSessionToken(
   userId: string,
   email: string,
   tokenVersion = 0,
-  jti = crypto.randomUUID()
+  jti = nodeCrypto.randomUUID()
 ): string {
   const secret = getSessionSecret();
   const expiresAt = Date.now() + SESSION_MAX_AGE_SECONDS * 1000;
   const payload = JSON.stringify({ userId, email, tv: tokenVersion, jti, expiresAt });
   const encoded = Buffer.from(payload, 'utf8').toString('base64url');
 
-  const signature = crypto.createHmac('sha256', secret).update(encoded).digest('hex');
+  const signature = nodeCrypto.createHmac('sha256', secret).update(encoded).digest('hex');
   return `${encoded}.${signature}`;
 }
 
@@ -112,11 +176,11 @@ export function parseSessionToken(token: string): ParsedSessionToken | null {
     }
 
     const secret = getSessionSecret();
-    const expectedSig = crypto.createHmac('sha256', secret).update(encoded).digest('hex');
+    const expectedSig = nodeCrypto.createHmac('sha256', secret).update(encoded).digest('hex');
 
     const sigBuf = Buffer.from(signature, 'hex');
     const expectedBuf = Buffer.from(expectedSig, 'hex');
-    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    if (sigBuf.length !== expectedBuf.length || !nodeCrypto.timingSafeEqual(sigBuf, expectedBuf)) {
       console.warn('[AuthService] Invalid session signature');
       return null;
     }
@@ -152,7 +216,7 @@ export function parseSessionToken(token: string): ParsedSessionToken | null {
 }
 
 export function hashSessionToken(token: string): string {
-  return crypto.createHash('sha256').update(token).digest('hex');
+  return nodeCrypto.createHash('sha256').update(token).digest('hex');
 }
 
 // ── 3. Cookie Management ────────────────────────────────────
@@ -167,7 +231,11 @@ export function getSessionCookieOptions(maxAge = SESSION_MAX_AGE_SECONDS) {
 }
 
 export function serializeSessionCookie(token: string): string {
-  return cookie.serialize(SESSION_COOKIE_NAME, token, getSessionCookieOptions(SESSION_MAX_AGE_SECONDS));
+  return cookie.serialize(
+    SESSION_COOKIE_NAME,
+    token,
+    getSessionCookieOptions(SESSION_MAX_AGE_SECONDS)
+  );
 }
 
 export function serializeLogoutCookie(): string {
@@ -209,7 +277,6 @@ export async function createAdminSession(
   const ipAddress = getClientIp(request);
   const userAgent = request?.headers.get('user-agent')?.slice(0, 255) || null;
 
-  // Prune expired sessions for this user opportunistically
   await prisma.adminSession.deleteMany({
     where: {
       adminUserId,

@@ -1,0 +1,12 @@
+name = "sb-public-school"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+# After creating your D1 database in Cloudflare (`npx wrangler d1 create sb-public-school-db`),
+# either bind it as "DB" in Cloudflare Pages -> Settings -> Functions -> D1 database bindings,
+# or uncomment the section below with your real database_id:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "sb-public-school-db"
+# database_id = "YOUR_D1_DATABASE_ID"

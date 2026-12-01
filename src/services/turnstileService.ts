@@ -1,3 +1,5 @@
+import { getEnvVar } from '../lib/runtimeEnv';
+
 /**
  * Cloudflare Turnstile server-side verification helper.
  */
@@ -11,7 +13,7 @@ export async function verifyTurnstileToken(
   token: string | null | undefined,
   remoteIp?: string
 ): Promise<TurnstileVerificationResult> {
-  const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY?.trim();
+  const secretKey = getEnvVar('CLOUDFLARE_TURNSTILE_SECRET_KEY')?.trim();
 
   // When Turnstile is not configured, verification is disabled in dev/self-hosted setups
   if (!secretKey) {
