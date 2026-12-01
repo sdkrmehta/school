@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { pathToFileURL } from 'node:url';
 import { PassThrough, Writable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { PrismaClient } from '@prisma/client';
@@ -120,7 +121,8 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
     prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
     await prisma.$connect();
 
-    const entryMod = await import('../../dist/server/entry.mjs');
+    const entryUrl = pathToFileURL(entryPath).href;
+    const entryMod = await import(/* @vite-ignore */ entryUrl);
     handler = entryMod.handler;
   }, 45000);
 
