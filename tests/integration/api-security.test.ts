@@ -306,7 +306,6 @@ describe('End-to-End SSR, API Security, RBAC & CMS Integration Tests', () => {
       '/admissions',
       '/contact',
       '/gallery',
-      '/mandatory-disclosure',
       '/news',
     ];
 
@@ -576,10 +575,16 @@ describe('End-to-End SSR, API Security, RBAC & CMS Integration Tests', () => {
     });
     expect(visibleRes.status).toBe(201);
 
-    const disclosureHtml = await requestApp('/mandatory-disclosure');
-    expect(disclosureHtml.body).not.toContain('Internal Secret Compliance Draft');
-    expect(disclosureHtml.body).toContain('Verified Campus Safety Certificate 2026');
-    expect(disclosureHtml.body).toContain('/docs/fire-safety-2026.pdf');
+    const docsList = await requestApp('/api/admin/documents', { cookieHeader: adminCookie });
+    expect(docsList.status).toBe(200);
+    expect(docsList.body).toContain('Internal Secret Compliance Draft');
+    expect(docsList.body).toContain('Verified Campus Safety Certificate 2026');
+    expect(docsList.body).toContain('/docs/fire-safety-2026.pdf');
+
+    const removedDisclosure = await requestApp('/mandatory-disclosure');
+    expect(removedDisclosure.status).toBe(404);
+    expect(removedDisclosure.body).not.toContain('Internal Secret Compliance Draft');
+    expect(removedDisclosure.body).not.toContain('Verified Campus Safety Certificate 2026');
 
     // News & Notice publish appears on /news, /news/[slug], /sitemap.xml, and TopBar on /
     const postRes = await requestApp('/api/admin/news', {
@@ -649,9 +654,15 @@ describe('End-to-End SSR, API Security, RBAC & CMS Integration Tests', () => {
     const createdRoute = JSON.parse(routeRes.body).route;
     expect(createdRoute.stops).toHaveLength(2);
 
+    const routesListRes = await requestApp('/api/admin/routes', { cookieHeader: adminCookie });
+    expect(routesListRes.status).toBe(200);
+    expect(routesListRes.body).toContain('Sindri - Birbanki Express');
+    expect(routesListRes.body).toContain('Birbanki Chowk');
+
     const facilitiesHtml = await requestApp('/facilities');
-    expect(facilitiesHtml.body).toContain('Sindri - Birbanki Express');
-    expect(facilitiesHtml.body).toContain('Birbanki Chowk');
+    expect(facilitiesHtml.status).toBe(200);
+    expect(facilitiesHtml.body).toContain('Enquire for Hostel Accommodation');
+    expect(facilitiesHtml.body).toContain('Enquire for School Bus Route');
 
     // Clear stops with stops: []
     const clearedRoute = await requestApp('/api/admin/routes', {

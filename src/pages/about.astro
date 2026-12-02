@@ -52,25 +52,6 @@ const settings = await getSchoolSettings();
           <p class="text-secondary">
             Through sustained commitment, we introduced residential hostel boarding facilities for outstation students and dedicated school bus transportation routes to ensure safe, punctual daily commutes for students across neighboring rural villages.
           </p>
-
-          <dl class="about-facts-grid">
-            <div class="about-fact-item">
-              <dt>Principal</dt>
-              <dd>{PRINCIPAL_DATA.name || 'Office of the Principal'}</dd>
-            </div>
-            <div class="about-fact-item">
-              <dt>U-DISE Code</dt>
-              <dd>{settings.udiseCode}</dd>
-            </div>
-            <div class="about-fact-item">
-              <dt>Established</dt>
-              <dd>{settings.establishedYear}</dd>
-            </div>
-            <div class="about-fact-item">
-              <dt>PIN Code</dt>
-              <dd>{settings.pincode}</dd>
-            </div>
-          </dl>
         </div>
       </div>
     </div>
@@ -105,6 +86,76 @@ const settings = await getSchoolSettings();
             Discipline, integrity, mutual respect, perseverance, and civic responsibility. We cultivate respect for teachers, parents, community, and the rich cultural heritage of Jharkhand.
           </p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: General Information -->
+  <section class="section bg-white" id="general-information">
+    <div class="container">
+      <div class="general-info-header">
+        <span class="eyebrow text-crimson">School Profile</span>
+        <h2 class="section-title">General Information</h2>
+      </div>
+
+      <div class="table-responsive general-info-card rounded shadow-sm">
+        <table class="table-styled">
+          <thead>
+            <tr>
+              <th style="width: 80px;">S.No.</th>
+              <th style="width: 350px;">Information Parameter</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Name of the School</td>
+              <td><strong>{settings.schoolName}</strong> ({settings.hindiName})</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>U-DISE Code</td>
+              <td><strong>{settings.udiseCode}</strong></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Complete Address with Pincode</td>
+              <td>{settings.addressFormatted}</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Principal Name </td>
+              <td>
+                {PRINCIPAL_DATA.name.trim() ? (
+                  <strong>
+                    {PRINCIPAL_DATA.name}
+                  </strong>
+                ) : (
+                  <em>Details pending official principal profile update</em>
+                )}
+              </td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>School Email ID</td>
+              <td><a href={`mailto:${settings.email}`} class="info-link">{settings.email}</a></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Contact Telephone Numbers</td>
+              <td>
+                <a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`} class="info-link">{settings.primaryPhone}</a>,{' '}
+                <a href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`} class="info-link">{settings.secondaryPhone}</a>
+              </td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Year of Establishment</td>
+              <td><strong>{settings.establishedYear}</strong></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -236,6 +287,62 @@ const settings = await getSchoolSettings();
     color: var(--color-text-muted);
     line-height: 1.6;
     margin: 0;
+  }
+
+  .general-info-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .general-info-header .section-title {
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    margin-bottom: 0;
+  }
+
+  .general-info-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+  }
+
+  .table-styled {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .table-styled th {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 0.85rem 1rem;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  .table-styled td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--color-border-light);
+    vertical-align: middle;
+  }
+
+  .table-styled tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .table-styled tr:hover td {
+    background-color: var(--color-warm-bg);
+  }
+
+  .info-link {
+    color: var(--color-crimson);
+    font-weight: 600;
+  }
+
+  .info-link:hover {
+    text-decoration: underline;
   }
 
   .cta-banner {

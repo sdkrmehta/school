@@ -113,7 +113,6 @@ export const SCHOOL_CONFIG = {
     },
     { label: "Admissions", href: "/admissions" },
     { label: "Gallery", href: "/gallery" },
-    { label: "Public Disclosure", href: "/mandatory-disclosure" },
     { label: "Contact Us", href: "/contact" },
   ] as NavItem[],
 

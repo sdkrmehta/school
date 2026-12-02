@@ -1606,9 +1606,9 @@ export default function AdminDashboardApp({ admin, initialStats }: Props) {
           {/* PUBLIC DISCLOSURES TAB */}
           {activeTab === 'documents' && (
             <div>
-              <h2>Mandatory Public Disclosure Documents</h2>
+              <h2>Statutory &amp; Compliance Documents</h2>
               <p className="admin-muted" style={{ marginBottom: '1rem' }}>
-                Only documents marked <strong>Published on Website</strong> appear on /mandatory-disclosure.
+                Maintain statutory certificates, verification status, and compliance document references for school administration records.
               </p>
 
               {canEditContent && (

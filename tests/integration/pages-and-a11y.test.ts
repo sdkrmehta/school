@@ -156,7 +156,6 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
     '/admissions',
     '/gallery',
     '/news',
-    '/mandatory-disclosure',
     '/contact',
     '/privacy-policy',
     '/safeguarding',
@@ -205,20 +204,62 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
         expect(img, `Missing width on ${route}: ${img}`).toMatch(/\bwidth=/i);
         expect(img, `Missing height on ${route}: ${img}`).toMatch(/\bheight=/i);
       }
+
+      // Every top-level <section> inside <main> enforces .container width/padding
+      const mainMatch = html.match(/<main\b[^>]*id="main-content"[^>]*>([\s\S]*?)<\/main>/i);
+      expect(mainMatch, `Missing <main id="main-content"> on ${route}`).toBeTruthy();
+      const mainHtml = mainMatch![1];
+      let sectionDepth = 0;
+      for (const secTag of mainHtml.matchAll(/<(\/?)section\b([^>]*)>/gi)) {
+        const isClose = secTag[1] === '/';
+        const attrs = secTag[2] || '';
+        if (!isClose) {
+          if (sectionDepth === 0) {
+            const afterOpen = mainHtml
+              .slice((secTag.index ?? 0) + secTag[0].length)
+              .replace(/^(?:\s|<!--[\s\S]*?-->)+/, '');
+            if (/class=(["'])[^"']*\bhero-section\b/i.test(attrs)) {
+              expect(afterOpen, `Missing .container in hero section on ${route}`).toMatch(
+                /<div\b[^>]*class=(["'])[^"']*\bcontainer\b/i
+              );
+            } else {
+              expect(
+                afterOpen,
+                `Top-level <section${attrs}> on ${route} must wrap content directly in .container`
+              ).toMatch(/^<div\b[^>]*class=(["'])[^"']*\bcontainer\b/i);
+            }
+          }
+          sectionDepth++;
+        } else {
+          sectionDepth--;
+        }
+      }
+      expect(sectionDepth, `Unbalanced <section> tags on ${route}`).toBe(0);
     }
   });
 
   it('preserves hash anchors across pages and sets noindex on 404 & redirects cleanly', async () => {
     const academics = await renderGet('/academics');
-    expect(academics.body).toContain('id="calendar"');
+    expect(academics.body).toContain('id="assessment"');
+    expect(academics.body).toContain('id="pre-primary"');
+    expect(academics.body).toContain('id="primary"');
+    expect(academics.body).toContain('id="middle"');
+    expect(academics.body).toMatch(/<section[^>]*id="stages"[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*<div\b[^>]*class="[^"]*\bcontainer\b/i);
+    expect(academics.body).not.toContain('id="calendar"');
+    expect(academics.body).not.toContain('Subjects Taught Across Stages');
 
     const facilities = await renderGet('/facilities');
     expect(facilities.body).toContain('id="hostel"');
     expect(facilities.body).toContain('id="transport"');
     expect(facilities.body).toContain('Classes I to VIII');
+    expect(facilities.body).not.toContain('Structured Daily Hostel Routine');
+    expect(facilities.body).not.toContain('Key School Bus Coverage Sectors');
+    expect(facilities.body).not.toContain('Comfortable Living Quarters');
+    expect(facilities.body).not.toContain('Modern &amp; Inspected Fleet');
 
     const admissions = await renderGet('/admissions');
     expect(admissions.body).toContain('id="apply"');
+    expect(admissions.body).not.toContain('Age Eligibility Criteria');
 
     const notFound = await renderGet('/this-page-does-not-exist-404');
     expect(notFound.status).toBe(404);
@@ -271,19 +312,18 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
     expect(home.body).toContain('20230509904');
     expect(home.body).toContain('/images/school/principal.webp');
 
-    const disclosure = await renderGet('/mandatory-disclosure');
-    expect(disclosure.status).toBe(200);
-    expect(disclosure.body).toContain('20230509904');
-    expect(disclosure.body).toContain('Niraj Kumar Singh');
-    expect(disclosure.body).toContain('835225');
-    expect(disclosure.body).toContain('2016');
-    expect(disclosure.body).toContain('+91 6204458202');
-    expect(disclosure.body).toContain('+91 7631085898');
+    const disclosureRemoved = await renderGet('/mandatory-disclosure');
+    expect(disclosureRemoved.status).toBe(404);
 
     const about = await renderGet('/about');
     expect(about.status).toBe(200);
+    expect(about.body).toContain('id="general-information"');
+    expect(about.body).toContain('General Information');
     expect(about.body).toContain('2016');
     expect(about.body).toContain('20230509904');
     expect(about.body).toContain('Niraj Kumar Singh');
+    expect(about.body).toContain('835225');
+    expect(about.body).toContain('+91 6204458202');
+    expect(about.body).toContain('+91 7631085898');
   });
 });

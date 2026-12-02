@@ -46,7 +46,7 @@ The **Bus Routes** tab lets `ADMIN` and `SUPER_ADMIN` staff manage routes and sc
 1. **Adding or Editing a Bus Route:**
    - Click **+ Add New Route** (or **Edit** on an existing route) to configure Route Number, Route Name, Driver details, Vehicle Number, Capacity, and Timings.
    - Add, edit, or remove individual stops (or clear all stops cleanly) and click **Save Route**.
-   - Active routes immediately update on the public `/facilities#transport` page.
+   - Saved routes and stops are stored in the database for transport enquiry coordination in the administration portal.
 
 ---
 
@@ -58,11 +58,10 @@ The **Bus Routes** tab lets `ADMIN` and `SUPER_ADMIN` staff manage routes and sc
 
 ---
 
-## 6. Updating Mandatory Public Disclosure Documents
+## 6. Managing Statutory & Compliance Documents
 
 1. Click the **Disclosures** tab.
-2. Add or edit statutory certificates with title, category, verified attachment URL (`/docs/...` or `https://...`), document number, and issuing authority.
-3. Only documents marked **Published on Website** appear on `/mandatory-disclosure`.
+2. Add or edit statutory certificates with title, category, verified attachment URL (`/docs/...` or `https://...`), document number, and issuing authority for internal school administration records.
 
 ---
 

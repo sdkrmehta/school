@@ -49,17 +49,17 @@ To replace any placeholder image:
 | Placeholder Filename | What Photograph to Take | Where It Appears |
 | :--- | :--- | :--- |
 | `hostel-exterior-placeholder.webp` | Exterior view of the student residential boarding block | Homepage (`/`), Facilities (`/facilities#hostel`) |
-| `hostel-room-placeholder.webp` | Clean student dormitory beds, lockers, and study desks | Facilities (`/facilities#hostel`), Gallery (`/gallery`) |
-| `hostel-study-area-placeholder.webp` | Supervised evening study hall with resident tutors | Facilities (`/facilities#hostel`) |
-| `hostel-dining-placeholder.webp` | Clean hostel dining hall and meal serving area | Facilities (`/facilities#hostel`), Gallery (`/gallery`) |
-| `hostel-recreation-placeholder.webp` | Indoor recreation room with board games and reading corner | Facilities (`/facilities#hostel`) |
+| `hostel-room-placeholder.webp` | Clean student dormitory beds, lockers, and study desks | Available for gallery uploads |
+| `hostel-study-area-placeholder.webp` | Supervised evening study hall with resident tutors | Available for gallery uploads |
+| `hostel-dining-placeholder.webp` | Clean hostel dining hall and meal serving area | Available for gallery uploads |
+| `hostel-recreation-placeholder.webp` | Indoor recreation room with board games and reading corner | Available for gallery uploads |
 
 ### D. Transportation Photographs (`public/images/placeholders/transport/`)
 | Placeholder Filename | What Photograph to Take | Where It Appears |
 | :--- | :--- | :--- |
-| `school-bus-exterior-placeholder.webp` | Exterior view of school bus with school lettering | Homepage (`/`), Facilities (`/facilities#transport`), Gallery (`/gallery`) |
-| `school-bus-interior-placeholder.webp` | Clean bus aisle, seats, and safety handrails | Facilities (`/facilities#transport`) |
-| `school-transport-placeholder.webp` | School bus at a village pickup stop or campus porch | Facilities (`/facilities#transport`) |
+| `school-bus-exterior-placeholder.webp` | Exterior view of school bus with school lettering | Homepage (`/`), Facilities (`/facilities#transport`) |
+| `school-bus-interior-placeholder.webp` | Clean bus aisle, seats, and safety handrails | Available for gallery uploads |
+| `school-transport-placeholder.webp` | School bus at a village pickup stop or campus porch | Available for gallery uploads |
 
 ### E. Sports, Events & Extracurriculars (`public/images/placeholders/activities/`)
 | Placeholder Filename | What Photograph to Take | Where It Appears |

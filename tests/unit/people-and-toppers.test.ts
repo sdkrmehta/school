@@ -23,7 +23,6 @@ describe('Navigation, Principal, Faculty & Class Toppers Integrity', () => {
       'Facilities',
       'Admissions',
       'Gallery',
-      'Public Disclosure',
       'Contact Us',
     ]);
 

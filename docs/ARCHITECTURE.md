@@ -140,7 +140,6 @@ sb-public-school/
 │   │   ├── gallery.astro
 │   │   ├── hostel.astro          # Dedicated Hostel Facilities page
 │   │   ├── index.astro           # Flagship institutional homepage
-│   │   ├── mandatory-disclosure.astro # CBSE Appendix-IX compliance
 │   │   ├── privacy-policy.astro
 │   │   ├── safeguarding.astro
 │   │   ├── student-life.astro
@@ -199,6 +198,6 @@ sb-public-school/
 - Saved in `FacilityEnquiry` table with typed discriminator (`facilityType = 'HOSTEL' | 'TRANSPORT'`).
 - Staff can query and filter inquiries by facility type in `/admin`.
 
-### C. Statutory CBSE Compliance (Mandatory Public Disclosure)
-- `/mandatory-disclosure` displays all Appendix-IX mandatory disclosure tables: General Info, Documents & Certifications, Results & Academics, and Staff/Campus Infrastructure.
-- Document links pull live records from `PublicDocument` table, which administrators can upload, update, or reorder from the admin dashboard without altering code.
+### C. Statutory Compliance Document Registry
+- Administrators can track statutory certificates and references in the `PublicDocument` table via the **Disclosures** tab in `/admin` (`/api/admin/documents`).
+- Core school identifiers (`General Information`: U-DISE Code, Principal, address, contacts, and establishment year) are published on `/about`.

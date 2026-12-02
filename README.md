@@ -18,8 +18,8 @@ This repository houses the full-stack SSR web application for **S.B. Public Scho
 - **Announcements Ticker & Live Notices:** `TopBar` pulls active, important, non-expired `Notice` records from Prisma (with Pause/Play control and `prefers-reduced-motion` support) linking directly to [/news](/news).
 - **Dynamic Public Modules:**
   - `/news` and `/news/[slug]`: Live published news articles & official circulars with category filtering.
-  - `/facilities`: Live `BusRoute` and ordered `BusStop` tables alongside dedicated Hostel (`Classes I–VIII`) and Transport (`Nursery–Class VIII`) enquiry forms.
-  - `/mandatory-disclosure`: Appendix-IX compliance tables showing only `isPublished: true` documents with URL scheme validation.
+  - `/facilities`: Dedicated Hostel (`Classes I–VIII`) and Transport (`Nursery–Class VIII`) overview sections alongside interactive Hostel and Transport enquiry forms.
+  - `/about`: Institutional overview, vision/mission pillars, and General Information summary table (U-DISE Code, Principal, address, phone numbers, and establishment year).
   - `/gallery` & `/academics`: Filterable event photo gallery with focus-trapped/touch-swipe lightbox, Principal profile, Faculty directory, and Class Toppers directory.
 - **Public Forms with Bot & Spam Protection:** React islands for Admission, Contact, Hostel, and Transport enquiries with inline ARIA error validation, Cloudflare Turnstile verification (`PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`), IP rate limiting, 10-minute deduplication, and HTML-escaped email alerts via Resend.
 - **Hardened Administration Portal (`/admin`):**

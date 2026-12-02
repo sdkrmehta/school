@@ -8,7 +8,7 @@ const settings = await getSchoolSettings();
 
 <BaseLayout
   title="Admissions 2025–26 — S.B. Public School | Nursery to Class VIII"
-  description="Apply for admission at S.B. Public School, Sindri, Arki, Khunti for Academic Session 2025–26. Information on eligibility, documentation, procedures, and online admission enquiry."
+  description="Apply for admission at S.B. Public School, Sindri, Arki, Khunti for Academic Session 2025–26. Information on required documentation, admissions helpdesk, and online admission enquiry."
 >
   <section class="page-banner">
     <div class="container text-center">
@@ -30,64 +30,7 @@ const settings = await getSchoolSettings();
     </div>
   </section>
 
-  <!-- 1. Eligibility & Age Criteria -->
-  <section class="section bg-white">
-    <div class="container">
-      <div class="section-header text-center max-w-700 mx-auto">
-        <span class="eyebrow text-crimson">Criteria</span>
-        <h2 class="section-title">Age Eligibility Criteria</h2>
-        <p class="section-subtitle">
-          Recommended minimum age criteria as on 31st March of the admission year:
-        </p>
-      </div>
-
-      <div class="table-responsive bg-light p-4 rounded shadow-sm max-w-800 mx-auto">
-        <table class="table-styled">
-          <thead>
-            <tr>
-              <th>Class / Grade</th>
-              <th>Minimum Age (as on 31st March)</th>
-              <th>Prerequisites</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Nursery</strong></td>
-              <td>3+ Years</td>
-              <td>Readiness for social interaction</td>
-            </tr>
-            <tr>
-              <td><strong>L.K.G.</strong></td>
-              <td>4+ Years</td>
-              <td>Basic oral recognition</td>
-            </tr>
-            <tr>
-              <td><strong>U.K.G.</strong></td>
-              <td>5+ Years</td>
-              <td>Alphabet &amp; number awareness</td>
-            </tr>
-            <tr>
-              <td><strong>Class I</strong></td>
-              <td>6+ Years</td>
-              <td>Completion of foundational UKG</td>
-            </tr>
-            <tr>
-              <td><strong>Classes II to V</strong></td>
-              <td>7 to 10+ Years</td>
-              <td>Previous grade clearance &amp; TC</td>
-            </tr>
-            <tr>
-              <td><strong>Classes VI to VIII</strong></td>
-              <td>11 to 13+ Years</td>
-              <td>Previous grade mark sheet &amp; TC</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Required Documents Checklist -->
+  <!-- 1. Required Documents Checklist -->
   <section class="section bg-light">
     <div class="container">
       <div class="grid grid-2 about-hero-grid">
@@ -145,7 +88,7 @@ const settings = await getSchoolSettings();
     </div>
   </section>
 
-  <!-- 3. Interactive Online Admission Form -->
+  <!-- 2. Interactive Online Admission Form -->
   <section class="section bg-white" id="apply">
     <div class="container max-w-800 mx-auto">
       <div class="section-header text-center">
@@ -198,29 +141,6 @@ const settings = await getSchoolSettings();
     font-weight: 700;
     margin-right: 0.5rem;
     display: inline-block;
-  }
-
-  .table-responsive {
-    overflow-x: auto;
-  }
-
-  .table-styled {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9375rem;
-  }
-
-  .table-styled th {
-    background-color: var(--color-primary);
-    color: #FFFFFF;
-    padding: 0.75rem 1rem;
-    text-align: left;
-    font-weight: 600;
-  }
-
-  .table-styled td {
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--color-border-light);
   }
 
   .doc-checklist {

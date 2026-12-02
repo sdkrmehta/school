@@ -13,7 +13,6 @@ const STATIC_PUBLIC_PATHS = [
   { path: '/admissions', changefreq: 'weekly', priority: '0.9' },
   { path: '/gallery', changefreq: 'monthly', priority: '0.7' },
   { path: '/news', changefreq: 'daily', priority: '0.8' },
-  { path: '/mandatory-disclosure', changefreq: 'monthly', priority: '0.8' },
   { path: '/contact', changefreq: 'monthly', priority: '0.8' },
   { path: '/privacy-policy', changefreq: 'yearly', priority: '0.4' },
   { path: '/safeguarding', changefreq: 'yearly', priority: '0.4' },
