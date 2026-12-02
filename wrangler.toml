@@ -3,11 +3,11 @@ compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "./dist"
 
-# After creating your D1 database in Cloudflare (`npx wrangler d1 create sb-public-school-db`),
-# uncomment the section below with your real database_id.
-# Note: When wrangler.toml is present, Cloudflare Pages manages bindings from this file
-# rather than the Dashboard Functions UI.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "sb-public-school-db"
-# database_id = "YOUR_D1_DATABASE_ID"
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "sb-public-school-db"
+database_id = "79b63d9c-81ae-4d0c-ae68-f488d60a9cad"
+
+[env.production.vars]
+NODE_ENV = "production"
+PUBLIC_SITE_URL = "https://sbpssindri.com"
