@@ -5,12 +5,15 @@
 
 import prisma from '../db/prisma';
 import { SCHOOL_CONFIG } from '../config/school';
+import { PRINCIPAL_DATA } from '../data/principal';
 
 export interface EffectiveSchoolSettings {
   schoolName: string;
   hindiName: string;
   tagLine: string;
   establishedYear: number;
+  udiseCode: string;
+  principalName: string;
   affiliationStatus: string;
   addressFormatted: string;
   addressLine1: string;
@@ -41,6 +44,8 @@ export async function getSchoolSettings(): Promise<EffectiveSchoolSettings> {
     hindiName: SCHOOL_CONFIG.hindiName,
     tagLine: SCHOOL_CONFIG.tagline,
     establishedYear: SCHOOL_CONFIG.establishedYear,
+    udiseCode: SCHOOL_CONFIG.udiseCode,
+    principalName: PRINCIPAL_DATA.name,
     affiliationStatus: SCHOOL_CONFIG.affiliationStatus,
     addressFormatted: SCHOOL_CONFIG.address.formatted,
     addressLine1: `${SCHOOL_CONFIG.address.village}, ${SCHOOL_CONFIG.address.block}`,
@@ -77,6 +82,8 @@ export async function getSchoolSettings(): Promise<EffectiveSchoolSettings> {
       hindiName: db.hindiName,
       tagLine: db.tagLine,
       establishedYear: db.establishedYear,
+      udiseCode: SCHOOL_CONFIG.udiseCode,
+      principalName: PRINCIPAL_DATA.name,
       affiliationStatus: db.affiliationStatus,
       addressFormatted: `${db.addressLine1}, ${db.district} District, ${db.state} — ${db.pincode}`,
       addressLine1: db.addressLine1,

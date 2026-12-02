@@ -31,7 +31,7 @@ To replace any placeholder image:
 | `campus-environment-placeholder.webp` | Trees, courtyards, and green campus surroundings | Available for campus overview sections |
 | `ground-placeholder.webp` | Open school assembly and sports play ground | About Us (`/about`), `SCHOOL_CONFIG`, `seed.mjs` |
 | `classroom-general-placeholder.webp` | Teaching staff and students in a general classroom | About Us (`/about` — Teaching Staff card), `SCHOOL_CONFIG` |
-| `admin-office-placeholder.webp` | Principal portrait or school administrative office | Homepage (`/` — Principal's Desk), About Us (`/about` — SMC card), `SCHOOL_CONFIG` |
+| `admin-office-placeholder.webp` | School administrative office reception | About Us (`/about` — SMC card), `SCHOOL_CONFIG` (Principal portrait uses `public/images/school/principal.webp`) |
 
 ### B. Academics Photographs (`public/images/placeholders/academics/`)
 | Placeholder Filename | What Photograph to Take | Where It Appears |

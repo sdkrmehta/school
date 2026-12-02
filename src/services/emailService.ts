@@ -183,7 +183,7 @@ export async function notifyNewAdmissionEnquiry(enquiry: {
         <p style="font-size: 13px; color: #5A6679;">Please log in to the School Admin Portal to update the enquiry status and schedule a campus visit.</p>
       </div>
       <div style="background-color: #F7F5F0; padding: 12px; text-align: center; font-size: 12px; color: #566376;">
-        S.B. Public School, Sindri, Arki, Khunti, Jharkhand — 835210
+        S.B. Public School, Sindri, Arki, Khunti, Jharkhand — ${SCHOOL_CONFIG.address.pincode}
       </div>
     </div>
   `;

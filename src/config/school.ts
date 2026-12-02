@@ -16,8 +16,9 @@ export const SCHOOL_CONFIG = {
   hindiName: "एस.बी. पब्लिक स्कूल",
   tagline: "Shaping Futures, Building Character",
   motto: "Knowledge, Discipline, Excellence",
-  establishedYear: 2014,
-  yearsOfExcellence: new Date().getFullYear() - 2014,
+  establishedYear: 2016,
+  yearsOfExcellence: new Date().getFullYear() - 2016,
+  udiseCode: "20230509904",
   gradeSpan: "Nursery to Class VIII",
   curriculum: "CBSE Curriculum",
   affiliationStatus: "Following Central Board of Secondary Education (CBSE) Guidelines",
@@ -29,16 +30,16 @@ export const SCHOOL_CONFIG = {
     block: "Arki",
     district: "Khunti",
     state: "Jharkhand",
-    pincode: "835210",
+    pincode: "835225",
     country: "India",
-    formatted: "Sindri, Block Arki, Khunti District, Jharkhand — 835210",
+    formatted: "Sindri, Block Arki, Khunti District, Jharkhand — 835225",
   },
 
   // ── 3. Contact Channels ─────────────────────────────────────
   contact: {
-    phonePrimary: "+91 62000 00000",
-    phoneSecondary: "+91 62000 00001",
-    whatsapp: "+916200000000",
+    phonePrimary: "+91 6204458202",
+    phoneSecondary: "+91 7631085898",
+    whatsapp: "+916204458202",
     emailGeneral: "info@sbpublicschool.in",
     emailAdmissions: "admissions@sbpublicschool.in",
     emailPrincipal: "principal@sbpublicschool.in",
@@ -50,7 +51,7 @@ export const SCHOOL_CONFIG = {
   socials: {
     facebook: "https://facebook.com/sbpublicschool.arki",
     youtube: "https://youtube.com/@sbpublicschool",
-    whatsapp: "https://wa.me/916200000000",
+    whatsapp: "https://wa.me/916204458202",
     instagram: "https://instagram.com/sbpublicschool_official",
   },
 
@@ -88,7 +89,7 @@ export const SCHOOL_CONFIG = {
       label: "About Us",
       href: "/about",
       children: [
-        { label: "School Overview", href: "/about", description: "Established in 2014 in Sindri, Arki" },
+        { label: "School Overview", href: "/about", description: "Established in 2016 in Sindri, Arki" },
         { label: "Principal's Message", href: "/about/principal-message", description: "Message and vision from the Principal" },
         { label: "Our Faculty", href: "/about/our-faculty", description: "Meet all 12 members of our teaching team" },
       ]
@@ -120,6 +121,7 @@ export const SCHOOL_CONFIG = {
   images: {
     logo: "/images/branding/logo.png",
     favicon: "/favicon.png",
+    principal: "/images/school/principal.webp",
     school: {
       building: "/images/school/school-building.webp",
     },

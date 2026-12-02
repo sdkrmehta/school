@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FacultyCard from '../components/school/FacultyCard.astro';
 import TopperCard from '../components/academics/TopperCard';
 import '../components/academics/ClassToppersDirectory.css';
-import { SCHOOL_CONFIG } from '../config/school';
+import { getSchoolSettings } from '../services/settingsService';
 import { HOME_GALLERY_PREVIEWS } from '../data/eventGallery';
 import { PRINCIPAL_DATA, PRINCIPAL_PLACEHOLDER_LABELS } from '../data/principal';
 import { FEATURED_FACULTY } from '../data/faculty';
@@ -12,6 +12,9 @@ import {
   TOPPER_PLACEHOLDER_LABELS,
   getHomeFeaturedAchievers,
 } from '../data/classToppers';
+
+const settings = await getSchoolSettings();
+const yearsOfExcellence = Math.max(1, new Date().getFullYear() - settings.establishedYear);
 
 const principalDisplayName =
   PRINCIPAL_DATA.name.trim() || PRINCIPAL_PLACEHOLDER_LABELS.name;
@@ -28,7 +31,7 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
 
 <BaseLayout
   title="S.B. Public School — Excellence in Education & Character | Sindri, Arki, Khunti"
-  description="S.B. Public School, Sindri, Arki, Khunti (Jharkhand), established in 2014, provides disciplined, values-based education from Nursery to Class VIII with modern campus facilities, dedicated faculty, and holistic student growth."
+  description={`S.B. Public School, Sindri, Arki, Khunti (Jharkhand), established in ${settings.establishedYear}, provides disciplined, values-based education from Nursery to Class VIII with modern campus facilities, dedicated faculty, and holistic student growth.`}
 >
   <!-- ── 1. Hero Section ───────────────────────────────────── -->
   <section class="hero-section">
@@ -48,7 +51,7 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
     <div class="container hero-content text-center">
       <div class="hero-pill animate-fade-in">
         <span class="pill-dot"></span>
-        <span>Established 2014 &bull; Nursery to Class VIII &bull; Khunti, Jharkhand</span>
+        <span>Established {settings.establishedYear} &bull; Nursery to Class VIII &bull; Khunti, Jharkhand</span>
       </div>
 
       <h1 class="hero-title animate-fade-in">
@@ -90,9 +93,9 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
       <!-- Quick Metrics Bar -->
       <div class="hero-stats-grid">
         <div class="stat-card">
-          <span class="stat-num">{SCHOOL_CONFIG.yearsOfExcellence}+</span>
+          <span class="stat-num">{yearsOfExcellence}+</span>
           <span class="stat-label">Years of Excellence</span>
-          <span class="stat-desc">Serving the region since 2014</span>
+          <span class="stat-desc">Serving the region since {settings.establishedYear}</span>
         </div>
         <div class="stat-card">
           <span class="stat-num">Nursery–VIII</span>
@@ -129,7 +132,7 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
             />
           </div>
           <div class="visual-badge">
-            <span class="badge-title">Established 2014</span>
+            <span class="badge-title">Established {settings.establishedYear}</span>
             <span class="badge-subtitle">Arki, Khunti District</span>
           </div>
         </div>
@@ -138,7 +141,7 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
           <span class="eyebrow text-crimson">Institutional Profile</span>
           <h2 class="section-title">Providing Quality Foundational Education in Rural Jharkhand</h2>
           <p class="lead text-secondary">
-            S.B. Public School was established in 2014 in Sindri, Arki Block, Khunti District, Jharkhand, with a clear mission: to bring disciplined, high-standard schooling and holistic care to children from Nursery to Class VIII.
+            S.B. Public School was established in {settings.establishedYear} in Sindri, Arki Block, Khunti District, Jharkhand, with a clear mission: to bring disciplined, high-standard schooling and holistic care to children from Nursery to Class VIII.
           </p>
           <p class="text-secondary">
             Our educational framework balances rigorous academic basics in language, mathematics, and environmental science with character building, physical sports, and discipline. We empower every child to grow with self-reliance, respect, and intellectual curiosity.
@@ -184,8 +187,8 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
           <img
             src={PRINCIPAL_DATA.photo}
             alt={PRINCIPAL_DATA.photoAlt}
-            width="280"
-            height="320"
+            width="1200"
+            height="731"
             class="principal-photo"
             loading="lazy"
           />
@@ -547,11 +550,11 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
       </p>
       <div class="cta-actions">
         <a href="/contact" class="btn btn-saffron btn-lg">Contact School Office</a>
-        <a href={`tel:${SCHOOL_CONFIG.contact.phonePrimary.replace(/\s+/g, '')}`} class="btn btn-outline-white btn-lg">
+        <a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`} class="btn btn-outline-white btn-lg">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
           </svg>
-          <span>Call: {SCHOOL_CONFIG.contact.phonePrimary}</span>
+          <span>Call: {settings.primaryPhone}</span>
         </a>
       </div>
     </div>
@@ -971,8 +974,9 @@ const previewTopperTemplates = CLASS_TOPPERS.filter((t) => t.featuredOnHome).sli
   .principal-photo {
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1200 / 731;
     object-fit: cover;
+    object-position: center;
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     border: 1px solid var(--color-border-light);

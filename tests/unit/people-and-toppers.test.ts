@@ -52,12 +52,21 @@ describe('Navigation, Principal, Faculty & Class Toppers Integrity', () => {
     ]);
   });
 
-  it('defines Principal placeholder profile without fabricated content', () => {
+  it('defines Principal profile with official name and photo without fabricated message text', () => {
     expect(PRINCIPAL_DATA.designation).toBe('Principal');
     expect(PRINCIPAL_DATA.heading).toBe('Message from the Principal');
-    expect(PRINCIPAL_DATA.name).toBe('');
+    expect(PRINCIPAL_DATA.name).toBe('Niraj Kumar Singh');
+    expect(PRINCIPAL_DATA.photo).toBe('/images/school/principal.webp');
     expect(PRINCIPAL_DATA.messageParagraphs).toEqual([]);
     expect(fs.existsSync(path.join(PUBLIC_DIR, PRINCIPAL_DATA.photo))).toBe(true);
+  });
+
+  it('maintains verified central school configuration values', () => {
+    expect(SCHOOL_CONFIG.establishedYear).toBe(2016);
+    expect(SCHOOL_CONFIG.udiseCode).toBe('20230509904');
+    expect(SCHOOL_CONFIG.address.pincode).toBe('835225');
+    expect(SCHOOL_CONFIG.contact.phonePrimary).toBe('+91 6204458202');
+    expect(SCHOOL_CONFIG.contact.phoneSecondary).toBe('+91 7631085898');
   });
 
   it('defines exactly 12 numbered faculty placeholders (Faculty 01..12) with 3-4 featured', () => {

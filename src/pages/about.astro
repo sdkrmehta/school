@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSchoolSettings } from '../services/settingsService';
+import { PRINCIPAL_DATA } from '../data/principal';
+
+const settings = await getSchoolSettings();
 ---
 
 <BaseLayout
   title="About Us — S.B. Public School | Sindri, Arki, Khunti"
-  description="Discover the history, educational philosophy, vision, and leadership of S.B. Public School, founded in 2014 to bring high quality foundational schooling to Khunti District, Jharkhand."
+  description={`Discover the history, educational philosophy, vision, and leadership of S.B. Public School, founded in ${settings.establishedYear} to bring high quality foundational schooling to Khunti District, Jharkhand.`}
 >
   <!-- Page Banner -->
   <section class="page-banner">
@@ -12,7 +16,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <span class="eyebrow text-saffron">Our Identity &amp; Journey</span>
       <h1 class="page-banner-title">About S.B. Public School</h1>
       <p class="page-banner-desc max-w-700 mx-auto">
-        Founded in 2014 in Sindri, Arki Block (Khunti District), we are dedicated to providing disciplined, values-oriented education from Nursery to Class VIII.
+        Founded in {settings.establishedYear} in Sindri, Arki Block (Khunti District), we are dedicated to providing disciplined, values-oriented education from Nursery to Class VIII.
       </p>
     </div>
   </section>
@@ -31,7 +35,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             loading="lazy"
           />
           <div class="experience-badge">
-            <span class="badge-num">2014</span>
+            <span class="badge-num">{settings.establishedYear}</span>
             <span class="badge-text">Year of Establishment</span>
           </div>
         </div>
@@ -40,7 +44,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <span class="eyebrow text-crimson">Our Heritage</span>
           <h2 class="section-title">A Vision Born to Serve Rural Learning</h2>
           <p class="lead text-secondary">
-            In 2014, S.B. Public School was established with a singular conviction: that children in rural and developing regions of Khunti District deserve access to the same structured, disciplined, and nurturing educational environment as any urban center.
+            In {settings.establishedYear}, S.B. Public School was established with a singular conviction: that children in rural and developing regions of Khunti District deserve access to the same structured, disciplined, and nurturing educational environment as any urban center.
           </p>
           <p class="text-secondary">
             Sindri, situated in Arki Block, provides a calm, green, distraction-free environment for young learners. Centered around our single school building and enclosed courtyard, the institution caters to early childhood, primary, and middle school students (Nursery to Class VIII) within one unified campus.
@@ -48,6 +52,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <p class="text-secondary">
             Through sustained commitment, we introduced residential hostel boarding facilities for outstation students and dedicated school bus transportation routes to ensure safe, punctual daily commutes for students across neighboring rural villages.
           </p>
+
+          <dl class="about-facts-grid">
+            <div class="about-fact-item">
+              <dt>Principal</dt>
+              <dd>{PRINCIPAL_DATA.name || 'Office of the Principal'}</dd>
+            </div>
+            <div class="about-fact-item">
+              <dt>U-DISE Code</dt>
+              <dd>{settings.udiseCode}</dd>
+            </div>
+            <div class="about-fact-item">
+              <dt>Established</dt>
+              <dd>{settings.establishedYear}</dd>
+            </div>
+            <div class="about-fact-item">
+              <dt>PIN Code</dt>
+              <dd>{settings.pincode}</dd>
+            </div>
+          </dl>
         </div>
       </div>
     </div>
@@ -161,6 +184,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: rgba(255, 255, 255, 0.9);
   }
 
+  .about-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .about-fact-item {
+    background: var(--color-warm-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 0.75rem 1rem;
+  }
+
+  .about-fact-item dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.15rem;
+  }
+
+  .about-fact-item dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
   .pillars-grid {
     gap: 1.5rem;
   }
@@ -210,6 +264,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   @media (max-width: 768px) {
     .about-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .about-facts-grid {
       grid-template-columns: 1fr;
     }
   }

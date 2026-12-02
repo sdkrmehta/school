@@ -2,8 +2,11 @@
 ## S.B. PUBLIC SCHOOL — Web Application Platform (v2.0)
 
 **Institution:** S.B. Public School  
-**Location:** Sindri, Arki, Khunti District, Jharkhand — 835210  
-**Established:** 2014  
+**Location:** Sindri, Arki, Khunti District, Jharkhand — 835225  
+**Established:** 2016  
+**U-DISE Code:** 20230509904  
+**Principal:** Niraj Kumar Singh  
+**Phone:** +91 6204458202, +91 7631085898  
 **Grades:** Nursery to Class VIII  
 **Curriculum Alignment:** Central Board of Secondary Education (CBSE)  
 **Facilities:** Day-Scholar Schooling, Residential Hostel Boarding, Fleet Bus Transportation  

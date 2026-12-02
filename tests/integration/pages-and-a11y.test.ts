@@ -259,4 +259,31 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
     expect(fs.existsSync(path.resolve(process.cwd(), 'index.html'))).toBe(false);
     expect(fs.existsSync(path.resolve(process.cwd(), 'logo.png'))).toBe(false);
   });
+
+  it('renders verified school details across public pages', async () => {
+    const home = await renderGet('/');
+    expect(home.status).toBe(200);
+    expect(home.body).toContain('835225');
+    expect(home.body).toContain('2016');
+    expect(home.body).toContain('Niraj Kumar Singh');
+    expect(home.body).toContain('+91 6204458202');
+    expect(home.body).toContain('+91 7631085898');
+    expect(home.body).toContain('20230509904');
+    expect(home.body).toContain('/images/school/principal.webp');
+
+    const disclosure = await renderGet('/mandatory-disclosure');
+    expect(disclosure.status).toBe(200);
+    expect(disclosure.body).toContain('20230509904');
+    expect(disclosure.body).toContain('Niraj Kumar Singh');
+    expect(disclosure.body).toContain('835225');
+    expect(disclosure.body).toContain('2016');
+    expect(disclosure.body).toContain('+91 6204458202');
+    expect(disclosure.body).toContain('+91 7631085898');
+
+    const about = await renderGet('/about');
+    expect(about.status).toBe(200);
+    expect(about.body).toContain('2016');
+    expect(about.body).toContain('20230509904');
+    expect(about.body).toContain('Niraj Kumar Singh');
+  });
 });

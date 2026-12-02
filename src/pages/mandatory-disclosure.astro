@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { prisma } from '../db/prisma';
 import { isSafeHref } from '../lib/http';
 import { getSchoolSettings } from '../services/settingsService';
+import { PRINCIPAL_DATA } from '../data/principal';
 
 const settings = await getSchoolSettings();
 
@@ -83,28 +84,45 @@ try {
             </tr>
             <tr>
               <td>4</td>
+              <td>U-DISE Code</td>
+              <td><strong>{settings.udiseCode}</strong></td>
+            </tr>
+            <tr>
+              <td>5</td>
               <td>Complete Address with Pincode</td>
               <td>{settings.addressFormatted}</td>
             </tr>
             <tr>
-              <td>5</td>
+              <td>6</td>
               <td>Principal Name &amp; Qualification</td>
-              <td><em>Details pending official principal profile update</em></td>
+              <td>
+                {PRINCIPAL_DATA.name.trim() ? (
+                  <strong>
+                    {PRINCIPAL_DATA.name}
+                    {PRINCIPAL_DATA.qualification.trim() ? ` (${PRINCIPAL_DATA.qualification})` : ''}
+                  </strong>
+                ) : (
+                  <em>Details pending official principal profile update</em>
+                )}
+              </td>
             </tr>
             <tr>
-              <td>6</td>
+              <td>7</td>
               <td>School Email ID</td>
               <td><a href={`mailto:${settings.email}`}>{settings.email}</a></td>
             </tr>
             <tr>
-              <td>7</td>
+              <td>8</td>
               <td>Contact Telephone Numbers</td>
-              <td>{settings.primaryPhone}, {settings.secondaryPhone}</td>
+              <td>
+                <a href={`tel:${settings.primaryPhone.replace(/\s+/g, '')}`}>{settings.primaryPhone}</a>,{' '}
+                <a href={`tel:${settings.secondaryPhone.replace(/\s+/g, '')}`}>{settings.secondaryPhone}</a>
+              </td>
             </tr>
             <tr>
-              <td>8</td>
+              <td>9</td>
               <td>Year of Establishment</td>
-              <td>{settings.establishedYear}</td>
+              <td><strong>{settings.establishedYear}</strong></td>
             </tr>
           </tbody>
         </table>

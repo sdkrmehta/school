@@ -44,6 +44,12 @@ const schoolSchema = {
   logo: `${siteOrigin}/images/branding/logo.png`,
   description,
   foundingDate: String(settings.establishedYear),
+  identifier: {
+    '@type': 'PropertyValue',
+    name: 'U-DISE Code',
+    value: settings.udiseCode,
+  },
+  telephone: [settings.primaryPhone, settings.secondaryPhone],
   address: {
     '@type': 'PostalAddress',
     streetAddress: settings.addressLine1,

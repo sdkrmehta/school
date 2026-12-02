@@ -2,8 +2,8 @@
  * S.B. PUBLIC SCHOOL — Principal Profile & Message Content
  *
  * HOW TO UPDATE:
- * 1. Replace `public/images/placeholders/principal/principal-photo-placeholder.webp`
- *    with the actual Principal portrait photo (or update `photo` path below).
+ * 1. Update `Gallery/School/principal.png` and run `node scripts/process_principal_image.mjs`
+ *    to regenerate `public/images/school/principal.webp` (or update `photo` path below).
  * 2. Fill in `name`, `qualification`, `homepageExcerpt`, and `messageParagraphs`.
  * 3. Leave fields blank (`""` or `[]`) until official details are ready; UI components
  *    will display clear editable placeholder labels rather than fabricated details.
@@ -22,14 +22,14 @@ export interface PrincipalProfile {
 }
 
 export const PRINCIPAL_DATA: PrincipalProfile = {
-  // Replace empty strings below with actual Principal details when available:
-  name: '',
+  // Official Principal profile details:
+  name: 'Niraj Kumar Singh',
   designation: 'Principal',
   heading: 'Message from the Principal',
   schoolName: 'S.B. Public School, Sindri, Arki, Khunti',
   qualification: '',
-  photo: '/images/placeholders/principal/principal-photo-placeholder.webp',
-  photoAlt: "Principal's photograph placeholder — S.B. Public School",
+  photo: '/images/school/principal.webp',
+  photoAlt: 'Niraj Kumar Singh, Principal — S.B. Public School',
   homepageExcerpt: '',
   messageParagraphs: [],
 };

@@ -245,7 +245,7 @@ model SchoolSettings {
   schoolName        String   @default("S.B. PUBLIC SCHOOL")
   hindiName         String   @default("एस.बी. पब्लिक स्कूल")
   tagLine           String   @default("Shaping Futures, Building Character")
-  establishedYear   Int      @default(2014)
+  establishedYear   Int      @default(2016)
   affiliationStatus String   @default("CBSE Curriculum (Nursery to Class VIII)")
   boardName         String   @default("CBSE")
   addressLine1      String   @default("Sindri, Arki")
@@ -253,9 +253,9 @@ model SchoolSettings {
   city              String   @default("Khunti")
   district          String   @default("Khunti")
   state             String   @default("Jharkhand")
-  pincode           String   @default("835210")
-  primaryPhone      String   @default("+91 62000 00000")
-  secondaryPhone    String   @default("+91 62000 00001")
+  pincode           String   @default("835225")
+  primaryPhone      String   @default("+91 6204458202")
+  secondaryPhone    String   @default("+91 7631085898")
   email             String   @default("info@sbpublicschool.in")
   principalEmail    String   @default("principal@sbpublicschool.in")
   admissionsEmail   String   @default("admissions@sbpublicschool.in")
@@ -265,7 +265,7 @@ model SchoolSettings {
   mapEmbedUrl       String?
   facebookUrl       String?
   youtubeUrl        String?
-  whatsappNumber    String   @default("+916200000000")
+  whatsappNumber    String   @default("+916204458202")
   instagramUrl      String?
   updatedAt         DateTime @updatedAt
 }
