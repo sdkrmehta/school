@@ -27,6 +27,15 @@ export function getPrismaClient(): PrismaClient {
     return client;
   }
 
+  const isWorkersRuntime =
+    typeof (globalThis as { WebSocketPair?: unknown }).WebSocketPair !== 'undefined' ||
+    (typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers');
+  if (isWorkersRuntime) {
+    throw new Error(
+      'Cloudflare D1 binding "DB" is not configured. Attach a D1 database binding named "DB" in wrangler.toml.'
+    );
+  }
+
   const dbUrl = getEnvVar('DATABASE_URL')?.trim();
   if (!dbUrl) {
     throw new Error(

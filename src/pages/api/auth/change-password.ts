@@ -50,23 +50,21 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
     const nextHash = await hashPassword(newPassword);
 
-    const updatedUser = await prisma.$transaction(async (tx) => {
-      const updated = await tx.adminUser.update({
+    // Use Prisma's batch transaction API because Cloudflare D1 does not support interactive transactions.
+    const [updatedUser] = await prisma.$transaction([
+      prisma.adminUser.update({
         where: { id: userRecord.id },
         data: {
           passwordHash: nextHash,
           tokenVersion: { increment: 1 },
         },
         select: { id: true, email: true, tokenVersion: true },
-      });
-
-      await tx.adminSession.updateMany({
+      }),
+      prisma.adminSession.updateMany({
         where: { adminUserId: userRecord.id, revokedAt: null },
         data: { revokedAt: new Date() },
-      });
-
-      return updated;
-    });
+      }),
+    ]);
 
     const newSessionToken = createSessionToken(
       updatedUser.id,

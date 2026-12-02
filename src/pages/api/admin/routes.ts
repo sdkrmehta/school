@@ -74,24 +74,23 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     };
 
     if (id) {
-      const updated = await prisma.$transaction(async (tx) => {
-        return tx.busRoute.update({
-          where: { id },
-          data: {
-            ...baseData,
-            ...(normalizedStops !== undefined
-              ? {
-                  stops: {
-                    deleteMany: {},
-                    create: normalizedStops,
-                  },
-                }
-              : {}),
-          },
-          include: {
-            stops: { orderBy: { stopOrder: 'asc' } },
-          },
-        });
+      // Avoid interactive $transaction(async (tx) => ...) because Cloudflare D1 rejects it.
+      const updated = await prisma.busRoute.update({
+        where: { id },
+        data: {
+          ...baseData,
+          ...(normalizedStops !== undefined
+            ? {
+                stops: {
+                  deleteMany: {},
+                  create: normalizedStops,
+                },
+              }
+            : {}),
+        },
+        include: {
+          stops: { orderBy: { stopOrder: 'asc' } },
+        },
       });
 
       await logAuditEvent({
@@ -106,18 +105,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       return jsonResponse({ success: true, route: updated }, 200);
     }
 
-    const created = await prisma.$transaction(async (tx) => {
-      return tx.busRoute.create({
-        data: {
-          ...baseData,
-          ...(normalizedStops && normalizedStops.length > 0
-            ? { stops: { create: normalizedStops } }
-            : {}),
-        },
-        include: {
-          stops: { orderBy: { stopOrder: 'asc' } },
-        },
-      });
+    const created = await prisma.busRoute.create({
+      data: {
+        ...baseData,
+        ...(normalizedStops && normalizedStops.length > 0
+          ? { stops: { create: normalizedStops } }
+          : {}),
+      },
+      include: {
+        stops: { orderBy: { stopOrder: 'asc' } },
+      },
     });
 
     await logAuditEvent({

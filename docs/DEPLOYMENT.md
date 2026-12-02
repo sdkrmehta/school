@@ -21,7 +21,7 @@ When creating the project via **Workers & Pages -> Continue to Pages -> Connect 
 ```bash
 npx wrangler d1 create sb-public-school-db
 ```
-1. In **Cloudflare Dashboard -> Pages -> Settings -> Functions -> D1 database bindings**, add a binding named **`DB`** pointing to `sb-public-school-db` (for both Production and Preview if needed). *(Optionally uncomment the `[[d1_databases]]` block in `wrangler.toml` with your real `database_id`.)*
+1. Because [wrangler.toml](../wrangler.toml) is present in the repository, Cloudflare Pages treats `wrangler.toml` as the source of truth for bindings (locking bindings in the Dashboard UI). Uncomment the `[[d1_databases]]` block in `wrangler.toml` and fill in your real `database_id` from the command above (or remove `wrangler.toml` if you prefer managing bindings and compatibility flags strictly in the Dashboard).
 2. Apply schema DDL and seed the initial `SUPER_ADMIN` + `SchoolSettings` row:
 ```bash
 npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_init.sql
@@ -30,13 +30,14 @@ npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_seed.sql
 ```
 > Delete `prisma/d1_seed.sql` after seeding if desired (it is gitignored).
 
-### Step 3: Set Cloudflare Pages Environment Variables
-In **Pages -> Settings -> Environment variables** (Production & Preview), configure:
-- `NODE_ENV` = `production`
-- `SESSION_SECRET` = 64-char random hex secret (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-- `PUBLIC_SITE_URL` = `https://sbpssindri.com`
-- `RESEND_API_KEY`, `NOTIFICATION_EMAIL`, `SENDER_EMAIL` *(optional for enquiry emails)*
-- `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY` *(optional for Turnstile CAPTCHA)*
+### Step 3: Set Cloudflare Pages Environment Variables & Secrets
+- **Build-time & public variables** (`PUBLIC_SITE_URL`, `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`) should be set in **Pages -> Settings -> Build -> Variables and secrets** (so Astro/Vite inlines them during `npm run build`), and plaintext runtime vars can also be declared under `[vars]` in `wrangler.toml`.
+- **Runtime secrets** (encrypted): configure via `npx wrangler pages secret put <NAME> --project-name=sb-public-school` or **Pages -> Settings -> Variables and secrets**:
+  - `SESSION_SECRET` = 64-char random hex secret (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) — **required** for `/admin/login`
+  - `NODE_ENV` = `production`
+  - `PUBLIC_SITE_URL` = `https://sbpssindri.com`
+  - `RESEND_API_KEY`, `NOTIFICATION_EMAIL`, `SENDER_EMAIL` *(optional for enquiry emails)*
+  - `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY` *(optional for Turnstile CAPTCHA)*
 
 Then trigger a deployment (or **Retry deployment**) and verify `https://sbpssindri.com/api/health` returns `{"status":"ok","database":"connected",...}`.
 

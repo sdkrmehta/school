@@ -137,8 +137,9 @@ export const PATCH: APIRoute = async ({ request, cookies }) => {
     const shouldRevokeSessions =
       (isActive === false && target.isActive) || (role !== undefined && role !== target.role);
 
-    const updated = await prisma.$transaction(async (tx) => {
-      const user = await tx.adminUser.update({
+    // Use Prisma's batch transaction API because Cloudflare D1 does not support interactive transactions.
+    const [updated] = await prisma.$transaction([
+      prisma.adminUser.update({
         where: { id },
         data: {
           ...(role !== undefined ? { role } : {}),
@@ -147,17 +148,16 @@ export const PATCH: APIRoute = async ({ request, cookies }) => {
           ...(shouldRevokeSessions ? { tokenVersion: { increment: 1 } } : {}),
         },
         select: SAFE_USER_SELECT,
-      });
-
-      if (shouldRevokeSessions) {
-        await tx.adminSession.updateMany({
-          where: { adminUserId: id, revokedAt: null },
-          data: { revokedAt: new Date() },
-        });
-      }
-
-      return user;
-    });
+      }),
+      ...(shouldRevokeSessions
+        ? [
+            prisma.adminSession.updateMany({
+              where: { adminUserId: id, revokedAt: null },
+              data: { revokedAt: new Date() },
+            }),
+          ]
+        : []),
+    ]);
 
     await logAuditEvent({
       adminUserId: admin.id,

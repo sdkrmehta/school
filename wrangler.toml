@@ -4,8 +4,9 @@ compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "./dist"
 
 # After creating your D1 database in Cloudflare (`npx wrangler d1 create sb-public-school-db`),
-# either bind it as "DB" in Cloudflare Pages -> Settings -> Functions -> D1 database bindings,
-# or uncomment the section below with your real database_id:
+# uncomment the section below with your real database_id.
+# Note: When wrangler.toml is present, Cloudflare Pages manages bindings from this file
+# rather than the Dashboard Functions UI.
 # [[d1_databases]]
 # binding = "DB"
 # database_name = "sb-public-school-db"
