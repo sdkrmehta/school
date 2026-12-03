@@ -21,8 +21,8 @@ async function main() {
       hindiName: 'एस.बी. पब्लिक स्कूल',
       tagLine: 'Shaping Futures, Building Character',
       establishedYear: 2016,
-      affiliationStatus: 'Following CBSE Guidelines (Nursery to Class VIII)',
-      boardName: 'CBSE',
+      affiliationStatus: 'Structured School Curriculum (Nursery to Class VIII)',
+      boardName: '',
       addressLine1: 'Sindri, Arki',
       addressLine2: 'Khunti District',
       city: 'Khunti',
@@ -246,7 +246,7 @@ async function main() {
         {
           title: 'Annual Academic Assessment (Final Examinations)',
           slug: 'annual-examination-2025',
-          description: 'Comprehensive annual examinations for Classes Nursery through Class VIII as per CBSE guidelines.',
+          description: 'Comprehensive annual examinations for Classes Nursery through Class VIII.',
           category: 'ACADEMIC',
           startDate: new Date('2025-03-05T08:30:00Z'),
           endDate: new Date('2025-03-20T12:30:00Z'),
@@ -259,19 +259,11 @@ async function main() {
     console.log('✓ Events Calendar seeded.');
   }
 
-  // ── 7. Mandatory Public Disclosure Documents ────────────────
+  // ── 7. Compliance & Administrative Documents ────────────────
   const docCount = await prisma.publicDocument.count();
   if (docCount === 0) {
     await prisma.publicDocument.createMany({
       data: [
-        {
-          title: 'CBSE Affiliation Status & Self-Certification Compliance',
-          category: 'AFFILIATION',
-          documentNumber: 'TODO_VERIFY',
-          issuingAuthority: 'Central Board of Secondary Education',
-          isVerified: false,
-          isPublished: false,
-        },
         {
           title: 'Society / Trust Registration Certificate',
           category: 'SOCIETY',

@@ -1,7 +1,7 @@
 # Security Architecture & Safeguarding Manual
 ## S.B. PUBLIC SCHOOL
 
-**Compliance Alignment Targets:** OWASP Top 10, Digital Personal Data Protection (DPDP) Principles, CBSE Portal Safeguarding Norms
+**Compliance Alignment Targets:** OWASP Top 10, Digital Personal Data Protection (DPDP) Principles, Child Safeguarding Best Practices
 
 ---
 

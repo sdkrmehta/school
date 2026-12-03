@@ -131,7 +131,7 @@ export default function AdminDashboardApp({ admin, initialStats }: Props) {
   const [docForm, setDocForm] = useState({
     id: '',
     title: '',
-    category: 'AFFILIATION',
+    category: 'ACADEMIC',
     fileUrl: '',
     documentNumber: '',
     issuingAuthority: '',
@@ -523,7 +523,7 @@ export default function AdminDashboardApp({ admin, initialStats }: Props) {
     setDocForm({
       id: '',
       title: '',
-      category: 'AFFILIATION',
+      category: 'ACADEMIC',
       fileUrl: '',
       documentNumber: '',
       issuingAuthority: '',
@@ -1777,7 +1777,7 @@ export default function AdminDashboardApp({ admin, initialStats }: Props) {
                   ['schoolName', 'School Name'],
                   ['hindiName', 'Hindi Name'],
                   ['tagLine', 'Tagline'],
-                  ['affiliationStatus', 'Affiliation / Curriculum Status'],
+                  ['affiliationStatus', 'Curriculum Status'],
                   ['addressLine1', 'Address Line 1'],
                   ['addressLine2', 'Address Line 2'],
                   ['city', 'City'],

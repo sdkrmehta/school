@@ -31,7 +31,7 @@ const IMAGES = [
   { dir: 'academics', file: 'primary-placeholder.webp', title: 'Primary School Wing (Classes I to V)', category: 'academics', sub: 'Primary classroom learning in languages, math, and EVS' },
   { dir: 'academics', file: 'middle-school-placeholder.webp', title: 'Middle School Wing (Classes VI to VIII)', category: 'academics', sub: 'Middle school classes with science and IT focus' },
   { dir: 'academics', file: 'classroom-learning-placeholder.webp', title: 'Interactive Learning Environment', category: 'academics', sub: 'Child-friendly desks and interactive display boards' },
-  { dir: 'academics', file: 'classroom-teaching-placeholder.webp', title: 'Dedicated Faculty Teaching', category: 'academics', sub: 'Teachers delivering CBSE-aligned lessons at whiteboard' },
+  { dir: 'academics', file: 'classroom-teaching-placeholder.webp', title: 'Dedicated Faculty Teaching', category: 'academics', sub: 'Teachers delivering interactive lessons at whiteboard' },
   { dir: 'academics', file: 'library-placeholder.webp', title: 'School Library and Reading Zone', category: 'academics', sub: 'Reference books, encyclopedias, and reading tables' },
   { dir: 'academics', file: 'science-lab-placeholder.webp', title: 'Junior Science Laboratory', category: 'academics', sub: 'Practical demonstrations and experimental apparatus' },
   { dir: 'academics', file: 'computer-lab-placeholder.webp', title: 'Computer Literacy Center', category: 'academics', sub: 'Desktop computer workstations and digital skills lab' },

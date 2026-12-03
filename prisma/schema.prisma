@@ -184,11 +184,11 @@ model GalleryImage {
   @@index([isPublished])
 }
 
-// ── 9. Mandatory Public Disclosure Documents ───────────────
+// ── 9. Compliance & Administrative Documents ────────────────
 model PublicDocument {
   id               String    @id @default(uuid())
   title            String
-  category         String    // AFFILIATION, SOCIETY, NOC, BUILDING_SAFETY, FIRE_SAFETY, DEO_CERTIFICATE, WATER_HEALTH, FEE_STRUCTURE, CALENDAR, STAFF_LIST, ENROLMENT, ACADEMIC_RESULTS
+  category         String    // RECOGNITION, SOCIETY, NOC, BUILDING_SAFETY, FIRE_SAFETY, DEO_CERTIFICATE, WATER_HEALTH, FEE_STRUCTURE, CALENDAR, STAFF_LIST, ENROLMENT, ACADEMIC_RESULTS
   fileUrl          String?
   documentNumber   String?
   issuingAuthority String?
@@ -248,8 +248,8 @@ model SchoolSettings {
   hindiName         String   @default("एस.बी. पब्लिक स्कूल")
   tagLine           String   @default("Shaping Futures, Building Character")
   establishedYear   Int      @default(2016)
-  affiliationStatus String   @default("CBSE Curriculum (Nursery to Class VIII)")
-  boardName         String   @default("CBSE")
+  affiliationStatus String   @default("Structured School Curriculum (Nursery to Class VIII)")
+  boardName         String   @default("")
   addressLine1      String   @default("Sindri, Arki")
   addressLine2      String   @default("Khunti District")
   city              String   @default("Khunti")

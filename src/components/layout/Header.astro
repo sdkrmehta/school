@@ -41,10 +41,10 @@ const isActive = (href: string) => {
       </a>
 
       <div class="brand-actions">
-        <div class="affiliation-badge">
-          <span class="badge-label">Curriculum</span>
-          <span class="badge-val">CBSE Aligned</span>
-          <span class="badge-sub">Nursery to Class VIII</span>
+        <div class="academic-badge">
+          <span class="badge-label">Academics</span>
+          <span class="badge-val">{settings.activeGrades}</span>
+          <span class="badge-sub">Day &amp; Hostel Care</span>
         </div>
         <a href="/admissions" class="btn btn-crimson btn-header-cta">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -260,7 +260,7 @@ const isActive = (href: string) => {
     gap: 1.25rem;
   }
 
-  .affiliation-badge {
+  .academic-badge {
     text-align: right;
     border-right: 1px solid var(--color-border);
     padding-right: 1.25rem;
@@ -653,7 +653,7 @@ const isActive = (href: string) => {
 
   /* ── Responsive Rules ────────────────────────────────────── */
   @media (max-width: 1120px) {
-    .affiliation-badge {
+    .academic-badge {
       display: none;
     }
   }

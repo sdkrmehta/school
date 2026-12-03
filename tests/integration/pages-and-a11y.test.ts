@@ -189,6 +189,11 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
       expect(html).not.toMatch(/\bhref=(["'])#\1/i);
       expect(html).not.toMatch(/\bhref=(["'])\s*javascript:/i);
 
+      // School is not CBSE-affiliated: zero CBSE or CBSE portal links rendered publicly
+      expect(html, `Unexpected CBSE reference on ${route}`).not.toMatch(
+        /\bcbse\b|cbse\.gov\.in|cbseacademic\.nic\.in/i
+      );
+
       // Every external target="_blank" anchor enforces noopener noreferrer
       const blankAnchors = html.match(/<a\b[^>]*target=(["'])_blank\1[^>]*>/gi) || [];
       for (const anchor of blankAnchors) {

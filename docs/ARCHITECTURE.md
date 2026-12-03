@@ -8,7 +8,7 @@
 **Principal:** Niraj Kumar Singh  
 **Phone:** +91 6204458202, +91 7631085898  
 **Grades:** Nursery to Class VIII  
-**Curriculum Alignment:** Central Board of Secondary Education (CBSE)  
+**Curriculum Framework:** Structured Foundational & Middle School Curriculum  
 **Facilities:** Day-Scholar Schooling, Residential Hostel Boarding, Fleet Bus Transportation  
 
 ---

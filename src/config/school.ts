@@ -20,8 +20,8 @@ export const SCHOOL_CONFIG = {
   yearsOfExcellence: new Date().getFullYear() - 2016,
   udiseCode: "20230509904",
   gradeSpan: "Nursery to Class VIII",
-  curriculum: "CBSE Curriculum",
-  affiliationStatus: "Following Central Board of Secondary Education (CBSE) Guidelines",
+  curriculum: "Foundational & Middle School Curriculum",
+  affiliationStatus: "Structured School Curriculum (Nursery to Class VIII)",
   schoolType: "Co-Educational Day & Residential Middle School (Nursery to Class VIII)",
 
   // ── 2. Official Campus Location ─────────────────────────────
@@ -98,7 +98,7 @@ export const SCHOOL_CONFIG = {
       label: "Academics",
       href: "/academics",
       children: [
-        { label: "Academic Programmes", href: "/academics", description: "CBSE aligned curriculum from Nursery to Class VIII" },
+        { label: "Academic Programmes", href: "/academics", description: "Structured curriculum from Nursery to Class VIII" },
         { label: "Results & Achievements", href: "/academics/results-achievements", description: "Academic assessment framework and milestones" },
         { label: "Class Toppers", href: "/academics/class-toppers", description: "Academic achievers from Pre-Nursery to Class 6" },
       ]

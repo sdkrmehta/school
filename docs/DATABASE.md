@@ -188,7 +188,7 @@ erDiagram
 3. **`FacilityEnquiry`**: Stores dedicated inquiries for Hostel Boarding (`facilityType: HOSTEL`) and Bus Transportation (`facilityType: TRANSPORT`).
 4. **`ContactMessage`**: Public inquiries submitted through the contact page.
 5. **`BusRoute` & `BusStop`**: Relational tables modeling school transportation. Cascading deletes ensure stops are pruned if a route is deleted.
-6. **`PublicDocument`**: Statutory CBSE Appendix-IX disclosure records. Includes verification flags and document categories.
+6. **`PublicDocument`**: Institutional compliance and administrative document records. Includes verification flags and document categories.
 7. **`NewsPost` & `Notice`**: School chronicles and official administrative circulars with publication controls.
 8. **`GalleryImage`**: Curated photography metadata mapped to categories (`CAMPUS`, `ACADEMICS`, `HOSTEL`, `TRANSPORT`, `SPORTS`, `ACTIVITIES`).
 9. **`SchoolSettings`**: Singleton record holding institutional facts.
