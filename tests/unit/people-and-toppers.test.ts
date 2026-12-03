@@ -68,6 +68,8 @@ describe('Navigation, Principal, Faculty & Class Toppers Integrity', () => {
     expect(SCHOOL_CONFIG.contact.phoneSecondary).toBe('+91 7631085898');
     expect(SCHOOL_CONFIG.curriculum).not.toMatch(/cbse/i);
     expect(SCHOOL_CONFIG.affiliationStatus).not.toMatch(/cbse/i);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, SCHOOL_CONFIG.images.logo))).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC_DIR, SCHOOL_CONFIG.images.favicon))).toBe(true);
   });
 
   it('defines exactly 12 numbered faculty placeholders (Faculty 01..12) with 3-4 featured', () => {

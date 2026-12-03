@@ -8,8 +8,8 @@ This document records all image assets, representative placeholder graphics, sou
 
 | Asset Name | Relative File Path | Type | Source / Attribution | License |
 | :--- | :--- | :--- | :--- | :--- |
-| **School Logo** | `/public/images/branding/logo.png` | PNG (`2400 × 1792`, `4.7 MB`) | Official S.B. Public School Logo (Provided by School) | Proprietary Institutional Asset |
-| **Favicon** | `/public/favicon.png` | PNG (`2400 × 1792`, `4.7 MB`) | Derived from official school logo | Proprietary Institutional Asset |
+| **School Logo** | `/public/images/branding/logo.png` | PNG (`256 × 256`, generated from `/public/logo.png`) | Official S.B. Public School Logo (Provided by School) | Proprietary Institutional Asset |
+| **Favicon** | `/public/favicon.png` | PNG (`180 × 180`, generated from `/public/logo.png`) | Derived from official school logo | Proprietary Institutional Asset |
 | **School Building** | `/public/images/school/school-building.webp` | WebP (`1600 × 988`) | Official Campus Building Photograph (`Gallery/School/school_pic.png`) | Proprietary Institutional Asset |
 | **Principal Portrait** | `/public/images/school/principal.webp` | WebP (`1200 × 731`) | Official Principal Photograph (`Gallery/School/principal.png`) | Proprietary Institutional Asset |
 

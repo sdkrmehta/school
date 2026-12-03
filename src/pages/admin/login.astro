@@ -19,10 +19,10 @@ if (existingAdmin) {
       <div class="login-card">
         <div class="login-header">
           <img
-            src="/images/branding/logo.png"
+            src={SCHOOL_CONFIG.images.logo}
             alt={`${SCHOOL_CONFIG.name} Crest`}
-            width="64"
-            height="48"
+            width="72"
+            height="72"
             class="login-logo"
           />
           <span class="login-badge">Authorized Staff Only</span>
@@ -111,6 +111,8 @@ if (existingAdmin) {
   }
 
   .login-logo {
+    width: 72px;
+    height: 72px;
     margin: 0 auto 0.75rem;
     object-fit: contain;
   }

@@ -92,4 +92,4 @@ To replace any placeholder image:
 2. **Lighting:** Shoot outdoors in morning light (8:00 AM – 10:30 AM) or late afternoon (3:00 PM – 4:30 PM) for natural colors.
 3. **Image Compression:** Save real photos as WebP at quality `80–85%` (`50 KB – 150 KB` per photo) for fast loading on rural mobile networks.
 4. **Dimensions:** Maintain a `3:2` landscape aspect ratio (`1200 × 800 px` minimum).
-5. **School Logo Optimization Note:** Also resize `public/images/branding/logo.png` and `public/favicon.png` (currently `2400 × 1792`, `4.7 MB`) down to web-appropriate sizes (`~256px` for header/footer and `32px`/`180px` for favicons).
+5. **School Logo Optimization Note:** Run `node scripts/process_logo_assets.mjs` whenever updating `public/logo.png` to regenerate optimized `public/images/branding/logo.png` (`256 × 256`) and `public/favicon.png` (`180 × 180`).

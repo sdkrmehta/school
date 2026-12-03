@@ -41,7 +41,7 @@ const schoolSchema = {
   name: settings.schoolName,
   alternateName: settings.hindiName,
   url: siteOrigin,
-  logo: `${siteOrigin}/images/branding/logo.png`,
+  logo: `${siteOrigin}${SCHOOL_CONFIG.images.logo}`,
   description,
   foundingDate: String(settings.establishedYear),
   identifier: {
