@@ -147,19 +147,13 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
   const PUBLIC_PAGES = [
     '/',
     '/about',
-    '/about/principal-message',
-    '/about/our-faculty',
     '/academics',
-    '/academics/class-toppers',
     '/academics/results-achievements',
     '/facilities',
     '/admissions',
     '/gallery',
-    '/news',
     '/contact',
     '/privacy-policy',
-    '/safeguarding',
-    '/accessibility',
   ];
 
   it('serves every public page with valid landmarks, SEO tags, safe links, and accessible controls', async () => {
@@ -319,6 +313,46 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
 
     const disclosureRemoved = await renderGet('/mandatory-disclosure');
     expect(disclosureRemoved.status).toBe(404);
+
+    const facultyRemoved = await renderGet('/about/our-faculty');
+    expect(facultyRemoved.status).toBe(404);
+
+    const toppersRemoved = await renderGet('/academics/class-toppers');
+    expect(toppersRemoved.status).toBe(404);
+
+    const principalPageRemoved = await renderGet('/about/principal-message');
+    expect(principalPageRemoved.status).toBe(404);
+
+    const newsRemoved = await renderGet('/news');
+    expect(newsRemoved.status).toBe(404);
+
+    const newsDetailRemoved = await renderGet('/news/sample-notice');
+    expect(newsDetailRemoved.status).toBe(404);
+
+    const safeguardingRemoved = await renderGet('/safeguarding');
+    expect(safeguardingRemoved.status).toBe(404);
+
+    const accessibilityRemoved = await renderGet('/accessibility');
+    expect(accessibilityRemoved.status).toBe(404);
+
+    expect(home.body).toContain('At S.B. Public School, we believe every child has unique potential.');
+    expect(home.body).toContain(
+      'We are committed to helping our students become knowledgeable, responsible, and compassionate individuals who are prepared to face future challenges and contribute positively to society.'
+    );
+    expect(home.body).toContain(
+      'With the support of our dedicated teachers and parents, we look forward to building a bright future for every child.'
+    );
+    expect(home.body).not.toContain('Our Academic Achievers');
+    expect(home.body).not.toContain('Meet Our Faculty');
+    expect(home.body).not.toContain('/about/our-faculty');
+    expect(home.body).not.toContain('/academics/class-toppers');
+    expect(home.body).not.toContain('/about/principal-message');
+    expect(home.body).not.toContain('/news');
+    expect(home.body).not.toContain('News &amp; Circulars');
+    expect(home.body).not.toContain('/safeguarding');
+    expect(home.body).not.toContain('Child Safeguarding Policy');
+    expect(home.body).not.toContain('/accessibility');
+    expect(home.body).not.toContain('Accessibility Statement');
 
     const about = await renderGet('/about');
     expect(about.status).toBe(200);

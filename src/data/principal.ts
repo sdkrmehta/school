@@ -30,8 +30,13 @@ export const PRINCIPAL_DATA: PrincipalProfile = {
   qualification: '',
   photo: '/images/school/principal.webp',
   photoAlt: 'Niraj Kumar Singh, Principal — S.B. Public School',
-  homepageExcerpt: '',
-  messageParagraphs: [],
+  homepageExcerpt:
+    'At S.B. Public School, we believe every child has unique potential. Our mission is to provide quality education in a nurturing and disciplined environment that encourages academic excellence, creativity, confidence, and strong moral values.',
+  messageParagraphs: [
+    'At S.B. Public School, we believe every child has unique potential. Our mission is to provide quality education in a nurturing and disciplined environment that encourages academic excellence, creativity, confidence, and strong moral values.',
+    'We are committed to helping our students become knowledgeable, responsible, and compassionate individuals who are prepared to face future challenges and contribute positively to society.',
+    'With the support of our dedicated teachers and parents, we look forward to building a bright future for every child.',
+  ],
 };
 
 export const PRINCIPAL_PLACEHOLDER_LABELS = {

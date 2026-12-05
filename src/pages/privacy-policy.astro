@@ -28,27 +28,38 @@ const siteOrigin = (Astro.site ? Astro.site.toString() : Astro.url.origin).repla
 
       <h2>1. Information Collected Through Online Forms</h2>
       <p>
-        When a parent or guardian submits an online admission, contact, hostel, or bus route enquiry, we collect only the details submitted through the form:
+        When a parent, legal guardian, or visitor submits an online admission, contact, hostel, or bus route enquiry, we collect only the details necessary to process that request:
       </p>
       <ul>
         <li>Parent or guardian name, relationship, phone number, email address, and village or town locality.</li>
         <li>Prospective student name, target grade ({settings.activeGrades}), optional date of birth, optional gender, and optional previous school.</li>
         <li>Boarding or pickup point preferences shared for hostel or transport planning.</li>
+        <li>Consent audit metadata: notice version (<code>2026-12-v1</code>), consent acceptance timestamp, guardian confirmation status, and pseudonymous request metadata.</li>
       </ul>
 
-      <h2>2. Purpose &amp; Children&rsquo;s Data Safeguarding</h2>
+      <h2>2. Purpose Limitation &amp; Children&rsquo;s Data Safeguarding (DPDP Principles)</h2>
       <p>
-        Online forms are intended strictly for submission by parents or legal guardians. Collected records are used solely for admissions counseling, hostel seat verification, transport routing, and responding to parent enquiries. Mandatory identity numbers (such as Aadhaar) are not collected through public website forms.
+        Consistent with India&rsquo;s Digital Personal Data Protection requirements, children&rsquo;s personal data must only be submitted with explicit, non-preselected verifiable confirmation by a parent or lawful guardian. Collected records are processed strictly for admissions evaluation, hostel seat verification, school transport routing, and responding to parent enquiries. Mandatory government identity numbers (such as Aadhaar) are never collected through public website forms, and personal data is never used for behavioral profiling, advertising, or commercial sharing.
       </p>
 
-      <h2>3. Storage, Security &amp; Retention</h2>
+      <h2>3. Service Processors &amp; Security Controls</h2>
       <p>
-        We do not sell, rent, or share parent or student contact details with commercial third parties. Administrative portal access is restricted to authorized school personnel via authenticated sessions, and enquiry records are reviewed periodically so enquiries that do not result in enrollment are not retained indefinitely.
+        All website enquiry submissions are protected by HTTPS/TLS in transit and authenticated encryption at rest for student/parent contact fields and notes. We rely only on essential security and notification processors:
+      </p>
+      <ul>
+        <li><strong>Cloudflare Turnstile:</strong> Validates anti-bot challenge tokens before form acceptance to prevent automated spam.</li>
+        <li><strong>Transactional Email Dispatch (where configured):</strong> Delivers new enquiry alerts directly to authorized school admissions/office mailboxes.</li>
+        <li><strong>Role-Based Portal Protection:</strong> Staff views mask full sensitive details by default; unmasked child/parent record access is restricted to authenticated Administrators protected by Multi-Factor Authentication and recorded in immutable audit logs.</li>
+      </ul>
+
+      <h2>4. Retention &amp; Scheduled Deletion</h2>
+      <p>
+        Enquiry data is never retained indefinitely. Unless transitioned into an enrolled student file with separate offline academic documentation, online enquiries and associated consent records automatically expire under default school retention windows (up to <strong>24 months</strong> for Admission Enquiries and <strong>12 months</strong> for Contact, Hostel, and Transport Enquiries), after which expired personal records are permanently erased.
       </p>
 
-      <h2>4. Access, Correction &amp; Erasure Requests</h2>
+      <h2>5. Parental Rights: Access, Correction, Withdrawal &amp; Erasure</h2>
       <p>
-        Consistent with applicable Indian data-protection principles, parents or legal guardians may request access to, correction of, or deletion of submitted enquiry information (subject to identity verification and statutory school recordkeeping obligations) by contacting the school administration office below:
+        Parents, lawful guardians, and enquiry senders may request access to submitted records, correction of inaccurate details, withdrawal of processing consent, or immediate permanent erasure of personal data by contacting the School Administration Desk below (subject to identity verification and statutory educational recordkeeping duties):
       </p>
       <div class="card p-3 bg-light mt-3">
         <strong>Data Protection &amp; Administration Desk</strong><br />

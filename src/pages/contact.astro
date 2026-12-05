@@ -1,9 +1,22 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSchoolSettings } from '../services/settingsService';
-import ContactForm from '../components/forms/ContactForm';
+import { getEnvVar, isProductionRuntime } from '../lib/runtimeEnv';
+import UnifiedEnquiryForm, { type EnquirySection } from '../components/forms/UnifiedEnquiryForm';
 
 const settings = await getSchoolSettings();
+const turnstileSiteKey = getEnvVar('PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY') || '';
+const turnstileDevBypass = !isProductionRuntime() && getEnvVar('TURNSTILE_DEV_BYPASS') === 'true';
+
+const requestedSection = Astro.url.searchParams.get('section')?.trim().toUpperCase();
+const defaultSections: EnquirySection[] =
+  requestedSection === 'HOSTEL'
+    ? ['HOSTEL']
+    : requestedSection === 'TRANSPORT'
+      ? ['TRANSPORT']
+      : requestedSection === 'ADMISSION'
+        ? ['ADMISSION']
+        : ['GENERAL'];
 
 const validMapEmbedUrl = (() => {
   if (!settings.mapEmbedUrl) return null;
@@ -112,12 +125,18 @@ const validMapEmbedUrl = (() => {
 
         <!-- Interactive Contact Form Column -->
         <div>
-          <div class="card p-4 shadow-md bg-white">
+          <div id="send-enquiry" class="card p-4 shadow-md bg-white">
             <h3 class="text-primary mb-2">Send an Enquiry Message</h3>
             <p class="text-secondary text-sm mb-4">
-              Submit your inquiry and our administrative staff will respond promptly.
+              Select the section(s) your enquiry relates to (General Office, Admissions, Hostel Boarding, or School Bus Routes) and submit your request below.
             </p>
-            <ContactForm client:load />
+            <UnifiedEnquiryForm
+              client:load
+              idPrefix="cnt"
+              defaultSections={defaultSections}
+              turnstileSiteKey={turnstileSiteKey}
+              turnstileDevBypass={turnstileDevBypass}
+            />
           </div>
         </div>
       </div>

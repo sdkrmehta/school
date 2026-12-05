@@ -1,157 +1,78 @@
 # Production Deployment & Hosting Guide
 ## S.B. PUBLIC SCHOOL
 
-This guide covers deploying the S.B. Public School web platform cleanly and securely to production.
+The platform supports dual deployment targets:
+1. **Cloudflare Workers + D1** (`wrangler.toml`, default `npm run build`).
+2. **Docker Compose + Node.js 24 LTS + PostgreSQL 16 + Redis 7** (`BUILD_TARGET=node`, `Dockerfile`, `docker-compose.yml`).
 
 ---
 
-## Option 1: Cloudflare Pages + D1 (Default Build Target)
+## Option 1: Cloudflare Workers + D1
 
-The default `npm run build` target uses `@astrojs/cloudflare` with [wrangler.toml](../wrangler.toml) (`nodejs_compat`) and Prisma's WASM edge client (`@prisma/adapter-d1`), emitting `dist/_worker.js/`, `dist/_routes.json`, and static assets directly into `dist/`.
-
-Public pages render with verified static/fallback school information even before D1 is attached. Attach a **Cloudflare D1** database and set environment secrets to enable live `/news`, `/facilities` route lookups, form persistence, and `/admin`.
-
-### Step 1: Cloudflare Pages Build Settings
-When creating the project via **Workers & Pages -> Continue to Pages -> Connect to Git**:
-- **Framework preset:** `Astro` (or `None`)
-- **Build command:** `npm run build`
-- **Build output directory:** `dist`
-
-### Step 2: Create & Initialize D1 Database
-```bash
-npx wrangler d1 create sb-public-school-db
-```
-1. Because [wrangler.toml](../wrangler.toml) is present in the repository, Cloudflare Pages treats `wrangler.toml` as the source of truth for bindings (locking bindings in the Dashboard UI). Uncomment the `[[d1_databases]]` block in `wrangler.toml` and fill in your real `database_id` from the command above (or remove `wrangler.toml` if you prefer managing bindings and compatibility flags strictly in the Dashboard).
-2. Apply schema DDL and seed the initial `SUPER_ADMIN` + `SchoolSettings` row:
-```bash
-npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_init.sql
-INITIAL_ADMIN_EMAIL="admin@sbpublicschool.in" INITIAL_ADMIN_PASSWORD="REPLACE_WITH_STRONG_PASSWORD" npm run db:seed:d1
-npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_seed.sql
-```
-> Delete `prisma/d1_seed.sql` after seeding if desired (it is gitignored).
-
-### Step 3: Set Cloudflare Pages Environment Variables & Secrets
-- **Build-time & public variables** (`PUBLIC_SITE_URL`, `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`) should be set in **Pages -> Settings -> Build -> Variables and secrets** (so Astro/Vite inlines them during `npm run build`), and plaintext runtime vars can also be declared under `[vars]` in `wrangler.toml`.
-- **Runtime secrets** (encrypted): configure via `npx wrangler pages secret put <NAME> --project-name=sb-public-school` or **Pages -> Settings -> Variables and secrets**:
-  - `SESSION_SECRET` = 64-char random hex secret (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) — **required** for `/admin/login`
-  - `NODE_ENV` = `production`
-  - `PUBLIC_SITE_URL` = `https://sbpssindri.com`
-  - `RESEND_API_KEY`, `NOTIFICATION_EMAIL`, `SENDER_EMAIL` *(optional for enquiry emails)*
-  - `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`, `CLOUDFLARE_TURNSTILE_SECRET_KEY` *(optional for Turnstile CAPTCHA)*
-
-Then trigger a deployment (or **Retry deployment**) and verify `https://sbpssindri.com/api/health` returns `{"status":"ok","database":"connected",...}`.
-
----
-
-## Option 2: Docker Compose (VPS / Dedicated Server)
-
-The repository also provides a hardened multi-stage [Dockerfile](../Dockerfile) (`BUILD_TARGET=node`, PostgreSQL Prisma client, non-root `astro` user, healthcheck) and [docker-compose.yml](../docker-compose.yml).
-
-### Step 1: Clone Repository & Configure Environment
-```bash
-git clone https://github.com/sdkrmehta/school.git
-cd school
-cp .env.example .env
-```
-
-Edit `.env` and populate strong secrets (`docker compose` fails fast if required variables are unset):
-```ini
-NODE_ENV=production
-PUBLIC_SITE_URL="https://sbpublicschool.in"
-TRUST_PROXY="true"
-ALLOW_INSECURE_LOCAL_HTTP="false"
-
-POSTGRES_USER="sb_school_admin"
-POSTGRES_PASSWORD="REPLACE_WITH_STRONG_RANDOM_DB_PASSWORD"
-POSTGRES_DB="sb_public_school"
-
-# 64+ hex characters: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-SESSION_SECRET="REPLACE_WITH_64_HEX_CHARACTERS"
-
-INITIAL_ADMIN_EMAIL="admin@sbpublicschool.in"
-INITIAL_ADMIN_PASSWORD="REPLACE_WITH_STRONG_12_PLUS_CHAR_PASSWORD"
-
-NOTIFICATION_EMAIL="admissions@sbpublicschool.in"
-SENDER_EMAIL="admissions@sbpublicschool.in"
-RESEND_API_KEY="re_..."
-
-PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY="0x..."
-CLOUDFLARE_TURNSTILE_SECRET_KEY="0x..."
-```
-
-### Step 2: Build and Launch Containers
-```bash
-docker compose up -d --build
-```
-> By default `docker-compose.yml` binds `127.0.0.1:4321:4321` for loopback reverse proxying via Nginx/Caddy, and keeps PostgreSQL (`5432`) strictly internal to `school-network`.
-
-### Step 3: Run Tracked PostgreSQL Migrations & Initial Seed
-```bash
-docker compose exec web npm run db:deploy
-docker compose exec web npm run db:seed
-docker compose exec web node -e "fetch('http://127.0.0.1:4321/api/health').then(r=>r.json()).then(console.log)"
-```
+1. **Provision or Upgrade D1 Schema:**
+   - Fresh database initialization:
+     ```bash
+     npm run build:d1-sql
+     npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_init.sql
+     ```
+   - Upgrading an existing D1 database safely while preserving records:
+     ```bash
+     npx wrangler d1 execute sb-public-school-db --remote --file=prisma/migrations_d1/0004_security_hardening.sql
+     ```
+2. **Seed Initial Super Admin (Never Commit `prisma/d1_seed.sql`):**
+   ```bash
+   INITIAL_ADMIN_EMAIL="admin@sbpublicschool.in" INITIAL_ADMIN_PASSWORD="StrongPassword#2026!" NODE_ENV=production node scripts/seed_d1.mjs
+   npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_seed.sql
+   rm prisma/d1_seed.sql
+   ```
+3. **Set Encrypted Cloudflare Secrets:**
+   ```bash
+   npx wrangler secret put SESSION_SECRET
+   npx wrangler secret put PII_ENCRYPTION_KEY
+   npx wrangler secret put CLOUDFLARE_TURNSTILE_SECRET_KEY
+   npx wrangler secret put PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
+   npx wrangler secret put RESEND_API_KEY
+   # Optional for Workers Redis REST rate limiting (otherwise D1 RateLimitBucket is used automatically):
+   npx wrangler secret put UPSTASH_REDIS_REST_URL
+   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
+   ```
+4. **Build & Deploy:**
+   ```bash
+   npm run build
+   npx wrangler deploy --env production
+   ```
 
 ---
 
-## Option 3: Nginx Reverse Proxy & SSL
+## Option 2: Hardened Docker Compose (Node 24 LTS + PostgreSQL 16 + Redis 7)
 
-Create `/etc/nginx/sites-available/sbpublicschool.in`:
-```nginx
-server {
-    listen 80;
-    server_name sbpublicschool.in www.sbpublicschool.in;
-    return 301 https://$host$request_uri;
-}
+`Dockerfile` runs Node 24 Alpine across `builder`, `migrator`, and minimal non-root `runner` (`astro:nodejs` UID 1001, read-only container filesystem, `no-new-privileges`, `cap_drop: ALL`).
 
-server {
-    listen 443 ssl http2;
-    server_name sbpublicschool.in www.sbpublicschool.in;
-
-    # Immutable cache for hashed build assets
-    location /_astro/ {
-        proxy_pass http://127.0.0.1:4321;
-        proxy_set_header Host $host;
-        add_header Cache-Control "public, max-age=31536000, immutable";
-    }
-
-    # Moderate cache for optimized school images
-    location /images/ {
-        proxy_pass http://127.0.0.1:4321;
-        proxy_set_header Host $host;
-        add_header Cache-Control "public, max-age=86400";
-    }
-
-    location / {
-        proxy_pass http://127.0.0.1:4321;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Host $host;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_read_timeout 60s;
-    }
-}
-```
-
-Enable Nginx config and issue TLS certificates with Certbot:
-```bash
-sudo ln -s /etc/nginx/sites-available/sbpublicschool.in /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d sbpublicschool.in -d www.sbpublicschool.in
-```
+1. **Create `.env` from `.env.example`** with strong unique secrets (`POSTGRES_PASSWORD`, `SESSION_SECRET`, `PII_ENCRYPTION_KEY`, `CLOUDFLARE_TURNSTILE_*`, `PUBLIC_SITE_URL=https://...`).
+2. **Start Database, Redis, Automatic Migration & App:**
+   ```bash
+   docker compose up -d --build
+   ```
+   `migrate` automatically waits for healthy PostgreSQL and applies `prisma migrate deploy --schema=prisma/schema.postgresql.prisma` before `web` starts (`scripts/start-prod.mjs` validates all security env invariants before opening traffic).
+3. **Bootstrap Initial Admin Account (One-Time):**
+   ```bash
+   docker compose --profile manual run --rm migrate node scripts/seed.mjs
+   ```
+   *(Or invoke `docker compose run --rm -e INITIAL_ADMIN_EMAIL=... -e INITIAL_ADMIN_PASSWORD=... migrate node scripts/seed.mjs`.)*
 
 ---
 
-## Option 4: Database Backups & Restore
+## Reverse Proxy, HTTPS & Retention Maintenance
 
-Create an encrypted compressed backup (recommended via daily cron):
-```bash
-BACKUP_ENCRYPTION_KEY="your-strong-passphrase" ./scripts/backup_db.sh
-```
+- Place Nginx or Caddy in front of `127.0.0.1:${WEB_PORT:-4321}` terminating TLS 1.2/1.3 and forwarding `X-Forwarded-For` and `X-Forwarded-Proto: https` with `TRUST_PROXY=true` and `TRUST_PROXY_HOPS=1`.
+- Schedule daily retention purge (`npm run db:purge` or `POST /api/admin/retention` from Super Admin dashboard) to enforce DPDP data retention limits.
 
-Restore from backup on staging/recovery:
+---
+
+## Encrypted Backups & Verification Restore
+
 ```bash
-BACKUP_ENCRYPTION_KEY="your-strong-passphrase" ./scripts/restore_db.sh backups/sb_school_YYYYMMDD_HHMMSS.sql.gz.enc
+export BACKUP_ENCRYPTION_KEY="YourStrongBackupPassphrase16PlusChars"
+./scripts/backup_db.sh
 ```
+`backup_db.sh` enforces `umask 077` and streams `pg_dump | gzip | openssl enc -aes-256-cbc -pbkdf2 -iter 600000` directly to `./backups/*.sql.gz.enc` without ever writing plaintext SQL dumps to disk. Restore using `./scripts/restore_db.sh backups/sb_school_<timestamp>.sql.gz.enc`.

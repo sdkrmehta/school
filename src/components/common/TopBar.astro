@@ -1,59 +1,34 @@
 ---
-import prisma from '../../db/prisma';
 import { getSchoolSettings } from '../../services/settingsService';
 
 const settings = await getSchoolSettings();
 
-let tickerItems: { text: string; href: string }[] = [];
-
-try {
-  const now = new Date();
-  const notices = await prisma.notice.findMany({
-    where: {
-      isPublished: true,
-      isImportant: true,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-    },
-    orderBy: [{ publishedAt: 'desc' }],
-    take: 6,
-  });
-
-  tickerItems = notices.map((n) => ({
-    text: `${n.title}${n.circularNumber ? ` (Ref: ${n.circularNumber})` : ''}`,
-    href: '/news',
-  }));
-} catch {
-  // Use verified default notices below when DB is unavailable
-}
-
-if (tickerItems.length === 0) {
-  tickerItems = [
-    {
-      text: `Admissions Open for Academic Session ${settings.academicSession} (${settings.activeGrades}) • Apply Online or Visit School Campus`,
-      href: '/admissions',
-    },
-    {
-      text: 'Latest School News, Circulars & Exam Announcements Updated Online',
-      href: '/news',
-    },
-    {
-      text: `Dedicated Faculty & Value-Based Learning in ${settings.addressLine1}, ${settings.district}`,
-      href: '/about',
-    },
-  ];
-}
+const tickerItems: { text: string; href: string }[] = [
+  {
+    text: `Admissions Open for Academic Session ${settings.academicSession} (${settings.activeGrades}) • Apply Online or Visit School Campus`,
+    href: '/admissions',
+  },
+  {
+    text: 'Residential Hostel Boarding & Safe School Bus Facilities Available',
+    href: '/facilities',
+  },
+  {
+    text: `Value-Based Learning in ${settings.addressLine1}, ${settings.district}`,
+    href: '/about',
+  },
+];
 ---
 
 <!-- Saffron Latest Announcements Marquee -->
 <div class="ticker-bar" role="region" aria-label="Latest Announcements">
   <div class="container ticker-inner">
-    <a href="/news" class="ticker-badge">
+    <span class="ticker-badge">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m3 11 18-5v12L3 14v-3z"/>
         <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
       </svg>
       <span>LATEST</span>
-    </a>
+    </span>
     <div class="ticker-viewport">
       <div class="ticker-track" id="announcementTickerTrack">
         {tickerItems.map((item, idx) => (
@@ -113,10 +88,6 @@ if (tickerItems.length === 0) {
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
         </svg>
         <span>{settings.email}</span>
-      </a>
-      <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
-      <a href="/news" class="top-bar-link hide-mobile">
-        <span>News &amp; Circulars</span>
       </a>
       <span class="top-bar-divider hide-mobile" aria-hidden="true">|</span>
       <a href="/admin/login" class="top-bar-admin hide-mobile" title="Staff & Administration Portal">

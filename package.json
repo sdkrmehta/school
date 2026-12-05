@@ -3,10 +3,14 @@
   "version": "2.0.0",
   "type": "module",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "description": "S.B. Public School, Sindri, Arki, Khunti, Jharkhand — Official Full-Stack Website",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
+    "dev": "node scripts/dev-node.mjs",
+    "dev:cf": "astro dev",
+    "start": "node scripts/dev-node.mjs",
     "postinstall": "prisma generate",
     "build": "astro check && astro build",
     "build:node": "node scripts/build-node.mjs ./dist",
@@ -18,36 +22,43 @@
     "db:seed": "node scripts/seed.mjs",
     "db:seed:d1": "node scripts/seed_d1.mjs",
     "db:deploy": "prisma migrate deploy --schema=prisma/schema.postgresql.prisma",
+    "db:purge": "node scripts/purge_expired_data.mjs",
     "db:studio": "prisma studio",
     "test": "node scripts/build-node.mjs .test-dist && vitest run",
     "test:unit": "vitest run tests/unit",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/cloudflare": "^12.6.13",
-    "@astrojs/node": "^9.0.0",
-    "@astrojs/react": "^4.2.0",
-    "@prisma/adapter-d1": "^6.19.3",
-    "@prisma/client": "^6.4.0",
-    "astro": "^5.4.0",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/node": "^11.1.15",
+    "@astrojs/react": "^7.1.9",
+    "@prisma/adapter-d1": "6.12.0",
+    "@prisma/client": "6.12.0",
+    "@simplewebauthn/browser": "^14.0.0",
+    "@simplewebauthn/server": "^14.1.0",
+    "argon2": "^0.45.2",
+    "astro": "^7.4.14",
     "bcryptjs": "^3.0.2",
     "cookie": "^1.0.2",
+    "ioredis": "5.11.1",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.7.3",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^22.13.0",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
-    "prisma": "^6.4.0",
-    "vitest": "^3.0.5"
+    "prisma": "6.12.0",
+    "vitest": "^5.1.2"
   },
   "overrides": {
+    "vite": "^8.4.1",
+    "ws": ">=8.23.0",
     "@prisma/config": {
       "c12": {
         "magicast": ">=0.3.5"

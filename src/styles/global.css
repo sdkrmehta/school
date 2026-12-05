@@ -428,8 +428,93 @@ button, input, select, textarea {
   margin: 0 0 0.5rem;
 }
 
+.enquiry-sections-fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.125rem;
+  margin-bottom: var(--space-5);
+  background: var(--color-white);
+}
+
+.enquiry-sections-legend {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-primary);
+  padding: 0 0.4rem;
+}
+
+.enquiry-section-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.enquiry-section-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.enquiry-section-card:hover {
+  border-color: var(--color-primary);
+}
+
+.enquiry-section-card:focus-within {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+
+.enquiry-section-card.selected {
+  border-color: var(--color-crimson);
+  background-color: #FFF5F6;
+}
+
+.enquiry-section-card input[type="checkbox"] {
+  margin-top: 0.22rem;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-crimson);
+  flex-shrink: 0;
+}
+
+.enquiry-section-title {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.25;
+}
+
+.enquiry-section-desc {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-top: 0.2rem;
+  line-height: 1.35;
+}
+
+.enquiry-subsection-heading {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.35rem;
+  margin: 0.25rem 0 0;
+}
+
 @media (max-width: 640px) {
-  .school-form-grid {
+  .school-form-grid,
+  .enquiry-section-grid {
     grid-template-columns: 1fr;
   }
 }

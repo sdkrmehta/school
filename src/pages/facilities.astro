@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HostelForm from '../components/forms/HostelForm';
-import TransportForm from '../components/forms/TransportForm';
 ---
 
 <BaseLayout
@@ -73,20 +71,12 @@ import TransportForm from '../components/forms/TransportForm';
               <div><strong>Hygienic 4-Meal Plan:</strong> Fresh, wholesome vegetarian meals prepared daily in a modern dining facility.</div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Hostel Admission Enquiry Form -->
-      <div class="enquiry-card-wrapper max-w-800 mx-auto">
-        <div class="card p-4 shadow-md bg-white border">
-          <div class="enquiry-header text-center mb-4">
-            <span class="eyebrow text-crimson">Hostel Enrollment</span>
-            <h3 class="text-primary">Enquire for Hostel Accommodation</h3>
-            <p class="text-secondary text-sm">
-              Seats in the hostel are allocated based on availability and student eligibility. Please submit the enquiry form below to receive detailed fee schedules and boarding guidelines.
-            </p>
+          <div class="mt-4">
+            <a href="/contact?section=hostel#send-enquiry" class="btn btn-crimson">
+              Enquire About Hostel Boarding
+            </a>
           </div>
-          <HostelForm client:load />
         </div>
       </div>
     </div>
@@ -146,20 +136,12 @@ import TransportForm from '../components/forms/TransportForm';
               <div><strong>Regular Fitness Checks:</strong> Routine mechanical maintenance, first-aid kits, and emergency contact protocols.</div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Transport Enrollment Enquiry Form -->
-      <div class="enquiry-card-wrapper max-w-800 mx-auto">
-        <div class="card p-4 shadow-md bg-white border">
-          <div class="enquiry-header text-center mb-4">
-            <span class="eyebrow text-saffron">Bus Service Registration</span>
-            <h3 class="text-primary">Enquire for School Bus Route</h3>
-            <p class="text-secondary text-sm">
-              To verify if our school bus operates near your village or road landmark, please submit your location details below:
-            </p>
+          <div class="mt-4">
+            <a href="/contact?section=transport#send-enquiry" class="btn btn-primary">
+              Enquire About School Bus Route
+            </a>
           </div>
-          <TransportForm client:load />
         </div>
       </div>
     </div>

@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getSchoolSettings } from '../services/settingsService';
-import AdmissionForm from '../components/forms/AdmissionForm';
+import { getEnvVar, isProductionRuntime } from '../lib/runtimeEnv';
+import UnifiedEnquiryForm from '../components/forms/UnifiedEnquiryForm';
 
 const settings = await getSchoolSettings();
+const turnstileSiteKey = getEnvVar('PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY') || '';
+const turnstileDevBypass = !isProductionRuntime() && getEnvVar('TURNSTILE_DEV_BYPASS') === 'true';
 ---
 
 <BaseLayout
@@ -95,12 +98,18 @@ const settings = await getSchoolSettings();
         <span class="eyebrow text-crimson">Online Registration</span>
         <h2 class="section-title">Admission Enquiry &amp; Registration Form</h2>
         <p class="section-subtitle">
-          Submit the preliminary admission form below. Our admissions desk will review your submission and contact you within 24–48 hours.
+          Submit your online enquiry below — select Admissions along with Hostel Boarding or School Bus Transportation if needed. Our team will respond within 24–48 hours.
         </p>
       </div>
 
       <div class="card p-4 shadow-md bg-warm">
-        <AdmissionForm client:load />
+        <UnifiedEnquiryForm
+          client:load
+          idPrefix="adm"
+          defaultSections={['ADMISSION']}
+          turnstileSiteKey={turnstileSiteKey}
+          turnstileDevBypass={turnstileDevBypass}
+        />
       </div>
     </div>
   </section>

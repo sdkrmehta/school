@@ -1,7 +1,17 @@
 name = "sb-public-school"
-compatibility_date = "2025-11-01"
+main = "@astrojs/cloudflare/entrypoints/server"
+compatibility_date = "2026-08-04"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = "./dist"
+
+[assets]
+binding = "ASSETS"
+directory = "./dist"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [[env.production.d1_databases]]
 binding = "DB"
@@ -10,4 +20,9 @@ database_id = "79b63d9c-81ae-4d0c-ae68-f488d60a9cad"
 
 [env.production.vars]
 NODE_ENV = "production"
+ENVIRONMENT = "production"
 PUBLIC_SITE_URL = "https://sbpssindri.com"
+ALLOW_INSECURE_LOCAL_HTTP = "false"
+TURNSTILE_DEV_BYPASS = "false"
+RATE_LIMIT_BACKEND = "database"
+RATE_LIMIT_DB_FALLBACK = "true"

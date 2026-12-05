@@ -1,100 +1,128 @@
 import type { APIRoute } from 'astro';
+import { z } from 'zod';
 import prisma from '../../../db/prisma';
 import {
-  getAuthenticatedAdmin,
-  verifyPassword,
-  hashPassword,
-  createSessionToken,
-  createAdminSession,
-  getSessionCookieOptions,
-  SESSION_COOKIE_NAME,
-  SESSION_MAX_AGE_SECONDS,
-} from '../../../services/authService';
-import { logAuditEvent } from '../../../services/auditService';
+  errorResponse,
+  getClientIp,
+  jsonWithCookies,
+  parseJsonRequest,
+} from '../../../lib/http';
+import {
+  RATE_LIMIT_PROFILES,
+  checkProfileRateLimit,
+  createRateLimitHeaders,
+} from '../../../lib/rateLimit';
 import { changePasswordSchema } from '../../../lib/validation';
-import { parseJsonRequest, jsonResponse, errorResponse } from '../../../lib/http';
+import { logAuditEvent } from '../../../services/auditService';
+import {
+  getAuthenticatedAdmin,
+  hashPassword,
+  revokeAllAdminSessions,
+  serializeLogoutCookies,
+  verifyPassword,
+} from '../../../services/authService';
 
-export const POST: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
+export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
+  const ipAddress = getClientIp(request, clientAddress || '127.0.0.1', clientAddress);
+  const userAgent = request.headers.get('user-agent');
+
+  const admin = await getAuthenticatedAdmin(cookies || request);
   if (!admin) {
     return errorResponse('Authentication required.', 401);
   }
 
-  try {
-    const parsed = await parseJsonRequest(request, 8 * 1024);
-    if (!parsed.ok) return parsed.response;
-
-    const validation = changePasswordSchema.safeParse(parsed.data);
-    if (!validation.success) {
-      return errorResponse(validation.error.issues[0]?.message || 'Invalid password payload.', 400);
-    }
-
-    const { currentPassword, newPassword } = validation.data;
-    if (currentPassword === newPassword) {
-      return errorResponse('New password must be different from your current password.', 400);
-    }
-
-    const userRecord = await prisma.adminUser.findUnique({
-      where: { id: admin.id },
-      select: { id: true, email: true, passwordHash: true, isActive: true, tokenVersion: true },
-    });
-
-    if (!userRecord || !userRecord.isActive) {
-      return errorResponse('Account not active.', 401);
-    }
-
-    const validCurrent = await verifyPassword(currentPassword, userRecord.passwordHash);
-    if (!validCurrent) {
-      return errorResponse('Current password is incorrect.', 401);
-    }
-
-    const nextHash = await hashPassword(newPassword);
-
-    // Use Prisma's batch transaction API because Cloudflare D1 does not support interactive transactions.
-    const [updatedUser] = await prisma.$transaction([
-      prisma.adminUser.update({
-        where: { id: userRecord.id },
-        data: {
-          passwordHash: nextHash,
-          tokenVersion: { increment: 1 },
-        },
-        select: { id: true, email: true, tokenVersion: true },
-      }),
-      prisma.adminSession.updateMany({
-        where: { adminUserId: userRecord.id, revokedAt: null },
-        data: { revokedAt: new Date() },
-      }),
-    ]);
-
-    const newSessionToken = createSessionToken(
-      updatedUser.id,
-      updatedUser.email,
-      updatedUser.tokenVersion
-    );
-    await createAdminSession(
-      updatedUser.id,
-      newSessionToken,
-      Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
-      request
-    );
-
-    cookies.set(SESSION_COOKIE_NAME, newSessionToken, getSessionCookieOptions());
-
+  const limit = await checkProfileRateLimit(RATE_LIMIT_PROFILES.passwordChange, `${admin.id}:${ipAddress}`);
+  if (!limit.allowed) {
     await logAuditEvent({
       adminUserId: admin.id,
-      action: 'UPDATE',
-      entity: 'USER',
-      entityId: admin.id,
-      details: 'Password changed and all previous sessions revoked',
-      request,
+      action: 'RATE_LIMIT_EXCEEDED',
+      entity: 'AUTH',
+      outcome: 'BLOCKED',
+      severity: 'HIGH',
+      details: { endpoint: '/api/auth/change-password' },
+      ipAddress,
+      userAgent,
     });
-
-    return jsonResponse({
-      success: true,
-      message: 'Password updated successfully. All other active sessions have been signed out.',
-    });
-  } catch (err) {
-    console.error('[API:auth/change-password Error]', err);
-    return errorResponse('Unable to update password.', 500);
+    return errorResponse(
+      limit.unavailable ? 'Rate limiter unavailable.' : 'Too many password change attempts. Please wait.',
+      limit.unavailable ? 503 : 429,
+      createRateLimitHeaders(limit)
+    );
   }
+
+  const parsed = await parseJsonRequest(request, 16 * 1024);
+  if (!parsed.ok) return parsed.response;
+
+  const validated = changePasswordSchema.safeParse(parsed.data);
+  if (!validated.success) {
+    const flat = z.flattenError(validated.error);
+    const firstMsg = Object.values(flat.fieldErrors).flat()[0] || 'Invalid password input.';
+    return errorResponse(firstMsg, 400);
+  }
+
+  const { currentPassword, newPassword } = validated.data;
+
+  if (currentPassword === newPassword) {
+    return errorResponse('New password must be different from the current password.', 400);
+  }
+
+  const dbUser = await prisma.adminUser.findUnique({ where: { id: admin.id } });
+  if (!dbUser || !dbUser.isActive) {
+    return errorResponse('Account not found or disabled.', 404);
+  }
+
+  const currentValid = await verifyPassword(currentPassword, dbUser.passwordHash);
+  if (!currentValid) {
+    await logAuditEvent({
+      adminUserId: admin.id,
+      action: 'PASSWORD_CHANGE_FAILED',
+      entity: 'AUTH',
+      entityId: admin.id,
+      outcome: 'FAILURE',
+      severity: 'WARN',
+      details: { reason: 'INVALID_CURRENT_PASSWORD' },
+      ipAddress,
+      userAgent,
+    });
+    return errorResponse('Current password is incorrect.', 400);
+  }
+
+  const newHash = await hashPassword(newPassword);
+  const now = new Date();
+
+  await prisma.adminUser.update({
+    where: { id: admin.id },
+    data: {
+      passwordHash: newHash,
+      tokenVersion: { increment: 1 },
+      passwordChangedAt: now,
+      passwordRehashedAt: now,
+    },
+  });
+
+  // Revoke ALL active sessions across all devices following password change
+  await revokeAllAdminSessions(admin.id);
+
+  await logAuditEvent({
+    adminUserId: admin.id,
+    action: 'PASSWORD_CHANGE',
+    entity: 'AUTH',
+    entityId: admin.id,
+    outcome: 'SUCCESS',
+    severity: 'INFO',
+    details: { allSessionsRevoked: true },
+    ipAddress,
+    userAgent,
+  });
+
+  return jsonWithCookies(
+    {
+      success: true,
+      reauthRequired: true,
+      message: 'Password changed and all active sessions revoked. Please sign in with your new password.',
+    },
+    200,
+    serializeLogoutCookies(),
+    createRateLimitHeaders(limit)
+  );
 };

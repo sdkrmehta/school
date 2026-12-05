@@ -1,72 +1,35 @@
 # School Administration & Staff User Manual
 ## S.B. PUBLIC SCHOOL — Portal Operations Guide
 
-**Audience:** School Principal, Admissions Office, Transport In-Charge, Administrative Staff  
-**Portal URL:** `https://sbpublicschool.in/admin`  
-
 ---
 
-## 1. Accessing the Administration Portal
+## 1. Signing In, Passkeys & Multi-Factor Authentication
 
-1. Navigate to `/admin` or click **"Admin Portal"** on the top navigation bar of the website.
-2. If not already authenticated, you will be directed to the login screen:
-   - **Email:** `admin@sbpublicschool.in`
-   - **Password:** *(Enter your assigned administrator password)*
-3. Click **"Sign In to Dashboard"**. Upon successful verification, you will enter the administrative command center.
+1. Navigate to `/admin/login`.
+2. Enter your administrator email and password (`Sign In with Passkey` is also available once a WebAuthn passkey is registered).
+3. If MFA is active on your account, enter the 6-digit authenticator code (or a single-use `XXXX-XXXX` recovery code) on the MFA challenge step.
+4. **Super Admin Mandatory MFA:** `SUPER_ADMIN` accounts must enroll an authenticator app (TOTP) or WebAuthn passkey in **Security & MFA** immediately upon first login before User Management, School Settings, Security Audit Logs, Retention Purge, or unmasked full enquiry records become accessible.
 
----
+## 2. Managing Security, MFA & Passkeys (**Security & MFA** Tab)
 
-## 2. Managing Admission Enquiries
+- **Change Password:** Requires current password + new password (`>= 12` characters, uppercase, lowercase, digit, symbol). Changing your password immediately revokes all active sessions across all devices.
+- **TOTP Setup & Recovery Codes:** Confirm your current password to generate a Base32 authenticator secret, verify a 6-digit code, and store the 8 generated recovery codes offline in a secure password manager (shown once).
+- **Rotate Recovery Codes:** Reauthenticate with current password + TOTP code to invalidate old recovery codes and issue fresh ones.
+- **Passkeys:** Register hardware keys or platform biometrics (Windows Hello / Touch ID) after password reauthentication.
+- **Forgot Password:** Use `/admin/forgot-password` to request a single-use 20-minute `#token=` reset link.
 
-The **Admission Applications** tab is the primary desk for reviewing student submissions:
+## 3. Privacy, Masking & Data Erasure in Enquiries
 
-1. **Viewing New Applications:**
-   - Applications appear with status options: `NEW`, `CONTACTED`, `IN_REVIEW`, `ENROLLED`, `CLOSED`.
-   - Each row displays the student's name, target grade (e.g. Nursery, Class V), parent's name, telephone number, email, and whether **Hostel** or **Bus Transportation** is requested.
-2. **Contacting the Parent:**
-   - Open **Details & Notes** to inspect full details and parent contact info.
-3. **Updating Status & Adding Notes:**
-   - Select the status dropdown (e.g. change from `NEW` to `CONTACTED`).
-   - Add follow-up notes regarding document verification or visit scheduling and click **Save Changes**. The system records the change in the database and audit trail.
+- Bulk list views (**Admissions**, **Messages**, **Hostel & Transport**) display **masked** student and parent fields (`A*** S***`, masked email/phone, masked DOB) alongside status and triage controls.
+- `ADMIN` and `SUPER_ADMIN` accounts (with verified MFA) may click **View / Edit** to inspect full decrypted enquiry details — every unmasked record access is logged in `AuditLog`. `STAFF` accounts see masked summaries and can update triage statuses/notes without full PII access.
+- To honor a parent/guardian **Right to Erasure** request under DPDP rules, open the record (`ADMIN` or `SUPER_ADMIN`) and click **Erase Personal Data** -> **Confirm Permanent Erasure** (`DELETE /api/admin/enquiries`).
 
----
+## 4. Managing Bus Routes, News, Disclosures & Settings
 
-## 3. Dedicated Facility Enquiries (Hostel & Transport)
+- `ADMIN` and `SUPER_ADMIN` manage Bus Routes (staff driver phones are encrypted at rest and masked from `STAFF`), News/Notices, Mandatory Public Disclosures (verify uploaded PDFs and set `isPublished` intentionally), and School Settings.
+- Use **Refresh Session** in the portal header to rotate your session token cleanly without losing form work, and always click **Sign Out** when finished on shared terminals.
 
-1. Click the **"Hostel & Transport"** tab on the dashboard navigation.
-2. Inquiries are automatically categorized into `HOSTEL` (Classes I–VIII residential) and `TRANSPORT` (Nursery–Class VIII bus transit).
-3. Update status to `RESOLVED` (with follow-up notes) once the transport coordinator or warden has contacted the parent.
+## 5. Super Admin User Provisioning, Audit Logs & Account Recovery
 
----
-
-## 4. Managing School Bus Routes & Stops
-
-The **Bus Routes** tab lets `ADMIN` and `SUPER_ADMIN` staff manage routes and schedules cleanly:
-
-1. **Adding or Editing a Bus Route:**
-   - Click **+ Add New Route** (or **Edit** on an existing route) to configure Route Number, Route Name, Driver details, Vehicle Number, Capacity, and Timings.
-   - Add, edit, or remove individual stops (or clear all stops cleanly) and click **Save Route**.
-   - Saved routes and stops are stored in the database for transport enquiry coordination in the administration portal.
-
----
-
-## 5. Publishing News & Official Notices
-
-1. Click the **News & Notices** tab.
-2. Create or edit a News Post (`title`, `slug`, `category`, `summary`, `content`) or Official Notice (`circularNumber`, `targetAudience`, attachment URL, and optional **Show in Top Announcement Ticker** flag).
-3. Toggle **Published** to display live on `/news`, `/news/[slug]`, and the homepage announcement ticker.
-
----
-
-## 6. Managing Statutory & Compliance Documents
-
-1. Click the **Disclosures** tab.
-2. Add or edit statutory certificates with title, category, verified attachment URL (`/docs/...` or `https://...`), document number, and issuing authority for internal school administration records.
-
----
-
-## 7. Logging Out
-
-When your session is complete:
-- Click **"Sign Out"** at the top right of the dashboard.
-- This immediately invalidates your session cookie and returns you to the login screen, preventing unauthorized access on shared office computers.
+- Under **Users & Audit** (`SUPER_ADMIN` only), monitor each staff member's MFA status, provision accounts with strong initial passwords, deactivate departing accounts (revoking sessions immediately), trigger **Purge Expired Records Now**, and inspect `AuditLog` outcome/severity columns.
+- **MFA Reset (Account Recovery):** If a colleague loses both their authenticator device and recovery codes, enter your password in the **Super Admin Reauthentication Password** box and click **Reset MFA** next to their account to clear their old factors, revoke active sessions, and let them re-enroll.

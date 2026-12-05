@@ -14,43 +14,125 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    security_opt:
+      - no-new-privileges:true
     networks:
-      - school-network
+      - backend-network
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
 
+  redis:
+    image: redis:7-alpine
+    container_name: sb_school_redis
+    restart: unless-stopped
+    command:
+      [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "64mb",
+        "--maxmemory-policy",
+        "allkeys-lru"
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    container_name: sb_school_migrate
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sb_school_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-sb_public_school}?schema=public
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend-network
+
   web:
     build:
       context: .
       dockerfile: Dockerfile
+      target: runner
     container_name: sb_school_web
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "${WEB_BIND_HOST:-127.0.0.1}:${WEB_PORT:-4321}:4321"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 4321
       DATABASE_URL: postgresql://${POSTGRES_USER:-sb_school_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-sb_public_school}?schema=public
+      DATABASE_SSL_INTERNAL: ${DATABASE_SSL_INTERNAL:-true}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-redis}
+      RATE_LIMIT_DB_FALLBACK: ${RATE_LIMIT_DB_FALLBACK:-true}
       SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set to a random 32+ character string}
-      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL must be set to your canonical site URL}
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY must be set to a random 32+ character string}
+      PII_INDEX_KEY: ${PII_INDEX_KEY:-}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL must be set to your canonical https:// URL}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      RP_ID: ${RP_ID:-}
       TRUST_PROXY: ${TRUST_PROXY:-true}
-      ALLOW_INSECURE_LOCAL_HTTP: ${ALLOW_INSECURE_LOCAL_HTTP:-false}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+      TRUST_CLOUDFLARE_HEADERS: ${TRUST_CLOUDFLARE_HEADERS:-false}
+      ALLOW_INSECURE_LOCAL_HTTP: "false"
+      TURNSTILE_DEV_BYPASS: "false"
       NOTIFICATION_EMAIL: ${NOTIFICATION_EMAIL:-}
       SENDER_EMAIL: ${SENDER_EMAIL:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY:-}
-      CLOUDFLARE_TURNSTILE_SECRET_KEY: ${CLOUDFLARE_TURNSTILE_SECRET_KEY:-}
-      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
-      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY:?PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY must be set}
+      CLOUDFLARE_TURNSTILE_SECRET_KEY: ${CLOUDFLARE_TURNSTILE_SECRET_KEY:?CLOUDFLARE_TURNSTILE_SECRET_KEY must be set}
+      TURNSTILE_ALLOWED_HOSTNAMES: ${TURNSTILE_ALLOWED_HOSTNAMES:-}
+      RETENTION_DAYS_ADMISSION: ${RETENTION_DAYS_ADMISSION:-730}
+      RETENTION_DAYS_CONTACT: ${RETENTION_DAYS_CONTACT:-365}
+      RETENTION_DAYS_FACILITY: ${RETENTION_DAYS_FACILITY:-365}
+      AUDIT_LOG_RETENTION_DAYS: ${AUDIT_LOG_RETENTION_DAYS:-365}
     networks:
-      - school-network
+      - backend-network
     logging:
       driver: "json-file"
       options:
@@ -61,5 +143,7 @@ volumes:
   pg_data:
 
 networks:
-  school-network:
+  backend-network:
     driver: bridge
+    internal: true
+  # Note: expose `web` behind a host reverse proxy (Nginx/Caddy/Cloudflared) via localhost bind above.

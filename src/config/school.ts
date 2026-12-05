@@ -85,22 +85,13 @@ export const SCHOOL_CONFIG = {
   // ── 7. Primary Navigation Menu ──────────────────────────────
   navigation: [
     { label: "Home", href: "/" },
-    {
-      label: "About Us",
-      href: "/about",
-      children: [
-        { label: "School Overview", href: "/about", description: "Established in 2016 in Sindri, Arki" },
-        { label: "Principal's Message", href: "/about/principal-message", description: "Message and vision from the Principal" },
-        { label: "Our Faculty", href: "/about/our-faculty", description: "Meet all 12 members of our teaching team" },
-      ]
-    },
+    { label: "About Us", href: "/about" },
     {
       label: "Academics",
       href: "/academics",
       children: [
         { label: "Academic Programmes", href: "/academics", description: "Structured curriculum from Nursery to Class VIII" },
         { label: "Results & Achievements", href: "/academics/results-achievements", description: "Academic assessment framework and milestones" },
-        { label: "Class Toppers", href: "/academics/class-toppers", description: "Academic achievers from Pre-Nursery to Class 6" },
       ]
     },
     {

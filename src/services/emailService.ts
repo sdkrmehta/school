@@ -244,3 +244,104 @@ export async function notifyNewFacilityEnquiry(enquiry: {
     `,
   });
 }
+
+export async function notifyNewUnifiedEnquiry(enquiry: {
+  referenceId: string;
+  sections: Array<'ADMISSION' | 'HOSTEL' | 'TRANSPORT' | 'GENERAL'>;
+  parentName: string;
+  phone: string;
+  email?: string | null;
+  studentName?: string | null;
+  grade?: string | null;
+  comments?: string | null;
+  hostelDetails?: string | null;
+  transportDetails?: string | null;
+  subject?: string | null;
+  message?: string | null;
+}) {
+  const adminEmail = resolveNotificationRecipient();
+  const sectionLabels: Record<'ADMISSION' | 'HOSTEL' | 'TRANSPORT' | 'GENERAL', string> = {
+    ADMISSION: 'Admissions',
+    HOSTEL: 'Hostel Boarding',
+    TRANSPORT: 'School Bus Transport',
+    GENERAL: 'General / Campus Visit',
+  };
+  const activeLabels = enquiry.sections.map((s) => sectionLabels[s]).join(', ');
+
+  return sendEmail({
+    to: adminEmail,
+    subject: `[School Enquiry ${enquiry.referenceId}] ${activeLabels} — ${enquiry.parentName}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #E2DFD7; border-radius: 8px; overflow: hidden;">
+        <div style="background-color: #16213E; color: #FFFFFF; padding: 18px; text-align: center;">
+          <h2 style="margin: 0; font-size: 18px;">S.B. PUBLIC SCHOOL — School Enquiry (${escapeHtml(enquiry.referenceId)})</h2>
+          <p style="margin: 4px 0 0; font-size: 13px; color: #FDE68A;">Sections: ${escapeHtml(activeLabels)}</p>
+        </div>
+        <div style="padding: 20px; color: #202938;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Contact / Guardian:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.parentName)}</td></tr>
+            <tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Mobile:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.phone)}</td></tr>
+            ${enquiry.email ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Email:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.email)}</td></tr>` : ''}
+            ${enquiry.studentName ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Student:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.studentName)} (${escapeHtml(enquiry.grade || '')})</td></tr>` : ''}
+            ${enquiry.comments ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Admission Notes:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.comments)}</td></tr>` : ''}
+            ${enquiry.hostelDetails ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Hostel Needs:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.hostelDetails)}</td></tr>` : ''}
+            ${enquiry.transportDetails ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Bus Route / Stop:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.transportDetails)}</td></tr>` : ''}
+            ${enquiry.subject ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Subject:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.subject)}</td></tr>` : ''}
+            ${enquiry.message ? `<tr><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4; font-weight: bold;">Message:</td><td style="padding: 6px 8px; border-bottom: 1px solid #ECEAE4;">${escapeHtml(enquiry.message)}</td></tr>` : ''}
+          </table>
+        </div>
+      </div>
+    `,
+  });
+}
+
+type TestEmailCaptureCallback = (payload: EmailPayload & { resetUrl?: string }) => void;
+
+const globalEmailState = globalThis as unknown as {
+  __sbTestEmailCapture?: TestEmailCaptureCallback;
+};
+
+export function setTestEmailCapture(cb: TestEmailCaptureCallback | undefined): void {
+  if (getEnvVar('NODE_ENV') === 'test' || Boolean(typeof process !== 'undefined' && process.env?.VITEST)) {
+    globalEmailState.__sbTestEmailCapture = cb;
+  }
+}
+
+export async function sendPasswordResetEmail(params: {
+  toEmail: string;
+  fullName: string;
+  resetUrl: string;
+  expiresMinutes: number;
+}): Promise<EmailResult> {
+  const payload: EmailPayload = {
+    to: params.toEmail,
+    subject: 'S.B. Public School Admin — Password Reset Request',
+    html: `
+      <h3>Administrator Password Reset</h3>
+      <p>Hello ${escapeHtml(params.fullName)},</p>
+      <p>A password reset was requested for your S.B. Public School administrator account.</p>
+      <p>This single-use link expires in ${params.expiresMinutes} minutes:</p>
+      <p><a href="${escapeHtml(params.resetUrl)}">Reset Administrator Password</a></p>
+      <p>If you did not request this reset, you can safely ignore this email and consider rotating your credentials.</p>
+    `,
+    text: `Hello ${params.fullName},\nUse this single-use link (expires in ${params.expiresMinutes} minutes) to reset your S.B. Public School admin password:\n${params.resetUrl}\nIf you did not request this reset, ignore this email.`,
+  };
+
+  if (
+    globalEmailState.__sbTestEmailCapture &&
+    (getEnvVar('NODE_ENV') === 'test' || Boolean(typeof process !== 'undefined' && process.env?.VITEST))
+  ) {
+    globalEmailState.__sbTestEmailCapture({ ...payload, resetUrl: params.resetUrl });
+    return { success: true, mode: 'development_log', messageId: 'test-captured' };
+  }
+
+  // Never log raw password reset URLs/tokens to console logs in dev/prod
+  const resendApiKey = getEnvVar('RESEND_API_KEY')?.trim();
+  const smtpHost = getEnvVar('SMTP_HOST')?.trim();
+  if (!resendApiKey && !smtpHost) {
+    console.info('[EmailService] Password reset requested; email provider not configured (reset token suppressed from logs).');
+    return { success: true, mode: 'development_log' };
+  }
+
+  return sendEmail(payload);
+}

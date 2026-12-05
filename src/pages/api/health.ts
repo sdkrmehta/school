@@ -13,8 +13,7 @@ export const GET: APIRoute = async () => {
       },
       200
     );
-  } catch (err) {
-    console.error('[API:health Error]', err);
+  } catch {
     return jsonResponse(
       {
         status: 'degraded',

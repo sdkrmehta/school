@@ -67,7 +67,7 @@ graph TD
 - **Astro SSR (Node.js Adapter):** Full server-side rendering capability with API routes at `/api/enquiries/*`, `/api/auth/*`, and `/api/admin/*`.
 - **TypeScript:** Enforces end-to-end type safety between database models, API payloads, form schemas, and UI components.
 - **Zod:** Runtime schema validation for all incoming HTTP requests, preventing invalid submissions and malformed data from reaching the database.
-- **Session Authentication:** HttpOnly, SameSite=Lax signed cookies using SHA-256 HMAC and bcryptjs password encryption (12 salt rounds).
+- **Session Authentication & MFA:** `HttpOnly`, `SameSite=Lax` (always `Secure` in production) signed cookies using SHA-256 HMAC, Argon2id (Node 24 LTS) / WebCrypto PBKDF2-SHA256 (`100,000` iterations on Workers) password hashing with progressive re-hashing, TOTP/WebAuthn passkey MFA, double-submit `X-CSRF-Token`, and distributed Redis/D1/PostgreSQL rate limiting.
 - **Email Service:** Dual adapter supporting transactional email APIs (Resend) with fallback to standard SMTP (Gmail/Google Workspace / Zoho / AWS SES) and safe console-mode logging for development.
 
 ### C. Database Layer

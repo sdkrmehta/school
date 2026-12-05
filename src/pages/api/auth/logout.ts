@@ -1,46 +1,49 @@
 import type { APIRoute } from 'astro';
+import { getClientIp, jsonWithCookies } from '../../../lib/http';
 import {
-  getAuthenticatedAdmin,
-  extractSessionCookie,
-  revokeSessionToken,
-  getSessionCookieOptions,
-  SESSION_COOKIE_NAME,
-} from '../../../services/authService';
+  RATE_LIMIT_PROFILES,
+  checkProfileRateLimit,
+  createRateLimitHeaders,
+} from '../../../lib/rateLimit';
 import { logAuditEvent } from '../../../services/auditService';
-import { jsonResponse, errorResponse } from '../../../lib/http';
+import {
+  extractSessionCookie,
+  getAuthenticatedAdmin,
+  revokeSessionToken,
+  serializeLogoutCookies,
+} from '../../../services/authService';
 
-export const POST: APIRoute = async ({ request, cookies }) => {
-  try {
-    const rawToken = extractSessionCookie(cookies) || extractSessionCookie(request);
-    const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-
-    if (rawToken) {
-      await revokeSessionToken(rawToken);
-    }
-
-    if (admin) {
-      await logAuditEvent({
-        adminUserId: admin.id,
-        action: 'LOGOUT',
-        entity: 'USER',
-        entityId: admin.id,
-        details: 'Admin logged out and session revoked',
-        request,
-      });
-    }
-
-    const { maxAge: _maxAge, ...deleteOptions } = getSessionCookieOptions(0);
-    cookies.delete(SESSION_COOKIE_NAME, deleteOptions);
-
-    return jsonResponse(
-      {
-        success: true,
-        message: 'Signed out cleanly.',
-      },
-      200
+export const POST: APIRoute = async ({ request, cookies, clientAddress }) => {
+  const ipAddress = getClientIp(request, clientAddress || '127.0.0.1', clientAddress);
+  const limit = await checkProfileRateLimit(RATE_LIMIT_PROFILES.authSession, ipAddress);
+  if (!limit.allowed) {
+    return jsonWithCookies(
+      { error: 'Rate limit exceeded.' },
+      limit.unavailable ? 503 : 429,
+      [],
+      createRateLimitHeaders(limit)
     );
-  } catch (err) {
-    console.error('[API:auth/logout Error]', err);
-    return errorResponse('Failed to log out.', 500);
   }
+
+  const admin = await getAuthenticatedAdmin(cookies || request);
+  const token = extractSessionCookie(cookies || request);
+
+  if (token) {
+    await revokeSessionToken(token);
+  }
+
+  if (admin) {
+    await logAuditEvent({
+      adminUserId: admin.id,
+      action: 'LOGOUT',
+      entity: 'AUTH',
+      entityId: admin.id,
+      outcome: 'SUCCESS',
+      severity: 'INFO',
+      ipAddress,
+      userAgent: request.headers.get('user-agent'),
+    });
+  }
+
+  return jsonWithCookies({ success: true }, 200, serializeLogoutCookies());
 };

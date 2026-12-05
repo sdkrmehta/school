@@ -1,39 +1,46 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import prisma from '../../../db/prisma';
-import { getAuthenticatedAdmin, hasRequiredRole } from '../../../services/authService';
-import { logAuditEvent } from '../../../services/auditService';
+import { requireAdminAccess } from '../../../lib/adminGuard';
+import { errorResponse, jsonResponse, parseJsonRequest } from '../../../lib/http';
+import { RATE_LIMIT_PROFILES } from '../../../lib/rateLimit';
 import { publicDocumentSchema } from '../../../lib/validation';
-import { parseJsonRequest, jsonResponse, errorResponse } from '../../../lib/http';
+import { logAuditEvent } from '../../../services/auditService';
 
 const READ_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF'] as const;
 const WRITE_ROLES = ['SUPER_ADMIN', 'ADMIN'] as const;
-const uuidSchema = z.string().uuid({ message: 'Valid document UUID is required.' });
+const uuidSchema = z.uuid({ error: 'Valid document UUID is required.' });
 
-export const GET: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, READ_ROLES)) {
-    return errorResponse('Insufficient permissions.', 403);
-  }
+export const GET: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...READ_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminRead,
+    requireSuperAdminMfa: false,
+  });
+  if (!access.ok) return access.response;
 
   try {
     const documents = await prisma.publicDocument.findMany({
       orderBy: [{ createdAt: 'desc' }],
     });
-    return jsonResponse({ success: true, documents });
+    return jsonResponse({ success: true, documents }, 200, access.rateLimitHeaders);
   } catch (err) {
-    console.error('[API:admin/documents GET Error]', err);
+    console.error('[API:admin/documents GET Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to fetch documents.', 500);
   }
 };
 
-export const POST: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, WRITE_ROLES)) {
-    return errorResponse('Only Administrators can manage mandatory disclosure documents.', 403);
-  }
+export const POST: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...WRITE_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminMutation,
+    requireSuperAdminMfa: false,
+    deniedMessage: 'Only Administrators can manage mandatory disclosure documents.',
+  });
+  if (!access.ok) return access.response;
+
+  const { admin, ipAddress } = access;
+  const { request } = context;
 
   try {
     const parsed = await parseJsonRequest(request, 16 * 1024);
@@ -69,6 +76,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         entity: 'DOCUMENT',
         entityId: updated.id,
         details: `Updated public document "${updated.title}" (published=${updated.isPublished})`,
+        ipAddress,
         request,
       });
       return jsonResponse({ success: true, document: updated }, 200);
@@ -92,6 +100,7 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       entity: 'DOCUMENT',
       entityId: created.id,
       details: `Created public document "${created.title}" (published=${created.isPublished})`,
+      ipAddress,
       request,
     });
 
@@ -107,12 +116,17 @@ export const POST: APIRoute = async ({ request, cookies }) => {
 
 export const PUT: APIRoute = async (context) => POST(context);
 
-export const DELETE: APIRoute = async ({ request, cookies, url }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, WRITE_ROLES)) {
-    return errorResponse('Only Administrators can delete mandatory disclosure documents.', 403);
-  }
+export const DELETE: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...WRITE_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminMutation,
+    requireSuperAdminMfa: false,
+    deniedMessage: 'Only Administrators can delete mandatory disclosure documents.',
+  });
+  if (!access.ok) return access.response;
+
+  const { admin, ipAddress } = access;
+  const { request, url } = context;
 
   try {
     let rawId = url.searchParams.get('id');
@@ -137,6 +151,7 @@ export const DELETE: APIRoute = async ({ request, cookies, url }) => {
       entity: 'DOCUMENT',
       entityId: deleted.id,
       details: `Deleted public document "${deleted.title}"`,
+      ipAddress,
       request,
     });
 

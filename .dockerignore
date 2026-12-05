@@ -3,6 +3,11 @@ node_modules
 .gitignore
 .astro
 dist
+.test-dist
+backups
+*.enc
+*.sql.gz*
+prisma/d1_seed.sql
 .env
 .env.*
 !.env.example

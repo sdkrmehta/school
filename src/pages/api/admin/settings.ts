@@ -1,33 +1,41 @@
 import type { APIRoute } from 'astro';
 import prisma from '../../../db/prisma';
-import { getAuthenticatedAdmin, hasRequiredRole } from '../../../services/authService';
-import { getSchoolSettings } from '../../../services/settingsService';
-import { logAuditEvent } from '../../../services/auditService';
+import { requireAdminAccess } from '../../../lib/adminGuard';
+import { errorResponse, jsonResponse, parseJsonRequest } from '../../../lib/http';
+import { RATE_LIMIT_PROFILES } from '../../../lib/rateLimit';
 import { schoolSettingsSchema } from '../../../lib/validation';
-import { parseJsonRequest, jsonResponse, errorResponse } from '../../../lib/http';
+import { logAuditEvent } from '../../../services/auditService';
+import { getSchoolSettings } from '../../../services/settingsService';
 
-export const GET: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, ['SUPER_ADMIN', 'ADMIN'])) {
-    return errorResponse('Insufficient permissions to view school settings.', 403);
-  }
+export const GET: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminRead,
+    requireSuperAdminMfa: true,
+    deniedMessage: 'Insufficient permissions to view school settings.',
+  });
+  if (!access.ok) return access.response;
 
   try {
     const settings = await getSchoolSettings();
-    return jsonResponse({ success: true, settings });
+    return jsonResponse({ success: true, settings }, 200, access.rateLimitHeaders);
   } catch (err) {
-    console.error('[API:admin/settings GET Error]', err);
+    console.error('[API:admin/settings GET Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to load school settings.', 500);
   }
 };
 
-export const PUT: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, ['SUPER_ADMIN', 'ADMIN'])) {
-    return errorResponse('Insufficient permissions to modify school settings.', 403);
-  }
+export const PUT: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: ['SUPER_ADMIN', 'ADMIN'],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminSensitive,
+    requireSuperAdminMfa: true,
+    deniedMessage: 'Insufficient permissions to modify school settings.',
+  });
+  if (!access.ok) return access.response;
+
+  const { admin, ipAddress } = access;
+  const { request } = context;
 
   try {
     const parsed = await parseJsonRequest(request, 24 * 1024);
@@ -55,14 +63,17 @@ export const PUT: APIRoute = async ({ request, cookies }) => {
       action: 'UPDATE',
       entity: 'SETTINGS',
       entityId: updated.id,
+      outcome: 'SUCCESS',
+      severity: 'INFO',
       details: 'Updated global school profile and contact settings',
-      request,
+      ipAddress,
+      userAgent: request.headers.get('user-agent'),
     });
 
     const effective = await getSchoolSettings();
-    return jsonResponse({ success: true, settings: effective });
+    return jsonResponse({ success: true, settings: effective }, 200, access.rateLimitHeaders);
   } catch (err) {
-    console.error('[API:admin/settings PUT Error]', err);
+    console.error('[API:admin/settings PUT Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to save school settings.', 500);
   }
 };

@@ -12,28 +12,104 @@ datasource db {
 
 // ── 1. Admin Users & Sessions ─────────────────────────────────
 model AdminUser {
-  id           String         @id @default(uuid())
-  email        String         @unique
-  passwordHash String
-  fullName     String
-  role         String         @default("ADMIN") // SUPER_ADMIN, ADMIN, STAFF
-  isActive     Boolean        @default(true)
-  tokenVersion Int            @default(0)
-  lastLogin    DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  auditLogs    AuditLog[]
-  sessions     AdminSession[]
+  id                  String               @id @default(uuid())
+  email               String               @unique
+  passwordHash        String
+  fullName            String
+  role                String               @default("ADMIN") // SUPER_ADMIN, ADMIN, STAFF
+  isActive            Boolean              @default(true)
+  tokenVersion        Int                  @default(0)
+  mfaEnabled          Boolean              @default(false)
+  totpSecretEncrypted String?
+  totpEnrolledAt      DateTime?
+  totpLastUsedStep    Int?
+  mfaDisabledAt       DateTime?
+  passwordChangedAt   DateTime?
+  passwordRehashedAt  DateTime?
+  lastLogin           DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  auditLogs           AuditLog[]
+  sessions            AdminSession[]
+  mfaChallenges       MfaChallenge[]
+  mfaRecoveryCodes    MfaRecoveryCode[]
+  passkeys            PasskeyCredential[]
+  passwordResetTokens PasswordResetToken[]
 }
 
 model AdminSession {
+  id            String    @id @default(uuid())
+  adminUserId   String
+  tokenHash     String    @unique
+  authLevel     String    @default("PASSWORD") // PASSWORD, MFA, PASSKEY
+  mfaVerifiedAt DateTime?
+  lastActiveAt  DateTime  @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime  @default(now())
+  adminUser     AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+}
+
+model MfaChallenge {
+  id            String     @id @default(uuid())
+  adminUserId   String?
+  tokenHash     String     @unique
+  purpose       String     // LOGIN_MFA, TOTP_SETUP, WEBAUTHN_REGISTER, WEBAUTHN_AUTH, REAUTH
+  challengeData String
+  attempts      Int        @default(0)
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime   @default(now())
+  adminUser     AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+}
+
+model MfaRecoveryCode {
+  id          String    @id @default(uuid())
+  adminUserId String
+  codeHash    String
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([adminUserId, usedAt])
+}
+
+model PasskeyCredential {
+  id           String    @id @default(uuid())
+  adminUserId  String
+  credentialId String    @unique
+  publicKey    String
+  counter      Int       @default(0)
+  transports   String?
+  deviceType   String?
+  backedUp     Boolean   @default(false)
+  friendlyName String
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  adminUser    AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+}
+
+model PasswordResetToken {
   id          String    @id @default(uuid())
   adminUserId String
   tokenHash   String    @unique
   expiresAt   DateTime
-  revokedAt   DateTime?
-  ipAddress   String?
-  userAgent   String?
+  usedAt      DateTime?
+  requestedIp String?
   createdAt   DateTime  @default(now())
   adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
 
@@ -41,71 +117,127 @@ model AdminSession {
   @@index([expiresAt])
 }
 
+model ConsentRecord {
+  id                 String    @id @default(uuid())
+  formType           String    // ADMISSION, CONTACT, HOSTEL, TRANSPORT
+  entityType         String    // ADMISSION_ENQUIRY, CONTACT_MESSAGE, FACILITY_ENQUIRY
+  entityId           String?
+  noticeVersion      String
+  purposeSummary     String
+  consentGiven       Boolean   @default(false)
+  guardianConfirmed  Boolean   @default(false)
+  principalEmailHash String?
+  principalPhoneHash String?
+  ipAddressHash      String?
+  userAgentSummary   String?
+  consentedAt        DateTime  @default(now())
+  withdrawnAt        DateTime?
+  withdrawnReason    String?
+  retentionExpiresAt DateTime
+
+  @@index([entityType, entityId])
+  @@index([principalPhoneHash])
+  @@index([principalEmailHash])
+  @@index([retentionExpiresAt])
+}
+
 // ── 2. Admission Enquiries ─────────────────────────────────
 model AdmissionEnquiry {
-  id                  String   @id @default(uuid())
-  studentName         String
-  dateOfBirth         String?  // Optional for initial enquiries to respect privacy
-  gender              String?
-  applyingForGrade    String   // Nursery, LKG, UKG, Class I - Class VIII
-  academicYear        String   @default("2025-2026")
-  parentName          String
-  relationship        String   @default("Parent") // Father, Mother, Guardian
-  email               String
-  phone               String
-  alternatePhone      String?
-  address             String?
-  city                String?
-  state               String?  @default("Jharkhand")
-  pincode             String?
-  isHostelRequired    Boolean  @default(false)
-  isTransportRequired Boolean  @default(false)
-  previousSchool      String?
-  comments            String?
-  status              String   @default("NEW") // NEW, CONTACTED, IN_REVIEW, ENROLLED, CLOSED
-  notes               String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  id                   String    @id @default(uuid())
+  studentName          String
+  dateOfBirth          String?   // Optional for initial enquiries to respect privacy
+  gender               String?
+  applyingForGrade     String    // Nursery, LKG, UKG, Class I - Class VIII
+  academicYear         String    @default("2025-2026")
+  parentName           String
+  relationship         String    @default("Parent") // Father, Mother, Guardian
+  email                String
+  emailHash            String?
+  phone                String
+  phoneHash            String?
+  alternatePhone       String?
+  address              String?
+  city                 String?
+  state                String?   @default("Jharkhand")
+  pincode              String?
+  isHostelRequired     Boolean   @default(false)
+  isTransportRequired  Boolean   @default(false)
+  previousSchool       String?
+  comments             String?
+  status               String    @default("NEW") // NEW, CONTACTED, IN_REVIEW, ENROLLED, CLOSED
+  notes                String?
+  consentRecordId      String?
+  consentGiven         Boolean   @default(false)
+  consentAt            DateTime?
+  consentNoticeVersion String?
+  guardianConfirmed    Boolean   @default(false)
+  retentionExpiresAt   DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([status])
   @@index([createdAt])
+  @@index([phoneHash])
+  @@index([emailHash])
+  @@index([retentionExpiresAt])
 }
 
 // ── 3. General Contact Messages ────────────────────────────
 model ContactMessage {
-  id         String   @id @default(uuid())
-  fullName   String
-  email      String
-  phone      String
-  subject    String
-  message    String
-  status     String   @default("NEW") // NEW, READ, REPLIED, ARCHIVED
-  replyNotes String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id                   String    @id @default(uuid())
+  fullName             String
+  email                String
+  emailHash            String?
+  phone                String
+  phoneHash            String?
+  subject              String
+  message              String
+  status               String    @default("NEW") // NEW, READ, REPLIED, ARCHIVED
+  replyNotes           String?
+  consentRecordId      String?
+  consentGiven         Boolean   @default(false)
+  consentAt            DateTime?
+  consentNoticeVersion String?
+  retentionExpiresAt   DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([status])
   @@index([createdAt])
+  @@index([phoneHash])
+  @@index([emailHash])
+  @@index([retentionExpiresAt])
 }
 
 // ── 4. Dedicated Facility Enquiries (Hostel / Transport) ───
 model FacilityEnquiry {
-  id           String   @id @default(uuid())
-  facilityType String   // HOSTEL, TRANSPORT, GENERAL
-  parentName   String
-  studentName  String
-  grade        String
-  phone        String
-  email        String?
-  details      String
-  status       String   @default("NEW") // NEW, CONTACTED, RESOLVED
-  notes        String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                   String    @id @default(uuid())
+  facilityType         String    // HOSTEL, TRANSPORT, GENERAL
+  parentName           String
+  studentName          String
+  grade                String
+  phone                String
+  phoneHash            String?
+  email                String?
+  emailHash            String?
+  details              String
+  status               String    @default("NEW") // NEW, CONTACTED, RESOLVED
+  notes                String?
+  consentRecordId      String?
+  consentGiven         Boolean   @default(false)
+  consentAt            DateTime?
+  consentNoticeVersion String?
+  guardianConfirmed    Boolean   @default(false)
+  retentionExpiresAt   DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@index([facilityType])
   @@index([status])
   @@index([createdAt])
+  @@index([phoneHash])
+  @@index([emailHash])
+  @@index([retentionExpiresAt])
 }
 
 // ── 5. News & Announcements ────────────────────────────────
@@ -272,13 +404,26 @@ model SchoolSettings {
   updatedAt         DateTime @updatedAt
 }
 
-// ── 12. Security Audit Logs ─────────────────────────────────
+// ── 12. Security Audit Logs & Distributed Rate Limiting ───────
+model RateLimitBucket {
+  bucketKey     String    @id
+  count         Int       @default(0)
+  windowResetAt DateTime
+  blockedUntil  DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@index([windowResetAt])
+  @@index([blockedUntil])
+}
+
 model AuditLog {
   id          String     @id @default(uuid())
   adminUserId String?
-  action      String     // LOGIN, LOGOUT, CREATE, UPDATE, DELETE, EXPORT
-  entity      String     // ENQUIRY, ROUTE, NEWS, DOCUMENT, SETTINGS
+  action      String     // LOGIN, LOGOUT, LOGIN_FAILED, PASSWORD_RESET, MFA_*, CREATE, UPDATE, DELETE, READ, EXPORT
+  entity      String     // AUTH, ENQUIRY, ROUTE, NEWS, DOCUMENT, SETTINGS, USER, CONSENT, SYSTEM
   entityId    String?
+  outcome     String     @default("SUCCESS") // SUCCESS, FAILURE, DENIED, BLOCKED
+  severity    String     @default("INFO") // INFO, WARN, HIGH, CRITICAL
   details     String?
   ipAddress   String?
   userAgent   String?
@@ -287,5 +432,8 @@ model AuditLog {
 
   @@index([adminUserId])
   @@index([action])
+  @@index([severity])
+  @@index([outcome])
+  @@index([entity, entityId])
   @@index([createdAt])
 }

@@ -21,12 +21,11 @@ This repository houses the full-stack SSR web application for **S.B. Public Scho
   - `/facilities`: Dedicated Hostel (`Classes I–VIII`) and Transport (`Nursery–Class VIII`) overview sections alongside interactive Hostel and Transport enquiry forms.
   - `/about`: Institutional overview, vision/mission pillars, and General Information summary table (U-DISE Code, Principal, address, phone numbers, and establishment year).
   - `/gallery` & `/academics`: Filterable event photo gallery with focus-trapped/touch-swipe lightbox, Principal profile, Faculty directory, and Class Toppers directory.
-- **Public Forms with Bot & Spam Protection:** React islands for Admission, Contact, Hostel, and Transport enquiries with inline ARIA error validation, Cloudflare Turnstile verification (`PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`), IP rate limiting, 10-minute deduplication, and HTML-escaped email alerts via Resend.
+- **Public Forms with Bot & DPDP Privacy Protection:** React islands for Admission, Contact, Hostel, and Transport enquiries with inline ARIA error validation, explicit non-preselected DPDP Privacy Notice & parental consent checkboxes (`ConsentRecord`), fail-closed Cloudflare Turnstile verification, per-form distributed rate limiting, blind-index deduplication, AES-256-GCM PII encryption at rest, and HTML-escaped email alerts via Resend.
 - **Hardened Administration Portal (`/admin`):**
-  - Fail-closed `SESSION_SECRET` enforcement in production, HMAC-SHA256 cookies (`HttpOnly`, `SameSite=Lax`, conditional `Secure`), WebCrypto PBKDF2-SHA256 (`100,000` iterations) password hashing with legacy `bcrypt` compatibility, dummy timing-equalized checks, and per-IP/account login rate limiting (`429`).
-  - Database-backed `AdminSession` revocation on logout, password rotation, and account deactivation/role changes.
-  - Role-based access control (`SUPER_ADMIN`, `ADMIN`, `STAFF`) enforced on every `/api/admin/*` route.
-  - Complete CRUD management UIs for Enquiries (search, filter, pagination, notes), Bus Routes & Stops, News & Notices, Public Disclosures, School Settings, Change Password, and `SUPER_ADMIN` Users & Security Audit Logs.
+  - Fail-closed `SESSION_SECRET` & `PII_ENCRYPTION_KEY` enforcement in production, HMAC-SHA256 cookies (`HttpOnly`, `SameSite=Lax`, always `Secure` in production), Argon2id password hashing on Node 24 LTS / WebCrypto PBKDF2-SHA256 (`100,000` iterations) on Workers with transparent progressive re-hashing, dummy timing-equalized checks, TOTP MFA + WebAuthn passkeys + rotating recovery codes, strict Origin + double-submit `X-CSRF-Token`, and distributed Redis / D1 / PostgreSQL rate limiting.
+  - Database-backed `AdminSession` revocation on logout, password rotation, password reset, and account deactivation/role changes, plus session rotation (`/api/auth/refresh`).
+  - Role-based access control (`SUPER_ADMIN` with mandatory MFA enforcement, `ADMIN`, `STAFF`) across all `/api/admin/*` routes, masked bulk enquiry views, audited single-record detail reveals, DPDP erasure & scheduled data retention purge (`npm run db:purge`).
 - **Multi-Target Database & Production SEO:**
   - **Cloudflare Pages + D1 (`@prisma/adapter-d1` + WASM client):** Default `npm run build` output (`dist/_worker.js/`), with public pages degrading gracefully before D1 is attached.
   - **Local SQLite (`prisma/schema.prisma`)** for zero-setup local dev and automated integration testing.
@@ -37,7 +36,7 @@ This repository houses the full-stack SSR web application for **S.B. Public Scho
 ## 3. Quickstart Guide
 
 ### Prerequisites
-- Node.js 20+ (LTS)
+- Node.js 24 LTS (`>= 22.0.0`)
 - npm 10+
 
 ### 1. Install Dependencies & Configure Env
@@ -76,6 +75,9 @@ npm run build:node
 
 # Run full unit & SSR security integration test suite (Vitest)
 npm test
+
+# Remove expired enquiries, tokens, and logs under DPDP retention policies
+npm run db:purge
 ```
 
 ---

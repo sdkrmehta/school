@@ -10,11 +10,15 @@ dist/
 .env.production
 .env.local
 
-# Database
+# Database & Backups
 *.db
 *.db-journal
 dev.db
 prisma/d1_seed.sql
+backups/
+*.enc
+*.sql.gz*
+.env*.local
 
 # Logs
 npm-debug.log*

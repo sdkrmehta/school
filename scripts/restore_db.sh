@@ -2,10 +2,10 @@
 set -euo pipefail
 
 # S.B. PUBLIC SCHOOL — PostgreSQL Restore Script (docker compose)
-# Usage: ./scripts/restore_db.sh backups/sb_school_YYYYMMDD_HHMMSS.sql.gz[.enc]
+# Supports AES-256-CBC encrypted backups created by scripts/backup_db.sh
 
 if [ "$#" -lt 1 ]; then
-  echo "Usage: $0 <backup-file.sql.gz | backup-file.sql.gz.enc>" >&2
+  echo "Usage: BACKUP_ENCRYPTION_KEY=... $0 <backup-file.sql.gz.enc | backup-file.sql.gz>" >&2
   exit 1
 fi
 
@@ -30,11 +30,11 @@ if [[ "$BACKUP_FILE" == *.enc ]]; then
     echo "BACKUP_ENCRYPTION_KEY environment variable is required to decrypt .enc backup." >&2
     exit 1
   fi
-  openssl enc -d -aes-256-cbc -pbkdf2 -in "$BACKUP_FILE" -pass env:BACKUP_ENCRYPTION_KEY \
+  openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$BACKUP_FILE" -pass env:BACKUP_ENCRYPTION_KEY \
     | gunzip -c \
     | docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME"
 else
   gunzip -c "$BACKUP_FILE" | docker compose exec -T db psql -U "$DB_USER" -d "$DB_NAME"
 fi
 
-echo "[Restore] Completed. Run schema/client checks and verify /api/health."
+echo "[Restore] Completed. Run schema checks and verify /api/health."

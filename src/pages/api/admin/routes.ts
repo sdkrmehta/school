@@ -1,42 +1,53 @@
 import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import prisma from '../../../db/prisma';
-import { getAuthenticatedAdmin, hasRequiredRole } from '../../../services/authService';
-import { logAuditEvent } from '../../../services/auditService';
+import { requireAdminAccess } from '../../../lib/adminGuard';
+import { errorResponse, jsonResponse, parseJsonRequest } from '../../../lib/http';
+import { RATE_LIMIT_PROFILES } from '../../../lib/rateLimit';
 import { busRouteSchema } from '../../../lib/validation';
-import { parseJsonRequest, jsonResponse, errorResponse } from '../../../lib/http';
+import { logAuditEvent } from '../../../services/auditService';
+import { encryptRouteSensitiveFields, formatRouteSensitiveFields } from '../../../services/piiService';
 
 const READ_ROLES = ['SUPER_ADMIN', 'ADMIN', 'STAFF'] as const;
 const WRITE_ROLES = ['SUPER_ADMIN', 'ADMIN'] as const;
-const uuidSchema = z.string().uuid({ message: 'Valid bus route UUID is required.' });
+const uuidSchema = z.uuid({ error: 'Valid bus route UUID is required.' });
 
-export const GET: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, READ_ROLES)) {
-    return errorResponse('Insufficient permissions.', 403);
-  }
+export const GET: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...READ_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminRead,
+    requireSuperAdminMfa: false,
+  });
+  if (!access.ok) return access.response;
 
   try {
-    const routes = await prisma.busRoute.findMany({
+    const rawRoutes = await prisma.busRoute.findMany({
       orderBy: { routeNumber: 'asc' },
       include: {
         stops: { orderBy: { stopOrder: 'asc' } },
       },
     });
-    return jsonResponse({ success: true, routes });
+    const routes = await Promise.all(
+      rawRoutes.map((route) => formatRouteSensitiveFields(route, access.admin.role === 'STAFF'))
+    );
+    return jsonResponse({ success: true, routes }, 200, access.rateLimitHeaders);
   } catch (err) {
-    console.error('[API:admin/routes GET Error]', err);
+    console.error('[API:admin/routes GET Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to load bus routes.', 500);
   }
 };
 
-export const POST: APIRoute = async ({ request, cookies }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, WRITE_ROLES)) {
-    return errorResponse('Only Administrators can create or modify transport routes.', 403);
-  }
+export const POST: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...WRITE_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminMutation,
+    requireSuperAdminMfa: false,
+    deniedMessage: 'Only Administrators can create or modify transport routes.',
+  });
+  if (!access.ok) return access.response;
+
+  const { admin, ipAddress } = access;
+  const { request } = context;
 
   try {
     const parsed = await parseJsonRequest(request, 32 * 1024);
@@ -60,12 +71,16 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       landmark: s.landmark || null,
     }));
 
+    const encryptedFields = await encryptRouteSensitiveFields({
+      driverPhone: routeData.driverPhone || null,
+    });
+
     const baseData = {
       routeNumber: routeData.routeNumber,
       routeName: routeData.routeName,
       description: routeData.description || null,
       driverName: routeData.driverName || null,
-      driverPhone: routeData.driverPhone || null,
+      driverPhone: encryptedFields.driverPhone,
       vehicleNumber: routeData.vehicleNumber || null,
       capacity: routeData.capacity,
       morningStartTime: routeData.morningStartTime || null,
@@ -74,7 +89,6 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     };
 
     if (id) {
-      // Avoid interactive $transaction(async (tx) => ...) because Cloudflare D1 rejects it.
       const updated = await prisma.busRoute.update({
         where: { id },
         data: {
@@ -98,11 +112,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
         action: 'UPDATE',
         entity: 'ROUTE',
         entityId: updated.id,
-        details: `Updated bus route ${updated.routeNumber} (${updated.routeName})`,
-        request,
+        outcome: 'SUCCESS',
+        severity: 'INFO',
+        details: { routeNumber: updated.routeNumber },
+        ipAddress,
+        userAgent: request.headers.get('user-agent'),
       });
 
-      return jsonResponse({ success: true, route: updated }, 200);
+      const formatted = await formatRouteSensitiveFields(updated, false);
+      return jsonResponse({ success: true, route: formatted }, 200, access.rateLimitHeaders);
     }
 
     const created = await prisma.busRoute.create({
@@ -122,11 +140,15 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       action: 'CREATE',
       entity: 'ROUTE',
       entityId: created.id,
-      details: `Created bus route ${created.routeNumber} (${created.routeName})`,
-      request,
+      outcome: 'SUCCESS',
+      severity: 'INFO',
+      details: { routeNumber: created.routeNumber },
+      ipAddress,
+      userAgent: request.headers.get('user-agent'),
     });
 
-    return jsonResponse({ success: true, route: created }, 201);
+    const formatted = await formatRouteSensitiveFields(created, false);
+    return jsonResponse({ success: true, route: formatted }, 201, access.rateLimitHeaders);
   } catch (err: any) {
     if (err?.code === 'P2002') {
       return errorResponse('A bus route with this route number already exists.', 409);
@@ -134,19 +156,24 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     if (err?.code === 'P2025') {
       return errorResponse('Bus route not found.', 404);
     }
-    console.error('[API:admin/routes POST Error]', err);
+    console.error('[API:admin/routes POST Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to save bus route.', 500);
   }
 };
 
 export const PUT: APIRoute = async (context) => POST(context);
 
-export const DELETE: APIRoute = async ({ request, cookies, url }) => {
-  const admin = (await getAuthenticatedAdmin(cookies)) || (await getAuthenticatedAdmin(request));
-  if (!admin) return errorResponse('Unauthorized.', 401);
-  if (!hasRequiredRole(admin, WRITE_ROLES)) {
-    return errorResponse('Only Administrators can delete transport routes.', 403);
-  }
+export const DELETE: APIRoute = async (context) => {
+  const access = await requireAdminAccess(context, {
+    allowedRoles: [...WRITE_ROLES],
+    rateLimitProfile: RATE_LIMIT_PROFILES.adminMutation,
+    requireSuperAdminMfa: false,
+    deniedMessage: 'Only Administrators can delete transport routes.',
+  });
+  if (!access.ok) return access.response;
+
+  const { admin, ipAddress } = access;
+  const { request, url } = context;
 
   try {
     let rawId = url.searchParams.get('id');
@@ -170,16 +197,19 @@ export const DELETE: APIRoute = async ({ request, cookies, url }) => {
       action: 'DELETE',
       entity: 'ROUTE',
       entityId: deleted.id,
-      details: `Deleted bus route ${deleted.routeNumber} (${deleted.routeName})`,
-      request,
+      outcome: 'SUCCESS',
+      severity: 'INFO',
+      details: { routeNumber: deleted.routeNumber },
+      ipAddress,
+      userAgent: request.headers.get('user-agent'),
     });
 
-    return jsonResponse({ success: true, deletedId: deleted.id });
+    return jsonResponse({ success: true, deletedId: deleted.id }, 200, access.rateLimitHeaders);
   } catch (err: any) {
     if (err?.code === 'P2025') {
       return errorResponse('Bus route not found.', 404);
     }
-    console.error('[API:admin/routes DELETE Error]', err);
+    console.error('[API:admin/routes DELETE Error]', err instanceof Error ? err.message : 'unknown');
     return errorResponse('Failed to delete bus route.', 500);
   }
 };
