@@ -251,6 +251,12 @@ describe('Public Route Matrix, Links, SEO & WCAG Accessibility Checks', () => {
     expect(facilities.body).toContain('id="hostel"');
     expect(facilities.body).toContain('id="transport"');
     expect(facilities.body).toContain('Classes I to VIII');
+    expect(facilities.body).toContain('A Comfortable and Supportive Learning Environment');
+    expect(facilities.body).toContain('Comfortable Accommodation:');
+    expect(facilities.body).toContain('Learning Support:');
+    expect(facilities.body).toContain('Personal Development:');
+    expect(facilities.body).not.toContain('A Safe, Focused Environment for Rural Scholars');
+    expect(facilities.body).not.toContain('Segregated Living Quarters:');
     expect(facilities.body).not.toContain('Structured Daily Hostel Routine');
     expect(facilities.body).not.toContain('Key School Bus Coverage Sectors');
     expect(facilities.body).not.toContain('Comfortable Living Quarters');
