@@ -1,13 +1,14 @@
 # Production Deployment & Hosting Guide
 ## S.B. PUBLIC SCHOOL
 
-The platform supports dual deployment targets:
-1. **Cloudflare Workers + D1** (`wrangler.toml`, default `npm run build`).
-2. **Docker Compose + Node.js 24 LTS + PostgreSQL 16 + Redis 7** (`BUILD_TARGET=node`, `Dockerfile`, `docker-compose.yml`).
+The platform supports three deployment targets:
+1. **Cloudflare Pages + D1** (`wrangler.toml`, default `npm run build` producing `./dist` + `./dist/_worker.js`).
+2. **Cloudflare Workers + D1** (`wrangler.workers.toml`, `npm run build:workers`).
+3. **Docker Compose + Node.js 24 LTS + PostgreSQL 16 + Redis 7** (`BUILD_TARGET=node`, `Dockerfile`, `docker-compose.yml`).
 
 ---
 
-## Option 1: Cloudflare Workers + D1
+## Option 1: Cloudflare Pages / Workers + D1
 
 1. **Provision or Upgrade D1 Schema:**
    - Fresh database initialization:
@@ -25,22 +26,37 @@ The platform supports dual deployment targets:
    npx wrangler d1 execute sb-public-school-db --remote --file=prisma/d1_seed.sql
    rm prisma/d1_seed.sql
    ```
-3. **Set Encrypted Cloudflare Secrets:**
-   ```bash
-   npx wrangler secret put SESSION_SECRET
-   npx wrangler secret put PII_ENCRYPTION_KEY
-   npx wrangler secret put CLOUDFLARE_TURNSTILE_SECRET_KEY
-   npx wrangler secret put PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
-   npx wrangler secret put RESEND_API_KEY
-   # Optional for Workers Redis REST rate limiting (otherwise D1 RateLimitBucket is used automatically):
-   npx wrangler secret put UPSTASH_REDIS_REST_URL
-   npx wrangler secret put UPSTASH_REDIS_REST_TOKEN
-   ```
+3. **Configure Production Environment Variables / Encrypted Secrets (Pages Settings or Workers Secrets):**
+   - Required in Production:
+     - `SESSION_SECRET` (>= 32 random chars)
+     - `PII_ENCRYPTION_KEY` (>= 32 random chars, distinct from `SESSION_SECRET`)
+     - `CLOUDFLARE_TURNSTILE_SECRET_KEY`
+     - `PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY`
+     - `RESEND_API_KEY` (if sending email notifications)
+     - `DB` D1 binding pointing to `sb-public-school-db` (`79b63d9c-81ae-4d0c-ae68-f488d60a9cad`)
+   - For standalone Cloudflare Workers, set secrets via Wrangler:
+     ```bash
+     npx wrangler secret put --config wrangler.workers.toml --env production SESSION_SECRET
+     npx wrangler secret put --config wrangler.workers.toml --env production PII_ENCRYPTION_KEY
+     npx wrangler secret put --config wrangler.workers.toml --env production CLOUDFLARE_TURNSTILE_SECRET_KEY
+     npx wrangler secret put --config wrangler.workers.toml --env production PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY
+     npx wrangler secret put --config wrangler.workers.toml --env production RESEND_API_KEY
+     # Optional for Workers Redis REST rate limiting (otherwise D1 RateLimitBucket is used automatically):
+     npx wrangler secret put --config wrangler.workers.toml --env production UPSTASH_REDIS_REST_URL
+     npx wrangler secret put --config wrangler.workers.toml --env production UPSTASH_REDIS_REST_TOKEN
+     ```
 4. **Build & Deploy:**
-   ```bash
-   npm run build
-   npx wrangler deploy --env production
-   ```
+   - **Cloudflare Pages (Git Integration or CLI):**
+     `npm run build` compiles Astro + `@astrojs/cloudflare` and runs `scripts/finalize-cloudflare-pages.mjs` to output static assets, `_headers`, `_routes.json`, and `_worker.js` inside `./dist`:
+     ```bash
+     npm run build
+     npx wrangler pages deploy dist --project-name school-website
+     ```
+   - **Standalone Cloudflare Workers (Alternative):**
+     ```bash
+     npm run build:workers
+     npx wrangler deploy --config wrangler.workers.toml --env production
+     ```
 
 ---
 

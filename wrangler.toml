@@ -1,17 +1,7 @@
 name = "sb-public-school"
-main = "@astrojs/cloudflare/entrypoints/server"
 compatibility_date = "2026-08-04"
 compatibility_flags = ["nodejs_compat"]
-
-[assets]
-binding = "ASSETS"
-directory = "./dist"
-
-[observability]
-enabled = true
-
-[observability.traces]
-enabled = true
+pages_build_output_dir = "./dist"
 
 [[env.production.d1_databases]]
 binding = "DB"

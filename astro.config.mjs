@@ -113,6 +113,7 @@ export default defineConfig({
       })
     : cloudflare({
         imageService: 'passthrough',
+        configPath: './wrangler.workers.toml',
       }),
   integrations: [react(), runtimeCompatPlugin],
 });
